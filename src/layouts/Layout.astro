@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { title, description, image, favicon = "/favicon.svg", lang = "en", jsonLd } = Astro.props;
-const siteUrl = (import.meta.env.PUBLIC_SITE_URL || "https://entiny.tech").replace(/\/$/, "");
+const siteUrl = (import.meta.env.PUBLIC_SITE_URL || "https://entinygram.vercel.app").replace(/\/$/, "");
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const ogImage = image ? new URL(image, siteUrl).href : undefined;
 const initialTheme = Astro.cookies.get("theme")?.value === "dark" ? "dark" : "light";

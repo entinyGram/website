@@ -35,7 +35,7 @@ export async function getEntinyReleases(): Promise<EntinyRelease[]> {
 
   try {
     const response = await fetch(
-      "https://api.github.com/repos/entaytion/entinyGram/releases?per_page=15",
+      "https://api.github.com/repos/entinyGram/android/releases?per_page=15",
       {
         headers: {
           Accept: "application/vnd.github+json",
@@ -74,7 +74,7 @@ export async function getEntinyReleases(): Promise<EntinyRelease[]> {
           published_at: r.published_at || new Date().toISOString(),
           html_url:
             r.html_url ||
-            `https://github.com/entaytion/entinyGram/releases/tag/${r.tag_name}`,
+            `https://github.com/entinyGram/android/releases/tag/${r.tag_name}`,
           body: bodyHtml,
           prerelease: Boolean(r.prerelease),
           assets,

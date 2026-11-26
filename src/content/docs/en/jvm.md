@@ -249,6 +249,6 @@ if (activity) {
 ## Source and further reading
 
 - [`sdk/types/android.jvm.d.ts`](https://github.com/entinyGram/plugins/blob/main/sdk/types/android.jvm.d.ts): the `inu.jvm` typings
-- [`PluginJvm.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/platform/PluginJvm.kt): the host side of the bridge
+- [`PluginJvm.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/platform/PluginJvm.kt): the host side of the bridge
 - [DrKLO/Telegram](https://github.com/DrKLO/Telegram): the classes you will be reflecting on
 - [`jvm.md`](https://github.com/teidesu/inugram/blob/main/sdk/docs/jvm.md) in Inugram: the original page

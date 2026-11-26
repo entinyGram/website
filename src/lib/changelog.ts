@@ -52,7 +52,7 @@ export function cleanNotes(v: unknown): SiteNotes {
 const cleanMd = (v: unknown) => String(v ?? '').split(String.fromCharCode(13)).join('').trim().slice(0, 20000);
 
 const GITHUB_CHANGELOG_URL =
-	'https://raw.githubusercontent.com/entaytion/entinyGram/main/assets/changelog.json';
+	'https://raw.githubusercontent.com/entinyGram/android/main/assets/changelog.json';
 
 let githubChangelogCache: { data: ChangelogEntry[]; timestamp: number } | null = null;
 const CHANGELOG_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
@@ -82,7 +82,7 @@ export function parseChangelogJson(jsonObj: Record<string, any>): ChangelogEntry
 			build: build && !/^\d+$/.test(build) ? build : '',
 			published_at: publishedAt,
 			prerelease: false,
-			url: 'https://github.com/entaytion/entinyGram/releases',
+			url: 'https://github.com/entinyGram/android/releases',
 			en: cleanNotes({}),
 			uk: cleanNotes({}),
 			md: { en: mdEn, uk: mdUk },
@@ -154,7 +154,7 @@ export async function listChangelog(limit = 30): Promise<ChangelogEntry[]> {
 			(d) => d.version === remote.version || d.version.startsWith(baseVer)
 		);
 		if (matchedDb) {
-			if (matchedDb.url && remote.url === 'https://github.com/entaytion/entinyGram/releases') {
+			if (matchedDb.url && remote.url === 'https://github.com/entinyGram/android/releases') {
 				remote.url = matchedDb.url;
 			}
 			if (matchedDb.published_at) {

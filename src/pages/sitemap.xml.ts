@@ -4,7 +4,7 @@ import { docs } from '../lib/docs';
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
-	const site = (import.meta.env.PUBLIC_SITE_URL || 'https://entiny.tech').replace(/\/$/, '');
+	const site = (import.meta.env.PUBLIC_SITE_URL || 'https://entinygram.vercel.app').replace(/\/$/, '');
 
 	const staticPaths = [
 		'/',

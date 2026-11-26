@@ -19,7 +19,7 @@ export function sanitizeRenderedHtml(html: string): string {
     for (const attribute of Object.keys(element.attribs)) node.removeAttr(attribute);
     if (tag === "a") {
       try {
-        const safeUrl = new URL(href, "https://github.com/entaytion/entinyGram/");
+        const safeUrl = new URL(href, "https://github.com/entinyGram/android/");
         if (safeUrl.protocol === "https:") node.attr({ href: safeUrl.href, target: "_blank", rel: "noopener noreferrer" });
       } catch { /* Leave link text without an unsafe destination. */ }
     } else if (isIconSpan && iconName) {

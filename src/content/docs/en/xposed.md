@@ -160,6 +160,6 @@ In the filter, `this` is the receiver and its parameters are the call's argument
 ## Source and further reading
 
 - [`sdk/types/android.xposed.d.ts`](https://github.com/entinyGram/plugins/blob/main/sdk/types/android.xposed.d.ts): the `inu.xposed` typings
-- [`PluginXposed.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/platform/PluginXposed.kt): the host side of hooking
+- [`PluginXposed.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/platform/PluginXposed.kt): the host side of hooking
 - [`plugins/calendar-systems`](https://github.com/entinyGram/plugins/tree/main/plugins/calendar-systems), [`plugins/call-avatar`](https://github.com/entinyGram/plugins/tree/main/plugins/call-avatar), [`plugins/text-animation`](https://github.com/entinyGram/plugins/tree/main/plugins/text-animation): real hooks, explained in [Worked examples](/entinygram/docs/examples)
 - [`xposed.md`](https://github.com/teidesu/inugram/blob/main/sdk/docs/xposed.md) in Inugram: the original page

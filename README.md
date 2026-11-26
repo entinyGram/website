@@ -1,44 +1,40 @@
-# entinyGram Website (`entiny.tech`)
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="entinyGram website" />
+</p>
 
-Official website, documentation, downloads, and changelog for **entinyGram** (custom-pilled patchset for Telegram Android).
+# website
 
-## Stack
+the website of entinyGram: features, downloads, changelog and plugin docs.
 
-- **Framework**: [Astro 7](https://astro.build/) (SSR mode)
-- **Deployment**: [Vercel](https://vercel.com/) via `@astrojs/vercel`
-- **Styling**: Tailwind CSS v4 & custom tokens
-- **Analytics**: [Vercel Web Analytics](https://vercel.com/analytics) via `@vercel/analytics`
-- **Components**: Web Components (`@material/web`) & custom Astro layouts
+[download](https://github.com/entinyGram/android/releases) · [website](https://entaytion.is-a.dev/entinygram) · [channel](https://t.me/entinyGram) · [donate](https://entaytion.is-a.dev/donate)
 
-## Project Structure
+## what is inside
 
-```
-├── public/
-│   ├── branding/        # Concept icons, squircle vectors, brand assets
-│   ├── docs/            # Translations JSON dictionary
-│   ├── js/              # Theme and client-side translation switchers
-│   └── og/              # Social media OpenGraph preview banners
-├── src/
-│   ├── components/      # Header, Footer, and UI components
-│   ├── content/docs/en/ # Plugin documentation markdown files
-│   ├── data/            # Static changelog fallback data
-│   ├── layouts/         # Layout.astro with metadata, analytics & theme handling
-│   ├── lib/             # Utilities: changelog, docs, releases
-│   ├── pages/           # Astro routes: /, /features, /docs, /downloads, /faq, /donate, /branding
-│   └── styles/          # Design tokens and main CSS
-└── vercel.json          # Vercel deployment headers and configuration
-```
+| path | contents |
+| --- | --- |
+| `src/pages/` | astro routes |
+| `src/content/` | build guide and plugin docs |
+| `src/components/`, `src/layouts/` | header, footer and page layout |
+| `src/lib/` | changelog, docs and release loaders |
+| `public/` | branding, translations and scripts |
 
-## Development
+built with [astro](https://astro.build/) in ssr mode and tailwind css, deployed on [vercel](https://vercel.com/).
 
-```bash
+## quick start
+
+```sh
+git clone https://github.com/entinyGram/website.git
+cd website
 bun install
 bun run dev
 ```
 
-## Production Build
+copy `.env.example` to `.env` to set the site url and the database. `bun run build` makes a production build.
 
-```bash
-bun run build
-bun run preview
-```
+## credits
+
+parts of the plugin docs come from [inugram](https://github.com/teidesu/inugram) by [@teidesu](https://github.com/teidesu).
+
+## license
+
+[MIT](LICENSE).

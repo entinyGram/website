@@ -80,7 +80,7 @@ If you want the entinyGram channel to carry your plugin, send it through the bot
 
 ## Source and further reading
 
-- [`PluginRepos.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/PluginRepos.kt): reading a channel, caching headers, finding updates
-- [`PluginReposActivity.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/ui/settings/PluginReposActivity.kt) and [`PluginRepoActivity.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/ui/settings/PluginRepoActivity.kt): the repository screens
-- [`PluginRepoPluginActivity.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/ui/settings/PluginRepoPluginActivity.kt): the plugin page
-- [`PluginDefaultRepo.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/PluginDefaultRepo.kt): the built-in repository
+- [`PluginRepos.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/PluginRepos.kt): reading a channel, caching headers, finding updates
+- [`PluginReposActivity.kt`](https://github.com/entinyGram/android/blob/main/src/fork/ui/settings/PluginReposActivity.kt) and [`PluginRepoActivity.kt`](https://github.com/entinyGram/android/blob/main/src/fork/ui/settings/PluginRepoActivity.kt): the repository screens
+- [`PluginRepoPluginActivity.kt`](https://github.com/entinyGram/android/blob/main/src/fork/ui/settings/PluginRepoPluginActivity.kt): the plugin page
+- [`PluginDefaultRepo.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/PluginDefaultRepo.kt): the built-in repository

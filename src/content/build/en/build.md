@@ -1,10 +1,10 @@
 # Building entinyGram
 
-This page combines the build and Windows setup instructions. For the patchset workflow, development setup and patch validation, see the [repository README](https://github.com/entaytion/entinyGram#readme).
+This page combines the build and Windows setup instructions. For the patchset workflow, development setup and patch validation, see the [repository README](https://github.com/entinyGram/android#readme).
 
 ## Prerequisites
 
-Assumes you've already run through the repository [Development](https://github.com/entaytion/entinyGram#development) steps — `bun install`, `bun run setup`, `worktree/` exists and `bun run lint-patches` is clean. Windows-specific environment setup is covered in [Windows setup](#windows-setup).
+Assumes you've already run through the repository [Development](https://github.com/entinyGram/android#development) steps — `bun install`, `bun run setup`, `worktree/` exists and `bun run lint-patches` is clean. Windows-specific environment setup is covered in [Windows setup](#windows-setup).
 
 ## Requirements
 

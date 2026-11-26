@@ -7,7 +7,7 @@ Where the code lives, and where to read it when these pages are not enough. The 
 | Repository | What is in it |
 | --- | --- |
 | [entinyGram/plugins](https://github.com/entinyGram/plugins) | the typings, the command line tool, the official plugins, the catalog and the build scripts |
-| [entaytion/entinyGram](https://github.com/entaytion/entinyGram) | the entinyGram client: the patchset and the Kotlin code that hosts plugins inside the app |
+| [entinyGram/android](https://github.com/entinyGram/android) | the entinyGram client: the patchset and the Kotlin code that hosts plugins inside the app |
 | [teidesu/inugram](https://github.com/teidesu/inugram) | Inugram, the project entinyGram is built on. The plugin engine, the API and the original docs come from here |
 
 ## The plugins repository
@@ -62,19 +62,19 @@ Everything a plugin author touches is in [`entinyGram/plugins`](https://github.c
 
 ## The client
 
-The plugin host inside the app is Kotlin, in [`src/fork`](https://github.com/entaytion/entinyGram/tree/main/src/fork) of the client repository. Read it when you want to know what happens on the other side of a call.
+The plugin host inside the app is Kotlin, in [`src/fork`](https://github.com/entinyGram/android/tree/main/src/fork) of the client repository. Read it when you want to know what happens on the other side of a call.
 
 | Path | Contents |
 | --- | --- |
-| [`helpers/plugins`](https://github.com/entaytion/entinyGram/tree/main/src/fork/helpers/plugins) | the host: loading, permissions, sessions, the Telegram and JVM bridges, icons and UI |
-| [`helpers/plugins/PluginManager.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/PluginManager.kt) | installing, enabling, updating and the dependency checks |
-| [`helpers/plugins/PluginImportHelper.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/PluginImportHelper.kt) | the import and permission sheet |
-| [`helpers/plugins/ui/PluginUi.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/ui/PluginUi.kt) | how declarative pages become native screens |
-| [`helpers/plugins/PluginRepos.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/helpers/plugins/PluginRepos.kt) | plugin repositories: reading a channel, caching headers, finding updates |
-| [`ui/settings/PluginsActivity.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/ui/settings/PluginsActivity.kt) | the plugin list in the settings |
-| [`ui/settings/PluginSettingsActivity.kt`](https://github.com/entaytion/entinyGram/blob/main/src/fork/ui/settings/PluginSettingsActivity.kt) | the generic host of a plugin's settings page |
+| [`helpers/plugins`](https://github.com/entinyGram/android/tree/main/src/fork/helpers/plugins) | the host: loading, permissions, sessions, the Telegram and JVM bridges, icons and UI |
+| [`helpers/plugins/PluginManager.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/PluginManager.kt) | installing, enabling, updating and the dependency checks |
+| [`helpers/plugins/PluginImportHelper.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/PluginImportHelper.kt) | the import and permission sheet |
+| [`helpers/plugins/ui/PluginUi.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/ui/PluginUi.kt) | how declarative pages become native screens |
+| [`helpers/plugins/PluginRepos.kt`](https://github.com/entinyGram/android/blob/main/src/fork/helpers/plugins/PluginRepos.kt) | plugin repositories: reading a channel, caching headers, finding updates |
+| [`ui/settings/PluginsActivity.kt`](https://github.com/entinyGram/android/blob/main/src/fork/ui/settings/PluginsActivity.kt) | the plugin list in the settings |
+| [`ui/settings/PluginSettingsActivity.kt`](https://github.com/entinyGram/android/blob/main/src/fork/ui/settings/PluginSettingsActivity.kt) | the generic host of a plugin's settings page |
 
-The user facing list of what entinyGram adds is [`FEATURES.md`](https://github.com/entaytion/entinyGram/blob/main/FEATURES.md).
+The user facing list of what entinyGram adds is [`FEATURES.md`](https://github.com/entinyGram/android/blob/main/FEATURES.md).
 
 ## Inugram upstream
 

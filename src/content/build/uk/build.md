@@ -1,10 +1,10 @@
 # Збірка entinyGram
 
-Ця сторінка поєднує інструкції зі збірки та налаштування Windows. Робочий процес патчсету, підготовку середовища розробки та перевірку патчів див. у [README репозиторію](https://github.com/entaytion/entinyGram#readme).
+Ця сторінка поєднує інструкції зі збірки та налаштування Windows. Робочий процес патчсету, підготовку середовища розробки та перевірку патчів див. у [README репозиторію](https://github.com/entinyGram/android#readme).
 
 ## Передумови
 
-Передбачається, що ви вже пройшли розділ [Development](https://github.com/entaytion/entinyGram#development) у репозиторії — `bun install`, `bun run setup`, `worktree/` існує і `bun run lint-patches` чистий. Налаштування середовища Windows описано в [Налаштування Windows](#налаштування-windows).
+Передбачається, що ви вже пройшли розділ [Development](https://github.com/entinyGram/android#development) у репозиторії — `bun install`, `bun run setup`, `worktree/` існує і `bun run lint-patches` чистий. Налаштування середовища Windows описано в [Налаштування Windows](#налаштування-windows).
 
 ## Вимоги
 
