@@ -51,11 +51,7 @@ export function cleanNotes(v: unknown): SiteNotes {
 
 const cleanMd = (v: unknown) => String(v ?? '').split(String.fromCharCode(13)).join('').trim().slice(0, 20000);
 
-const GITHUB_CHANGELOG_URL =
-	'https://raw.githubusercontent.com/entinyGram/android/main/assets/changelog.json';
-
-let githubChangelogCache: { data: ChangelogEntry[]; timestamp: number } | null = null;
-const CHANGELOG_CACHE_TTL = 5 * 60 * 1000; // 5 minutes
+const RELEASES_URL = 'https://github.com/entinyGram/android/releases';
 
 export function parseChangelogJson(jsonObj: Record<string, any>): ChangelogEntry[] {
 	const entries: ChangelogEntry[] = [];
@@ -82,7 +78,7 @@ export function parseChangelogJson(jsonObj: Record<string, any>): ChangelogEntry
 			build: build && !/^\d+$/.test(build) ? build : '',
 			published_at: publishedAt,
 			prerelease: false,
-			url: 'https://github.com/entinyGram/android/releases',
+			url: RELEASES_URL,
 			en: cleanNotes({}),
 			uk: cleanNotes({}),
 			md: { en: mdEn, uk: mdUk },
@@ -91,37 +87,8 @@ export function parseChangelogJson(jsonObj: Record<string, any>): ChangelogEntry
 	return entries;
 }
 
-export async function fetchRemoteChangelog(): Promise<ChangelogEntry[]> {
-	const now = Date.now();
-	if (githubChangelogCache && now - githubChangelogCache.timestamp < CHANGELOG_CACHE_TTL) {
-		return githubChangelogCache.data;
-	}
-
-	try {
-		const res = await fetch(GITHUB_CHANGELOG_URL, {
-			headers: { Accept: 'application/json', 'User-Agent': 'entinyGram-site' },
-			signal: AbortSignal.timeout(4000),
-		});
-		if (!res.ok) throw new Error(`HTTP ${res.status}`);
-		const json = await res.json();
-		const parsed = parseChangelogJson(json);
-		if (parsed.length > 0) {
-			githubChangelogCache = { data: parsed, timestamp: now };
-			return parsed;
-		}
-	} catch (err) {
-		console.warn('[changelog] failed to fetch remote assets/changelog.json:', err);
-	}
-
-	if (githubChangelogCache && githubChangelogCache.data.length > 0) {
-		return githubChangelogCache.data;
-	}
-
-	return parseChangelogJson(localChangelog as Record<string, any>);
-}
-
 export async function listChangelog(limit = 30): Promise<ChangelogEntry[]> {
-	const remoteEntries = await fetchRemoteChangelog();
+	const archiveEntries = parseChangelogJson(localChangelog as Record<string, any>);
 
 	let dbEntries: ChangelogEntry[] = [];
 	try {
@@ -140,34 +107,18 @@ export async function listChangelog(limit = 30): Promise<ChangelogEntry[]> {
 			};
 		});
 	} catch (err) {
-		console.warn('[changelog] DB fetch failed, using remote/cached changelog:', err);
+		console.warn('[changelog] DB fetch failed, using archived changelog:', err);
 	}
 
-	const result: ChangelogEntry[] = [];
-	const remoteBases = new Set(
-		remoteEntries.map((r) => r.version.match(/^(\d+(?:\.\d+)+)/)?.[1] ?? r.version)
+	const result: ChangelogEntry[] = [...dbEntries];
+	const dbBases = new Set(
+		dbEntries.map((d) => d.version.match(/^(\d+(?:\.\d+)+)/)?.[1] ?? d.version)
 	);
 
-	for (const remote of remoteEntries) {
-		const baseVer = remote.version.match(/^(\d+(?:\.\d+)+)/)?.[1] ?? remote.version;
-		const matchedDb = dbEntries.find(
-			(d) => d.version === remote.version || d.version.startsWith(baseVer)
-		);
-		if (matchedDb) {
-			if (matchedDb.url && remote.url === 'https://github.com/entinyGram/android/releases') {
-				remote.url = matchedDb.url;
-			}
-			if (matchedDb.published_at) {
-				remote.published_at = matchedDb.published_at;
-			}
-		}
-		result.push(remote);
-	}
-
-	for (const db of dbEntries) {
-		const baseVer = db.version.match(/^(\d+(?:\.\d+)+)/)?.[1] ?? db.version;
-		if (remoteBases.has(baseVer)) continue;
-		result.push(db);
+	for (const archive of archiveEntries) {
+		const baseVer = archive.version.match(/^(\d+(?:\.\d+)+)/)?.[1] ?? archive.version;
+		if (dbBases.has(baseVer)) continue;
+		result.push(archive);
 	}
 
 	result.sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
@@ -193,7 +144,7 @@ export interface NoteItem {
 
 export interface NoteSection {
 	title: string;
-	kind: 'new' | 'improve' | 'fix' | 'other';
+	kind: 'new' | 'improve' | 'fix' | 'removed' | 'other';
 	items: NoteItem[];
 }
 
@@ -216,6 +167,7 @@ const plain = (s: string) =>
 	s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*_`]/g, '').trim();
 
 function kindOf(title: string): NoteSection['kind'] {
+	if (/remov|drop|прибран|видал/i.test(title)) return 'removed';
 	if (/fix|bug|виправ/i.test(title)) return 'fix';
 	if (/improv|polish|покращ|удоскон|rewrite|перепис|змін/i.test(title)) return 'improve';
 	if (/new|feature|нов|функці|можлив|add|додан/i.test(title)) return 'new';
@@ -226,12 +178,14 @@ function localizeSectionTitle(title: string, lang?: 'en' | 'uk'): string {
 	const clean = plain(title).replace(/:$/, '').trim();
 	if (lang !== 'uk') {
 		if (/^rewrited$/i.test(clean)) return 'Rewritten';
+		if (/^прибрано$/i.test(clean)) return 'Removed';
 		return clean;
 	}
 	if (/^add(ed)?$/i.test(clean)) return 'Нові можливості';
 	if (/^rewrite(d)?$/i.test(clean)) return 'Покращення та зміни';
 	if (/^fix(ed)?$/i.test(clean)) return 'Виправлення';
-	if (/^new features?$/i.test(clean)) return 'Нові можливості';
+	if (/^removed$/i.test(clean)) return 'Прибрано';
+	if (/^new(\s+features?)?$/i.test(clean)) return 'Нові можливості';
 	if (/^improvements?( & polish)?$/i.test(clean)) return 'Покращення';
 	if (/^bug fixes?$/i.test(clean)) return 'Виправлення';
 	return clean;
@@ -245,13 +199,13 @@ export function parseNotes(md: string, lang?: 'en' | 'uk'): NoteSection[] {
 	for (const raw of cleanMd.split('\n')) {
 		const line = raw.trim();
 		if (!line || /^\*{0,2}full changelog/i.test(line)) continue;
-		const h = line.match(/^#{1,4}\s+(.*)$/);
+		const h = line.match(/^#{1,4}\s+(.*)$/) || line.match(/^\*{2}([^*]+)\*{2}:?$/);
 		if (h) {
 			cur = { title: localizeSectionTitle(h[1], lang), kind: kindOf(h[1]), items: [] };
 			sections.push(cur);
 			continue;
 		}
-		const li = line.match(/^[-*•]\s*(.*)$/);
+		const li = line.match(/^[-*•–]\s*(.*)$/);
 		if (!li) continue;
 		if (!cur) {
 			cur = { title: '', kind: 'other', items: [] };
@@ -265,16 +219,29 @@ export function parseNotes(md: string, lang?: 'en' | 'uk'): NoteSection[] {
 			cur.items.push({ name, text: plain(desc), html: renderItemHtml(desc) });
 			continue;
 		}
-		const text = plain(rawItemText);
-		const html = renderItemHtml(rawItemText);
-		const m = text.match(/^([^:—–]{2,34})\s*(?:[:—–]|\s-\s)\s+(.+)$/);
-		if (m && m[1].split(/\s+/).length <= 4) {
-			cur.items.push({ name: m[1].trim(), text: m[2].trim(), html: renderItemHtml(m[2].trim()) });
+		const rawSplit = rawItemText.match(/^([^:—–\[\]]{2,34})\s*(?:[:—–]|\s-\s)\s+(.+)$/);
+		if (rawSplit && plain(rawSplit[1]).split(/\s+/).length <= 4) {
+			const name = plain(rawSplit[1]);
+			const desc = rawSplit[2].trim();
+			cur.items.push({ name, text: plain(desc), html: renderItemHtml(desc) });
 		} else {
-			cur.items.push({ name: '', text, html });
+			cur.items.push({ name: '', text: plain(rawItemText), html: renderItemHtml(rawItemText) });
 		}
 	}
 	return sections.filter((s) => s.items.length);
+}
+
+/** Flat list of release items with no section headers (strips legacy Added/Fixed/Rewrited headings). */
+export function parseReleaseItems(md: string, lang?: 'en' | 'uk'): NoteItem[] {
+	return parseNotes(md, lang).flatMap((section) => section.items);
+}
+
+/** Old entries have no markdown; rebuild a flat list from the short card. */
+export function itemsFromCard(card: SiteNotes): NoteItem[] {
+	return [
+		...card.highlights.map((h) => ({ name: h.title, text: h.text })),
+		...card.fixes.map((f) => ({ name: '', text: f })),
+	];
 }
 
 /** Old entries have no markdown; rebuild sections from the short card. */

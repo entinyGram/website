@@ -2,7 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import EntinyGramHeader from "../../components/Header.astro";
 import EntinyGramFooter from "../../components/Footer.astro";
-import { listChangelog, parseNotes, sectionsFromCard, type ChangelogEntry } from "../../lib/changelog";
+import { listChangelog, parseReleaseItems, itemsFromCard, type ChangelogEntry } from "../../lib/changelog";
 
 export const prerender = false;
 
@@ -20,127 +20,157 @@ try {
   failed = true;
 }
 
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 const dateOptions: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" };
 const t = uk
-  ? { title: "Історія релізів", intro: "Усі зміни в кожному релізі: нові можливості, покращення та виправлення.", latest: "Останній", pre: "Пре-реліз", empty: "Записів поки немає.", failed: "Не вдалося завантажити список. Спробуйте пізніше.", github: "Реліз на GitHub", all: "Усі релізи на GitHub ↗", more: (n: number) => `Ще ${n}`, news: "Нові можливості", fixes: "Виправлення", build: "збірка" }
-  : { title: "Release notes", intro: "Every change in every release: new features, improvements and fixes.", latest: "Latest", pre: "Pre-release", empty: "No entries yet.", failed: "The list could not load. Please try again later.", github: "Release on GitHub", all: "All releases on GitHub ↗", more: (n: number) => `Show ${n} more`, news: "New features", fixes: "Bug fixes", build: "build" };
+  ? {
+      title: "Історія релізів",
+      intro: "Усі оновлення entinyGram в одному місці — без зайвого шуму, короткими й зрозумілими змінами.",
+      latest: "Останній",
+      pre: "Бета",
+      empty: "Записів поки немає.",
+      failed: "Не вдалося завантажити список. Спробуйте пізніше.",
+      github: "Реліз на GitHub",
+      all: "Релізи на GitHub",
+      channel: "Канал у Telegram",
+      more: (n: number) => `Показати ще ${n}`,
+    }
+  : {
+      title: "Release notes",
+      intro: "Every entinyGram update in one place — clean, readable notes with no clutter.",
+      latest: "Latest",
+      pre: "Beta",
+      empty: "No entries yet.",
+      failed: "The list could not load. Please try again later.",
+      github: "Release on GitHub",
+      all: "GitHub Releases",
+      channel: "Telegram channel",
+      more: (n: number) => `Show ${n} more`,
+    };
 
-const SHOWN = 7;
+const SHOWN = 9;
 
-const releases = entries.map((entry, index) => {
-  const md = (uk ? entry.md.uk || entry.md.en : entry.md.en || entry.md.uk).trim();
-  const card = uk ? (entry.uk.highlights.length || entry.uk.fixes.length ? entry.uk : entry.en) : (entry.en.highlights.length || entry.en.fixes.length ? entry.en : entry.uk);
-  const sections = md ? parseNotes(md, pageLang as "en" | "uk") : sectionsFromCard(card, t);
-  const m = entry.version.match(/(?:entinyGram\s+)?(\d+(?:\.\d+)+)(?:-([a-f0-9]+|\w+))?(?:\s*\((\d+)\))?/i);
-  const ver = m ? m[1] : entry.version;
-  const build = entry.build || (m?.[2] && !/^\d+$/.test(m[2]) ? m[2] : "");
-  return {
-    entry,
-    sections,
-    ver,
-    build,
-    latest: index === 0 && !entry.prerelease,
-  };
-});
+const releases = entries
+  .map((entry, index) => {
+    const md = (uk ? entry.md.uk || entry.md.en : entry.md.en || entry.md.uk).trim();
+    const card = uk
+      ? (entry.uk.highlights.length || entry.uk.fixes.length ? entry.uk : entry.en)
+      : (entry.en.highlights.length || entry.en.fixes.length ? entry.en : entry.uk);
+    const items = md ? parseReleaseItems(md, pageLang as "en" | "uk") : itemsFromCard(card);
+    const m = entry.version.match(/(?:entinyGram\s+)?(\d+(?:\.\d+)+)(?:-([a-f0-9.]+|\w+))?(?:\s*\((\d+)\))?/i);
+    const ver = m ? m[1] : entry.version;
+    const rawBuild = entry.build || (m?.[2] && !/^\d+$/.test(m[2]) ? m[2] : "");
+    const build = rawBuild.replace(/^release\./i, "r");
+    return {
+      entry,
+      items,
+      ver,
+      build,
+      latest: index === 0 && !entry.prerelease,
+    };
+  })
+  .filter((r) => r.items.length > 0);
 ---
 
-<Layout title={`${uk ? "Що нового" : "Changelog"} — entinyGram`} description={uk ? "Нові можливості та виправлення кожного релізу entinyGram." : "New features and fixes in every entinyGram release."} favicon="/favicon.svg" image="/og/entinygram-banner.png" lang={pageLang}>
+<Layout
+  title={`${uk ? "Що нового" : "Changelog"} — entinyGram`}
+  description={uk ? "Історія змін кожного релізу entinyGram." : "Release notes for every entinyGram build."}
+  favicon="/favicon.svg"
+  image="/og/entinygram-banner.png"
+  lang={pageLang}
+>
   <EntinyGramHeader active="changelog" />
   <main id="main-content" class="cl-page">
     <section class="cl-hero">
-      <h1>{t.title}</h1>
-      <p>{t.intro}</p>
-      <div class="cl-hero-actions">
-        <a class="eg-tech-btn" href="https://github.com/entinyGram/android/releases" target="_blank" rel="noopener noreferrer">
-          <span class="eg-btn-icon" aria-hidden="true">
-            <span class="iconify" data-icon="tabler:brand-github"></span>
-          </span>
-          <span class="eg-btn-label" data-lang-key="eg_release_gh">{uk ? "Релізи на GitHub" : "GitHub Releases"}</span>
-          <span class="eg-btn-meta">↗</span>
-        </a>
+      <div class="cl-hero-inner">
+        <h1>{t.title}</h1>
+        <p>{t.intro}</p>
+        <div class="cl-hero-actions">
+          <a class="eg-tech-btn" href="https://github.com/entinyGram/android/releases" target="_blank" rel="noopener noreferrer">
+            <span class="eg-btn-icon" aria-hidden="true">
+              <span class="iconify" data-icon="tabler:brand-github"></span>
+            </span>
+            <span class="eg-btn-label">{t.all}</span>
+            <span class="eg-btn-meta">↗</span>
+          </a>
+          <a class="eg-tech-btn" href="https://t.me/entinyGram" target="_blank" rel="noopener noreferrer">
+            <span class="eg-btn-icon" aria-hidden="true">
+              <span class="iconify" data-icon="tabler:brand-telegram"></span>
+            </span>
+            <span class="eg-btn-label">{t.channel}</span>
+            <span class="eg-btn-meta">↗</span>
+          </a>
+        </div>
       </div>
     </section>
 
     {failed || releases.length === 0 ? (
       <section class="cl-empty"><p>{failed ? t.failed : t.empty}</p></section>
     ) : (
-      <section class="cl-feed">
-        {releases.map((r) => (
-          <article class="cl-release" id={`v${r.entry.version}`}>
-            <aside class="cl-aside">
-              <h2 class="cl-ver">{r.ver}</h2>
-              <time class="cl-date" datetime={r.entry.published_at}>{new Date(r.entry.published_at).toLocaleDateString(uk ? "uk-UA" : "en-US", dateOptions)}</time>
-              <div class="cl-tags">
-                {r.latest && <span class="cl-tag-latest">{t.latest}</span>}
-                {r.entry.prerelease && <span class="cl-tag-pre">{t.pre}</span>}
-                {r.build && <span class="cl-tag-build">{r.build}</span>}
-              </div>
-              {r.entry.url && (
-                <a class="cl-link-gh" href={r.entry.url} target="_blank" rel="noopener noreferrer">
-                  <span>{t.github}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              )}
-            </aside>
+      <section class="cl-feed" aria-label={t.title}>
+        {releases.map((r) => {
+          const head = r.items.slice(0, SHOWN);
+          const rest = r.items.slice(SHOWN);
+          const renderItem = (item: { name: string; text: string; html?: string }) => (
+            <li class="cl-item">
+              <span class="cl-dash" aria-hidden="true">–</span>
+              <span class="cl-text">
+                {item.name ? (
+                  <>
+                    <strong class="cl-item-name">{item.name}</strong>
+                    {" — "}
+                    <span class="cl-item-desc">{item.html ? <span set:html={item.html} /> : item.text}</span>
+                  </>
+                ) : (
+                  <span class="cl-item-full">{item.html ? <span set:html={item.html} /> : item.text}</span>
+                )}
+              </span>
+            </li>
+          );
+          return (
+            <article class:list={["cl-release", r.latest && "is-latest"]} id={`v${r.entry.version}`}>
+              <aside class="cl-aside">
+                <div class="cl-ver-row">
+                  <h2 class="cl-ver">{r.ver}</h2>
+                  {r.build && <span class="cl-tag-build">{r.build}</span>}
+                </div>
+                <time class="cl-date" datetime={r.entry.published_at}>
+                  {new Date(r.entry.published_at).toLocaleDateString(uk ? "uk-UA" : "en-US", dateOptions)}
+                </time>
+                {(r.latest || r.entry.prerelease) && (
+                  <div class="cl-tags">
+                    {r.latest && <span class="cl-tag-latest">{t.latest}</span>}
+                    {r.entry.prerelease && <span class="cl-tag-pre">{t.pre}</span>}
+                  </div>
+                )}
+                {r.entry.url && (
+                  <a class="cl-link-gh" href={r.entry.url} target="_blank" rel="noopener noreferrer">
+                    <span>{t.github}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </aside>
 
-            <div class="cl-body">
-              {r.sections.map((section) => {
-                const count = section.items.length;
-                const head = section.items.slice(0, SHOWN);
-                const rest = section.items.slice(SHOWN);
-                const row = (item: { name: string; text: string; html?: string }) => (
-                  <li class="cl-item">
-                    {item.name ? (
-                      <>
-                        <strong class="cl-item-name">{item.name}</strong>{" — "}
-                        <span class="cl-item-desc">{item.html ? <span set:html={item.html} /> : item.text}</span>
-                      </>
-                    ) : (
-                      <span class="cl-item-full">{item.html ? <span set:html={item.html} /> : item.text}</span>
-                    )}
-                  </li>
-                );
-                return (
-                  <section class={`cl-sec is-${section.kind}`}>
-                    <header class="cl-sec-header">
-                      <span class="cl-sec-dot" aria-hidden="true">●</span>
-                      <h3 class="cl-sec-title">{section.title || (uk ? "Зміни" : "Changes")}</h3>
-                      <span class="cl-sec-count">{count}</span>
-                    </header>
-                    <ul class="cl-items">{head.map(row)}</ul>
-                    {rest.length > 0 && (
-                      <details class="cl-more">
-                        <summary class="cl-more-trigger">
-                          <span>{t.more(rest.length)}</span>
-                        </summary>
-                        <ul class="cl-items">{rest.map(row)}</ul>
-                      </details>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
-          </article>
-        ))}
+              <div class="cl-body">
+                <ul class="cl-items">{head.map(renderItem)}</ul>
+                {rest.length > 0 && (
+                  <details class="cl-more">
+                    <summary class="cl-more-trigger">
+                      <span>{t.more(rest.length)}</span>
+                    </summary>
+                    <ul class="cl-items cl-items-rest">{rest.map(renderItem)}</ul>
+                  </details>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </section>
     )}
   </main>
   <EntinyGramFooter />
 </Layout>
-
-<script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
-</script>
 
 <style>
   .cl-page {
@@ -148,62 +178,63 @@ const releases = entries.map((entry, index) => {
     --c-ink: var(--clr-text);
     --c-muted: var(--clr-text-muted);
     --c-line: var(--clr-border);
-    --c-accent: var(--clr-link);
+    --c-accent: var(--clr-accent);
+    width: min(calc(100% - 2 * var(--page-gutter, 24px)), var(--page-width, 1240px));
     min-height: 75vh;
-    padding-bottom: 6rem;
-    background: var(--c-bg);
+    margin: 0 auto;
+    padding-bottom: clamp(56px, 8vw, 108px);
     color: var(--c-ink);
     font-family: var(--font-main, "Overused Grotesk", sans-serif);
   }
-  .cl-page *, .cl-page *::before, .cl-page *::after {
-    box-sizing: border-box;
-  }
 
   .cl-hero {
-    max-width: 1200px;
-    margin: auto;
-    padding: 72px 28px 40px;
+    padding: clamp(36px, 6vw, 76px) 0 clamp(28px, 4vw, 44px);
+    margin-bottom: clamp(22px, 3vw, 36px);
+  }
+  .cl-hero-inner {
+    max-width: 780px;
   }
   .cl-hero h1 {
-    max-width: 900px;
     margin: 0 0 14px;
-    font-size: clamp(3rem, 6.5vw, 6rem);
-    line-height: .98;
-    letter-spacing: -.035em;
+    font-size: clamp(2.5rem, 5.8vw, 5.2rem);
+    line-height: 0.96;
+    letter-spacing: -0.05em;
     font-weight: 500;
   }
   .cl-hero p {
-    max-width: 680px;
     margin: 0;
+    max-width: 54ch;
     color: var(--c-muted);
-    font-size: 1.05rem;
-    line-height: 1.7;
+    font-size: clamp(1rem, 1.35vw, 1.12rem);
+    line-height: 1.6;
   }
   .cl-hero-actions {
-    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
   }
 
-  /* Technical Segmented Key Button */
   .eg-tech-btn {
     display: inline-flex;
     align-items: stretch;
-    height: 38px;
-    border-radius: 4px;
+    height: 40px;
+    border-radius: 10px;
     border: 1px solid var(--c-line);
-    background: transparent;
+    background: var(--glass, var(--clr-elevated));
     color: var(--c-ink);
     text-decoration: none;
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 500;
     overflow: hidden;
     cursor: pointer;
-    transition: border-color 0.15s ease, color 0.15s ease;
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
   }
   .eg-btn-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
+    width: 38px;
     border-right: 1px solid var(--c-line);
     color: var(--c-muted);
   }
@@ -214,104 +245,105 @@ const releases = entries.map((entry, index) => {
   .eg-btn-label {
     display: inline-flex;
     align-items: center;
-    padding: 0 12px;
+    padding: 0 13px;
   }
   .eg-btn-meta {
     display: inline-flex;
     align-items: center;
-    padding-right: 10px;
-    font-size: 0.76rem;
-    opacity: 0.65;
+    padding-right: 11px;
+    font-size: 0.78rem;
+    color: var(--c-muted);
   }
   .eg-tech-btn:hover {
-    border-color: var(--c-accent);
-    color: var(--c-accent);
+    border-color: var(--c-ink);
+    background: var(--clr-hover);
+    transform: translateY(-1px);
   }
 
   .cl-empty {
-    max-width: 1200px;
-    margin: 20px auto;
-    padding: 32px 28px;
-    border: 1px solid var(--c-line);
-    border-radius: 4px;
+    padding: 28px;
     color: var(--c-muted);
   }
 
   .cl-feed {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 20px 28px;
     display: flex;
     flex-direction: column;
+    gap: clamp(16px, 2.2vw, 24px);
   }
 
-  /* Release Article: Open Two-Column Technical Layout */
   .cl-release {
     display: grid;
-    grid-template-columns: minmax(128px, 16%) minmax(0, 1fr);
-    gap: clamp(24px, 4vw, 54px);
-    padding-bottom: 38px;
-    margin-bottom: 42px;
-    border-bottom: 1px solid var(--c-line);
+    grid-template-columns: minmax(170px, 220px) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 48px);
+    padding: clamp(20px, 3vw, 34px);
+    scroll-margin-top: 96px;
   }
-  .cl-release:last-child {
-    border-bottom: none;
-    margin-bottom: 0;
-    padding-bottom: 0;
+  .cl-release.is-latest {
+    border-color: color-mix(in srgb, var(--c-accent) 40%, var(--c-line));
   }
 
-  /* Left Aside Column (Version, Date, Tag, GitHub Link) */
   .cl-aside {
     position: sticky;
-    top: 92px;
+    top: 96px;
     align-self: start;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
+  }
+  .cl-ver-row {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .cl-ver {
     margin: 0;
-    font-size: 2.2rem;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
     font-weight: 500;
     color: var(--c-ink);
   }
   .cl-date {
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     color: var(--c-muted);
-    margin-bottom: 8px;
   }
   .cl-tags {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-bottom: 12px;
+    margin-top: 2px;
   }
   .cl-tag-latest {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: var(--clr-action);
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--c-accent);
     color: #ffffff;
     font-size: 0.72rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.02em;
   }
+  :global(html[data-theme="dark"]) .cl-tag-latest {
+    color: #161616;
+  }
   .cl-tag-pre {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: rgba(240, 180, 76, 0.12);
-    border: 1px solid rgba(240, 180, 76, 0.3);
-    color: #f0b44c;
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(240, 180, 76, 0.14);
+    border: 1px solid rgba(240, 180, 76, 0.35);
+    color: #d99726;
     font-size: 0.72rem;
-    font-weight: 500;
+    font-weight: 600;
   }
   .cl-tag-build {
-    display: inline-block;
-    padding: 3px 8px;
-    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: 6px;
     border: 1px solid var(--c-line);
     color: var(--c-muted);
     font-size: 0.72rem;
@@ -322,142 +354,111 @@ const releases = entries.map((entry, index) => {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    margin-top: 6px;
     color: var(--c-accent);
-    font-size: 0.82rem;
+    font-size: 0.84rem;
     font-weight: 500;
     text-decoration: none;
-    transition: opacity 0.15s ease;
+    width: fit-content;
   }
   .cl-link-gh:hover {
     text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
-  /* Right Body Column */
   .cl-body {
-    display: flex;
-    flex-direction: column;
-    gap: 36px;
     min-width: 0;
   }
-
-  .cl-sec {
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Section Header (● CATEGORY  COUNT) */
-  .cl-sec-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--c-line);
-    margin: 0;
-  }
-  .cl-sec-dot {
-    font-size: 0.65rem;
-    line-height: 1;
-  }
-  .cl-sec-title {
-    margin: 0;
-    font-size: 0.74rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .cl-sec-count {
-    font-size: 0.74rem;
-    color: var(--c-muted);
-    font-weight: 400;
-  }
-
-  /* Category Accents */
-  .cl-sec.is-new .cl-sec-dot,
-  .cl-sec.is-new .cl-sec-title {
-    color: #f20c3c;
-  }
-  .cl-sec.is-improve .cl-sec-dot,
-  .cl-sec.is-improve .cl-sec-title {
-    color: #e88d2a;
-  }
-  .cl-sec.is-fix .cl-sec-dot,
-  .cl-sec.is-fix .cl-sec-title {
-    color: #3d9a67;
-  }
-  .cl-sec.is-other .cl-sec-dot,
-  .cl-sec.is-other .cl-sec-title {
-    color: var(--c-muted);
-  }
-
-  /* List Items */
   .cl-items {
     list-style: none;
     margin: 0;
     padding: 0;
   }
   .cl-item {
-    padding: 12px 0;
-    border-bottom: 1px solid var(--c-line);
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    gap: 10px;
+    padding: 11px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--c-line) 72%, transparent);
     color: var(--c-ink);
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: 0.99rem;
+    line-height: 1.62;
     overflow-wrap: anywhere;
+    text-wrap: pretty;
   }
-  .cl-item-name { font-weight: 650; }
-  .cl-item-desc { color: var(--c-muted); }
-  .cl-item-desc a {
+  .cl-items > .cl-item:first-child {
+    padding-top: 2px;
+  }
+  .cl-items:last-child > .cl-item:last-child,
+  .cl-items-rest > .cl-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 2px;
+  }
+  .cl-dash {
     color: var(--c-accent);
-    text-decoration: none;
+    font-weight: 500;
+    user-select: none;
   }
-  .cl-item-desc a:hover {
-    text-decoration: underline;
-  }
-  .cl-item-full {
+  .cl-item-name {
+    font-weight: 600;
     color: var(--c-ink);
   }
-  .cl-item-full a {
-    color: var(--c-accent);
-    text-decoration: none;
+  .cl-item-desc {
+    color: var(--c-muted);
   }
-  .cl-item-full a:hover {
+  .cl-text a {
+    color: var(--c-accent);
     text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .cl-text code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--clr-surface);
   }
 
-  /* "Ще N" / Expand */
   .cl-more {
-    margin-top: 2px;
+    margin-top: 4px;
   }
   .cl-more-trigger {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 13px 0;
-    color: var(--c-accent);
-    font-size: 0.84rem;
+    margin-top: 10px;
+    padding: 7px 14px;
+    border: 1px solid var(--c-line);
+    border-radius: 999px;
+    background: var(--clr-surface);
+    color: var(--c-ink);
+    font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
     list-style: none;
     user-select: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
   }
   .cl-more-trigger::-webkit-details-marker {
     display: none;
   }
   .cl-more-trigger:hover {
-    text-decoration: underline;
+    border-color: var(--c-ink);
+    background: var(--clr-hover);
   }
   .cl-more[open] > .cl-more-trigger {
     display: none;
   }
 
-  @media (max-width: 780px) {
+  @media (max-width: 820px) {
     .cl-release {
       grid-template-columns: 1fr;
-      gap: 24px;
-      padding-bottom: 48px;
-      margin-bottom: 48px;
+      gap: 18px;
+      border-radius: 24px !important;
     }
     .cl-aside {
       position: static;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--c-line);
     }
   }
 </style>
