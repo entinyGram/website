@@ -1,22 +1,14 @@
-(function () {
-    try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const urlTheme = urlParams.get('theme');
-        const urlLang = urlParams.get('lang');
+(() => {
+  try {
+    const theme = new URLSearchParams(location.search).get("theme");
+    const valid = theme === "dark" || theme === "light";
 
-        if (urlTheme === 'dark' || urlTheme === 'light') {
-            localStorage.setItem('theme', urlTheme);
-            document.cookie = `theme=${urlTheme}; path=/; max-age=31536000; SameSite=Lax`;
-        }
-        if (urlLang === 'en' || urlLang === 'ua') {
-            localStorage.setItem('lang', urlLang);
-            document.documentElement.lang = urlLang === 'ua' ? 'uk' : 'en';
-            document.cookie = `lang=${urlLang}; path=/; max-age=31536000; SameSite=Lax`;
-        }
-
-        const activeTheme = urlTheme || localStorage.getItem('theme') || 'light';
-        document.documentElement.setAttribute('data-theme', activeTheme);
-    } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
+    if (valid) {
+      const secure = location.protocol === "https:" ? "; Secure" : "";
+      document.cookie = `theme=${theme}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+      localStorage.setItem("theme", theme);
     }
+
+    document.documentElement.dataset.theme = valid ? theme : localStorage.getItem("theme") || document.documentElement.dataset.theme;
+  } catch { /* Keep the theme rendered by the server. */ }
 })();

@@ -1,78 +1,162 @@
 @font-face {
-    font-family: 'Overused Grotesk';
-    src: url('https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/master/fonts/variable/OverusedGrotesk-VF.woff2') format('woff2-variations');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
+  font-family: 'Overused Grotesk';
+  src: url('https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/master/fonts/variable/OverusedGrotesk-VF.woff2') format('woff2-variations');
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
 }
 
 :root {
-    /*
-     MINIMAL — Overused Grotesk Variable Font
-     Palette: #0A0A0A · #FFFFFF · #F20C3C
-    */
+  color-scheme: light;
 
-    /* Colors */
-    --clr-link: #bc1035;
-    --clr-action: #bc1035;
-    --clr-elevated: #fff;
-    --clr-code: #1b1417;
-    --clr-code-bar: #2c1e24;
-    --clr-code-text: #f3e9ed;
-    --clr-bg: #FFFFFF;
-    --clr-surface: #f8f3f4;
-    --clr-text: #0A0A0A;
-    --clr-text-muted: #666666;
-    --clr-accent: #f20c3c;
-    --clr-accent-hover: #d10932;
-    --clr-accent-text: #FFFFFF;
-    --clr-border: #e9dfe2;
-    --clr-white: #FFFFFF;
-    --clr-hover: #f4e9ec;
-    --clr-active-bg: #0A0A0A;
-    --clr-active-text: #FFFFFF;
+  /* Brand & Semantic Palette — Light Mode (Warm Porcelain + Signal Crimson) */
+  --clr-bg: #f7f6f3;
+  --clr-surface: #efede8;
+  --clr-elevated: #ffffff;
+  --clr-hover: #eae6df;
 
-    /* Spacing */
-    --sp-xs:  8px;
-    --sp-sm:  16px;
-    --sp-md:  32px;
-    --sp-lg:  64px;
-    --sp-xl:  96px;
+  --clr-text: #141316;
+  --clr-text-muted: #5a575e;
+  --clr-text-subtle: #76727b;
 
-    /* Typography */
-    --font-main:    'Overused Grotesk', -apple-system, sans-serif;
+  --clr-border: #e2dfd8;
+  --clr-border-strong: #cbc6bc;
 
-    --font-size-display: clamp(3.5rem, 12vw, 10rem);
-    --fs-h1:      clamp(2rem, 6vw, 4rem);
-    --fs-h2:      clamp(1.5rem, 4vw, 2.5rem);
-    --fs-h3:      1.1rem;
-    --fs-body:    1rem;
-    --fs-small:   0.875rem;
-    --fs-tiny:    0.75rem;
+  /* Single Brand Accent Ramp — entinyGram Crimson */
+  --clr-accent: #e10e3b;
+  --clr-accent-hover: #be0a30;
+  --clr-accent-soft: rgba(225, 14, 59, 0.09);
+  --clr-accent-border: rgba(225, 14, 59, 0.24);
+  --clr-accent-text: #ffffff;
 
-    /* UI */
-    --radius-sm:   2px;
-    --radius-md:   4px;
-    --radius-pill: 100px;
+  --clr-link: #b80d33;
+  --clr-action: #cc0d36;
+  --clr-action-hover: #a8092b;
+  --signal: #e10e3b;
 
-    --trans-fast:   0.15s ease;
-    --trans-smooth: 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  /* Status */
+  --clr-success: #15803d;
+  --clr-success-soft: rgba(21, 128, 61, 0.11);
+  --clr-warning: #b45309;
+  --clr-warning-soft: rgba(180, 83, 9, 0.11);
 
-    --header-height: 80px;
-    --container-max: 1200px;
+  /* Inverted / Active */
+  --clr-active-bg: #141316;
+  --clr-active-text: #f9f8f6;
+  --clr-white: #ffffff;
+
+  /* Code Surfaces */
+  --clr-code: #141318;
+  --clr-code-bar: #1e1c24;
+  --clr-code-text: #f3eff2;
+
+  /* Translucent Chrome & Elevation */
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-edge: rgba(255, 255, 255, 0.85);
+  --shadow-sm: 0 1px 2px rgba(18, 16, 20, 0.04), 0 1px 1px rgba(18, 16, 20, 0.02);
+  --shadow-md: 0 1px 0 var(--glass-edge) inset, 0 4px 16px rgba(18, 16, 20, 0.05), 0 1px 3px rgba(18, 16, 20, 0.04);
+  --shadow-lg: 0 1px 0 var(--glass-edge) inset, 0 20px 50px -12px rgba(18, 16, 20, 0.12), 0 4px 14px rgba(18, 16, 20, 0.05);
+  --glass-shadow: var(--shadow-md);
+
+  /* Compatibility aliases used by secondary pages */
+  --lx-bg: var(--clr-bg);
+  --lx-ink: var(--clr-text);
+  --lx-muted: var(--clr-text-muted);
+  --lx-panel: var(--clr-elevated);
+  --lx-line: var(--clr-border);
+  --lx-accent: var(--clr-link);
+
+  /* Layout & Spacing */
+  --page-width: 1200px;
+  --container-max: 1200px;
+  --page-gutter: clamp(16px, 4vw, 40px);
+  --header-height: 76px;
+  --sp-xs: 8px;
+  --sp-sm: 16px;
+  --sp-md: 32px;
+  --sp-lg: 64px;
+  --sp-xl: 96px;
+
+  /* Typography */
+  --font-main: 'Overused Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --font-size-display: clamp(2.75rem, 6.2vw, 5.25rem);
+  --fs-h1: clamp(2.15rem, 5vw, 4rem);
+  --fs-h2: clamp(1.55rem, 3.2vw, 2.5rem);
+  --fs-h3: 1.15rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-tiny: 0.75rem;
+
+  /* Concentric Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Motion — Emil Kowalski / Apple Fluid Easing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --trans-fast: 160ms var(--ease-out);
+  --trans-smooth: 260ms var(--ease-out);
+
+  /* Fixed Z-Index Scale */
+  --z-base: 1;
+  --z-sticky: 20;
+  --z-header: 40;
+  --z-drawer: 60;
+  --z-toast: 80;
 }
 
-[data-theme="dark"] {
-    --clr-link:        #ff7691;
-    --clr-elevated:    #241a1e;
-    --clr-bg:          #100d0e;
-    --clr-surface:     #191416;
-    --clr-text:        #f0f2f0;
-    --clr-text-muted:  #afa3a7;
-    --clr-accent:      #f20c3c;
-    --clr-accent-hover:#d10932;
-    --clr-border:      #30262a;
-    --clr-hover:       #22191d;
-    --clr-active-bg:   #f0f2f0;
-    --clr-active-text: #100d0e;
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Deep Neutral Carbon + Luminous Crimson */
+  --clr-bg: #0c0c0e;
+  --clr-surface: #141418;
+  --clr-elevated: #1a1a20;
+  --clr-hover: #23232b;
+
+  --clr-text: #f4f3f6;
+  --clr-text-muted: #a4a2ad;
+  --clr-text-subtle: #7c7a86;
+
+  --clr-border: #272730;
+  --clr-border-strong: #3a3a46;
+
+  --clr-accent: #ff3b63;
+  --clr-accent-hover: #ff5779;
+  --clr-accent-soft: rgba(255, 59, 99, 0.14);
+  --clr-accent-border: rgba(255, 59, 99, 0.3);
+  --clr-accent-text: #ffffff;
+
+  --clr-link: #ff6b89;
+  --clr-action: #df1440;
+  --clr-action-hover: #f5224f;
+  --signal: #ff4d72;
+
+  --clr-success: #34d399;
+  --clr-success-soft: rgba(52, 211, 153, 0.14);
+  --clr-warning: #fbbf24;
+  --clr-warning-soft: rgba(251, 191, 36, 0.14);
+
+  --clr-active-bg: #f4f3f6;
+  --clr-active-text: #0c0c0e;
+
+  --clr-code: #0f0f13;
+  --clr-code-bar: #17171d;
+  --clr-code-text: #efedf2;
+
+  --glass: rgba(20, 20, 24, 0.78);
+  --glass-strong: rgba(22, 22, 27, 0.94);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 1px 0 var(--glass-edge) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 1px 0 var(--glass-edge) inset, 0 24px 64px -12px rgba(0, 0, 0, 0.65);
+  --glass-shadow: var(--shadow-md);
 }

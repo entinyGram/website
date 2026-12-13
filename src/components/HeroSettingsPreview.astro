@@ -1,0 +1,775 @@
+---
+interface Props {
+  uk: boolean;
+}
+const { uk } = Astro.props;
+const t = (en: string, ua: string) => (uk ? ua : en);
+
+const settingsRows = [
+  { icon: "palette", label: t("Interface & Material 3", "Інтерфейс і Material 3"), badge: "M3" },
+  { icon: "ghost-2", label: t("Ghost Mode", "Режим привида"), badge: t("On", "Увімк.") },
+  { icon: "messages", label: t("Chats & headers", "Чати й заголовки"), badge: "" },
+  { icon: "trash-off", label: t("Deleted & edited archive", "Архів видалених"), badge: t("Local", "Лок.") },
+  { icon: "eye-off", label: t("Hide clutter", "Приховати зайве"), badge: "18" },
+  { icon: "language", label: t("Translation & AI", "Переклад та AI"), badge: "" },
+  { icon: "plug", label: t("Plugins", "Плагіни"), badge: "API" },
+];
+
+const accents = [
+  { id: "crimson", label: t("Crimson", "Кармін") },
+  { id: "silver", label: t("Silver", "Срібло") },
+  { id: "mint", label: t("Mint", "М’ята") },
+  { id: "lavender", label: t("Lavender", "Лаванда") },
+];
+---
+
+<div class="eg-phone-stage" data-phone-preview>
+  <!-- Mode Switcher (pure CSS, zero JS needed) -->
+  <input class="sr-only eg-mode-radio" type="radio" name="eg-preview-mode" id="egModeChat" value="chat" checked />
+  <input class="sr-only eg-mode-radio" type="radio" name="eg-preview-mode" id="egModeSettings" value="settings" />
+
+  <!-- Live Feature Toggles (pure CSS interactive states) -->
+  <input class="sr-only eg-flag-check" type="checkbox" id="egFlagGhost" checked />
+  <input class="sr-only eg-flag-check" type="checkbox" id="egFlagClean" checked />
+  <input class="sr-only eg-flag-check" type="checkbox" id="egFlagSeconds" checked />
+
+  <!-- Accent Swatch Radios -->
+  {accents.map(({ id }) => (
+    <input
+      class="sr-only eg-accent-radio"
+      type="radio"
+      name="eg-preview-accent"
+      id={`egAccent-${id}`}
+      value={id}
+      checked={id === "crimson"}
+    />
+  ))}
+
+  <div class="eg-phone-hardware" aria-label={t("Interactive entinyGram Android preview", "Інтерактивне прев’ю entinyGram для Android")}>
+    <div class="eg-phone-screen">
+      <!-- Android Status Bar -->
+      <div class="eg-status-bar" aria-hidden="true">
+        <span class="eg-status-time eg-num">13:47</span>
+        <span class="eg-camera-cutout"></span>
+        <span class="eg-status-icons">
+          <span class="iconify" data-icon="tabler:wifi"></span>
+          <span class="iconify" data-icon="tabler:battery-4"></span>
+        </span>
+      </div>
+
+      <!-- View Switch Tabs inside device -->
+      <div class="eg-device-tabs" role="tablist" aria-label={t("Preview screen", "Екран прев’ю")}>
+        <label for="egModeChat" class="eg-device-tab eg-tab-chat">{t("Chat", "Чат")}</label>
+        <label for="egModeSettings" class="eg-device-tab eg-tab-settings">{t("Settings", "Налаштування")}</label>
+      </div>
+
+      <!-- SCREEN 1: LIVE CHAT VIEW -->
+      <div class="eg-screen-panel eg-panel-chat">
+        <div class="eg-chat-header">
+          <span class="eg-chat-back" aria-hidden="true">
+            <span class="iconify" data-icon="tabler:arrow-left"></span>
+          </span>
+          <div class="eg-chat-pill">
+            <span class="eg-chat-avatar" aria-hidden="true">
+              <img src="/branding/glyph.svg" alt="" width="14" height="14" />
+            </span>
+            <div class="eg-chat-meta">
+              <strong>entinyGram</strong>
+              <small class="eg-status-normal">{t("online", "у мережі")}</small>
+              <small class="eg-status-ghost">
+                <span class="eg-ghost-dot" aria-hidden="true"></span>
+                {t("ghost mode active", "режим привида")}
+              </small>
+            </div>
+          </div>
+          <span class="eg-chat-action eg-clutter-item" aria-hidden="true">
+            <span class="iconify" data-icon="tabler:gift"></span>
+          </span>
+        </div>
+
+        <!-- Promo banner hidden when Clean UI is active -->
+        <div class="eg-promo-strip eg-clutter-item" aria-hidden="true">
+          <span class="iconify" data-icon="tabler:sparkles"></span>
+          <span>{t("Try Telegram Premium", "Спробуйте Telegram Premium")}</span>
+        </div>
+
+        <div class="eg-chat-feed">
+          <div class="eg-msg eg-msg-in">
+            <p>{t("Did you already see the new build?", "Ти вже бачив нову збірку?")}</p>
+            <span class="eg-msg-meta eg-num">
+              <span>13:45<span class="eg-sec">:18</span></span>
+            </span>
+          </div>
+
+          <div class="eg-msg eg-msg-in eg-msg-deleted">
+            <span class="eg-deleted-tag">
+              <span class="iconify" data-icon="tabler:trash" aria-hidden="true"></span>
+              {t("deleted · saved locally", "видалено · збережено")}
+            </span>
+            <p>{t("Oops, wrong changelog draft", "Ой, не той чорновик змін")}</p>
+            <span class="eg-msg-meta eg-num">
+              <span>13:46<span class="eg-sec">:02</span></span>
+            </span>
+          </div>
+
+          <div class="eg-msg eg-msg-out">
+            <p>{t("Clean header, local archive, zero clutter.", "Чистий заголовок, локальний архів, без шуму.")}</p>
+            <span class="eg-msg-meta eg-num">
+              <span>13:47<span class="eg-sec">:09</span></span>
+              <span class="eg-read-ticks" aria-hidden="true">
+                <span class="iconify" data-icon="tabler:checks"></span>
+              </span>
+              <span class="eg-ghost-shield" aria-hidden="true">
+                <span class="iconify" data-icon="tabler:ghost-2"></span>
+              </span>
+            </span>
+          </div>
+        </div>
+
+        <div class="eg-chat-composer" aria-hidden="true">
+          <span class="iconify" data-icon="tabler:mood-smile"></span>
+          <span class="eg-composer-placeholder">{t("Message", "Повідомлення")}</span>
+          <span class="eg-composer-ai eg-clutter-item">
+            <span class="iconify" data-icon="tabler:wand"></span>
+          </span>
+          <span class="eg-composer-send">
+            <span class="iconify" data-icon="tabler:arrow-up"></span>
+          </span>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: LIVE SETTINGS VIEW -->
+      <div class="eg-screen-panel eg-panel-settings">
+        <div class="eg-settings-brand">
+          <span class="eg-settings-mark" aria-hidden="true"></span>
+          <div>
+            <strong>entinyGram</strong>
+            <small>{t("Android patchset", "Патчсет для Android")}</small>
+          </div>
+        </div>
+
+        <ul class="eg-settings-list">
+          {settingsRows.map((row) => (
+            <li>
+              <span class="eg-row-icon" aria-hidden="true">
+                <span class="iconify" data-icon={`tabler:${row.icon}`}></span>
+              </span>
+              <span class="eg-row-label">{row.label}</span>
+              {row.badge && <span class="eg-row-badge eg-num">{row.badge}</span>}
+              <span class="eg-row-chevron iconify" data-icon="tabler:chevron-right" aria-hidden="true"></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="eg-gesture-bar" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <!-- Interactive Controls Dock below the phone -->
+  <div class="eg-preview-dock">
+    <div class="eg-toggle-pills" role="group" aria-label={t("Try live patches", "Спробуй патчі наживо")}>
+      <label for="egFlagGhost" class="eg-pill-toggle eg-toggle-ghost">
+        <span class="eg-pill-dot" aria-hidden="true"></span>
+        <span>{t("Ghost", "Привид")}</span>
+      </label>
+      <label for="egFlagClean" class="eg-pill-toggle eg-toggle-clean">
+        <span class="eg-pill-dot" aria-hidden="true"></span>
+        <span>{t("Declutter", "Чистий UI")}</span>
+      </label>
+      <label for="egFlagSeconds" class="eg-pill-toggle eg-toggle-seconds">
+        <span class="eg-pill-dot" aria-hidden="true"></span>
+        <span>{t("Seconds", "Секунди")}</span>
+      </label>
+    </div>
+
+    <div class="eg-swatch-row" role="group" aria-label={t("Material 3 accent", "Акцент Material 3")}>
+      {accents.map(({ id, label }) => (
+        <label for={`egAccent-${id}`} class={`eg-swatch eg-swatch-${id}`} title={label} aria-label={label}>
+          <span></span>
+        </label>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .eg-phone-stage {
+    --pv-accent: #ff4d72;
+    --pv-accent-soft: rgba(255, 77, 114, 0.16);
+    --pv-surface: #141418;
+    --pv-elevated: #1d1d24;
+    --pv-bubble-in: #1f1f26;
+    --pv-bubble-out: color-mix(in srgb, var(--pv-accent) 24%, #1d1d24);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 326px;
+    margin-inline: auto;
+  }
+
+  /* Accent Palettes */
+  .eg-phone-stage:has(#egAccent-silver:checked) {
+    --pv-accent: #e4e4e7;
+    --pv-accent-soft: rgba(228, 228, 231, 0.14);
+  }
+  .eg-phone-stage:has(#egAccent-mint:checked) {
+    --pv-accent: #6ee7b7;
+    --pv-accent-soft: rgba(110, 231, 183, 0.15);
+  }
+  .eg-phone-stage:has(#egAccent-lavender:checked) {
+    --pv-accent: #d4a3ff;
+    --pv-accent-soft: rgba(212, 163, 255, 0.16);
+  }
+
+  /* Concentric Hardware Frame: outer 34px = inner 25px + 9px bezel */
+  .eg-phone-hardware {
+    width: 100%;
+    padding: 9px;
+    border-radius: 34px;
+    background: linear-gradient(160deg, #272730 0%, #141418 55%, #0d0d10 100%);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 28px 64px -16px rgba(10, 8, 12, 0.42),
+      0 6px 18px -4px rgba(10, 8, 12, 0.24);
+  }
+
+  .eg-phone-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 25px;
+    padding: 10px 12px 10px;
+    min-height: 438px;
+    background: var(--pv-surface);
+    color: #f4f3f6;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  /* Status Bar */
+  .eg-status-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    padding: 0 4px 10px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: rgba(244, 243, 246, 0.8);
+  }
+
+  .eg-camera-cutout {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #070709;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .eg-status-icons {
+    display: inline-flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+  }
+
+  /* Device Mode Switcher */
+  .eg-device-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px;
+    padding: 3px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .eg-device-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    border-radius: 9px;
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: rgba(244, 243, 246, 0.65);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 160ms var(--ease-out), color 160ms ease;
+  }
+
+  .eg-phone-stage:has(#egModeChat:checked) .eg-tab-chat,
+  .eg-phone-stage:has(#egModeSettings:checked) .eg-tab-settings {
+    background: var(--pv-elevated);
+    color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Panels Visibility */
+  .eg-screen-panel {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .eg-phone-stage:has(#egModeChat:checked) .eg-panel-chat,
+  .eg-phone-stage:has(#egModeSettings:checked) .eg-panel-settings {
+    display: flex;
+    animation: eg-screen-fade 180ms var(--ease-out) both;
+  }
+
+  @keyframes eg-screen-fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* Chat Header */
+  .eg-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .eg-chat-back,
+  .eg-chat-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: rgba(244, 243, 246, 0.78);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .eg-chat-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    padding: 4px 10px 4px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .eg-chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--pv-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--pv-accent) 45%, transparent);
+    flex-shrink: 0;
+  }
+
+  .eg-chat-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .eg-chat-meta strong {
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #fff;
+  }
+
+  .eg-chat-meta small {
+    font-size: 0.66rem;
+    line-height: 1.25;
+    color: rgba(244, 243, 246, 0.6);
+  }
+
+  .eg-status-ghost {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    color: var(--pv-accent) !important;
+  }
+
+  .eg-ghost-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pv-accent);
+  }
+
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-status-normal {
+    display: none;
+  }
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-status-ghost {
+    display: inline-flex;
+  }
+
+  /* Clutter Items hidden when Declutter is checked */
+  .eg-promo-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    color: #fcd34d;
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+
+  .eg-phone-stage:has(#egFlagClean:checked) .eg-clutter-item {
+    display: none;
+  }
+
+  /* Chat Feed */
+  .eg-chat-feed {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 0;
+    flex: 1;
+  }
+
+  .eg-msg {
+    max-width: 88%;
+    padding: 8px 10px 6px;
+    border-radius: 14px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+    transition: border-radius 180ms var(--ease-out), background-color 180ms ease;
+  }
+
+  .eg-msg p {
+    margin: 0;
+    color: #f4f3f6;
+  }
+
+  .eg-msg-in {
+    align-self: flex-start;
+    background: var(--pv-bubble-in);
+    border-bottom-left-radius: 4px;
+  }
+
+  .eg-msg-out {
+    align-self: flex-end;
+    background: var(--pv-bubble-out);
+    border: 1px solid color-mix(in srgb, var(--pv-accent) 28%, transparent);
+    border-bottom-right-radius: 4px;
+  }
+
+  /* Declutter removes sharp bubble tails */
+  .eg-phone-stage:has(#egFlagClean:checked) .eg-msg-in,
+  .eg-phone-stage:has(#egFlagClean:checked) .eg-msg-out {
+    border-radius: 14px;
+  }
+
+  .eg-msg-deleted {
+    opacity: 0.72;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .eg-deleted-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 3px;
+    font-size: 0.64rem;
+    font-weight: 500;
+    color: var(--pv-accent);
+  }
+
+  .eg-msg-meta {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 3px;
+    margin-top: 3px;
+    font-size: 0.63rem;
+    color: rgba(244, 243, 246, 0.52);
+  }
+
+  .eg-sec {
+    display: none;
+  }
+  .eg-phone-stage:has(#egFlagSeconds:checked) .eg-sec {
+    display: inline;
+  }
+
+  .eg-ghost-shield {
+    display: none;
+    color: var(--pv-accent);
+  }
+
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-read-ticks {
+    display: none;
+  }
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-ghost-shield {
+    display: inline-flex;
+  }
+
+  /* Composer */
+  .eg-chat-composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding: 6px 6px 6px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(244, 243, 246, 0.55);
+    font-size: 0.78rem;
+  }
+
+  .eg-composer-placeholder {
+    flex: 1;
+    font-size: 0.74rem;
+  }
+
+  .eg-composer-ai {
+    display: inline-flex;
+    color: var(--pv-accent);
+  }
+
+  .eg-composer-send {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--pv-accent);
+    color: #0e0e11;
+    font-size: 0.85rem;
+    transition: background-color 180ms ease;
+  }
+
+  /* Settings Panel */
+  .eg-settings-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 14px;
+    background: var(--pv-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--pv-accent) 26%, transparent);
+  }
+
+  .eg-settings-mark {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: #101014;
+    border: 1px solid color-mix(in srgb, var(--pv-accent) 55%, transparent);
+    flex-shrink: 0;
+  }
+
+  .eg-settings-mark::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: var(--pv-accent);
+    -webkit-mask: url("/branding/glyph.svg") center / contain no-repeat;
+    mask: url("/branding/glyph.svg") center / contain no-repeat;
+  }
+
+  .eg-settings-brand strong {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .eg-settings-brand small {
+    font-size: 0.68rem;
+    color: rgba(244, 243, 246, 0.7);
+  }
+
+  .eg-settings-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .eg-settings-list li {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 38px;
+    padding: 5px 8px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    color: rgba(244, 243, 246, 0.92);
+  }
+
+  .eg-settings-list li + li {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .eg-row-icon {
+    display: inline-flex;
+    color: var(--pv-accent);
+    font-size: 0.96rem;
+    flex-shrink: 0;
+  }
+
+  .eg-row-label {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eg-row-badge {
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--pv-accent-soft);
+    color: var(--pv-accent);
+    font-size: 0.64rem;
+    font-weight: 600;
+  }
+
+  .eg-row-chevron {
+    color: rgba(244, 243, 246, 0.35);
+    font-size: 0.85rem;
+  }
+
+  .eg-gesture-bar {
+    width: 84px;
+    height: 4px;
+    margin: 10px auto 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  /* Interactive Dock below phone */
+  .eg-preview-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .eg-toggle-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .eg-pill-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    color: var(--clr-text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .eg-pill-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .eg-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--clr-border-strong);
+    transition: background-color 150ms ease;
+  }
+
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-toggle-ghost,
+  .eg-phone-stage:has(#egFlagClean:checked) .eg-toggle-clean,
+  .eg-phone-stage:has(#egFlagSeconds:checked) .eg-toggle-seconds {
+    border-color: var(--clr-accent-border);
+    background: var(--clr-accent-soft);
+    color: var(--clr-text);
+  }
+
+  .eg-phone-stage:has(#egFlagGhost:checked) .eg-toggle-ghost .eg-pill-dot,
+  .eg-phone-stage:has(#egFlagClean:checked) .eg-toggle-clean .eg-pill-dot,
+  .eg-phone-stage:has(#egFlagSeconds:checked) .eg-toggle-seconds .eg-pill-dot {
+    background: var(--clr-accent);
+  }
+
+  .eg-swatch-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px;
+    border-radius: 999px;
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+  }
+
+  .eg-swatch {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 150ms ease, transform 140ms var(--ease-out);
+  }
+
+  .eg-swatch:active {
+    transform: scale(0.92);
+  }
+
+  .eg-swatch span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--sw);
+  }
+
+  .eg-swatch-crimson { --sw: #e10e3b; }
+  .eg-swatch-silver { --sw: #9ca3af; }
+  .eg-swatch-mint { --sw: #10b981; }
+  .eg-swatch-lavender { --sw: #a855f7; }
+
+  .eg-phone-stage:has(#egAccent-crimson:checked) .eg-swatch-crimson,
+  .eg-phone-stage:has(#egAccent-silver:checked) .eg-swatch-silver,
+  .eg-phone-stage:has(#egAccent-mint:checked) .eg-swatch-mint,
+  .eg-phone-stage:has(#egAccent-lavender:checked) .eg-swatch-lavender {
+    border-color: var(--clr-text);
+  }
+</style>

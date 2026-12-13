@@ -5,16 +5,10 @@ import EntinyGramFooter from "../../components/Footer.astro";
 
 export const prerender = false;
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
-);
-
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 const questions = uk ? [
+  ["android-auto", "tabler:car", "Чому вилучили Android Auto?", "У розробника немає машини, тож він не може перевіряти інтеграцію. Android Auto вилучили зі збірки."],
   ["why-state-lang", "tabler:help-circle", "Чому існує entinyGram?", "InuGram дає проєкту патчсет-основу для Telegram Android. entinyGram продовжує цю роботу й додає власні інструменти приватності, керування інтерфейсом та інші патчі. Повний перелік є на <a href=\"/features\">сторінці можливостей</a>."],
   ["name-and-logo", "tabler:antenna", "Звідки назва entinyGram, як вона читається і чому таке лого?", "Правильна вимова — «Ентайні» (від tiny [ˈtaɪni]), а не «ентіні». Назва виникла не від нікнейму автора заради ЧСВ: спершу планувався tinyGram, але він був зайнятий. Тоді додалося «en» — вийшло en + tiny (як калька від «a tiny», бо «atiny» звучало гірше). Можна вважати це й легендою: перші дві букви нікнейму та слово «антена» (не antenna, а entenna) + tiny (маленький). А логотип з антеною з'явився тому, що Олексій у дитинстві любив налаштовувати телевізори, антени та супутникові ресивери."],
   ["features-from-other-clients", "tabler:git-fork", "Чим entinyGram відрізняється від InuGram?", "Проєкти мають спільну основу й частину функцій. Серед доповнень entinyGram є Ghost Mode, архів видалених повідомлень і редакцій, інструменти для захищеного контенту, переклад і транскрипція."],
@@ -22,6 +16,7 @@ const questions = uk ? [
   ["bug-report", "tabler:bug", "А в мене не працює функція X або стався баг — що робити?", "Для багрепортів існує чат спільноти <a href=\"https://t.me/entinyGramChat\" target=\"_blank\" rel=\"noopener noreferrer\">@entinyGramChat</a> — найкраще репортити саме туди. Якщо стався збій, надішліть краш-лог, а також додайте конфіг своїх налаштувань, щоб проблему можна було відтворити: <code>entinyGram settings → Additional → Sync settings → Export settings</code>."],
   ["safety-and-bans", "tabler:shield-check", "Чи безпечно це для акаунта?", "Гарантувати відсутність обмежень або блокування неможливо. Деякі функції обходять обмеження Telegram і можуть суперечити його правилам. Це сторонній модифікований клієнт; перед використанням перевірте код, умови сервісу й прийміть ризик самостійно."],
 ] : [
+  ["android-auto", "tabler:car", "Why was Android Auto removed?", "The developer doesn’t have a car and can’t test the integration, so Android Auto was removed from the build."],
   ["why-state-lang", "tabler:help-circle", "Why does entinyGram exist?", "InuGram provides the project’s patchset foundation for Telegram Android. entinyGram continues that work with its own privacy tools, interface controls, and additional patches. Browse the full list on the <a href=\"/features\">features page</a>."],
   ["name-and-logo", "tabler:antenna", "Where did the name entinyGram come from, how is it pronounced, and why the antenna logo?", "It is pronounced \"En-tiny\" (from tiny [ˈtaɪni]), not \"entini\". The name did not come from the handle Entaytion out of ego: the original idea was tinyGram, but that was already taken. Adding \"en\" made en + tiny (like a calque of \"a tiny\", since \"atiny\" sounded awkward). It can also be seen as the first two letters of the handle plus a twist on \"antenna\" (entenna) + tiny. The antenna logo came to mind because in childhood, Oleksii loved tinkering with and tuning TVs and satellite receivers."],
   ["features-from-other-clients", "tabler:git-fork", "How is entinyGram different from InuGram?", "The projects share a foundation and some features. entinyGram adds Ghost Mode, a local archive of deleted and edited messages, protected-content tools, translation and transcription."],
@@ -32,153 +27,149 @@ const questions = uk ? [
 const title = uk ? "Запитання про entinyGram" : "entinyGram FAQ";
 ---
 
-<Layout title={`${uk ? "FAQ" : "FAQ"} — entinyGram`} description={uk ? "Відповіді про базу InuGram, відмінності, APK і ризики модифікованого клієнта." : "Answers about the InuGram base, feature differences, APKs, and modified-client risks."} favicon="/favicon.svg" image="/og/entinygram-banner.png" lang={pageLang}>
+<Layout title="FAQ — entinyGram" description={uk ? "Відповіді про базу InuGram, відмінності, APK і ризики модифікованого клієнта." : "Answers about the InuGram base, feature differences, APKs, and modified-client risks."} favicon="/favicon.svg" image="/og/entinygram-banner.png" lang={pageLang}>
   <EntinyGramHeader active="faq" />
-  <main id="main-content" class="faq-page"><div class="faq-wrap">
-    <section class="faq-hero"><h1>{title}</h1><p>{uk ? "Відповіді про походження проєкту, нові функції та повідомлення про баги." : "Answers about the project, feature requests and bug reports."}</p></section>
-    <section class="faq-list" aria-label="FAQ">{questions.map(([id, icon, question, answer]) => <details id={id} data-faq-slug={id} class="faq-item"><summary><span class="faq-title"><span class="faq-icon" aria-hidden="true"><span class="iconify" data-icon={icon}></span></span><span>{question}</span></span><span class="faq-arrow" aria-hidden="true"><span class="iconify" data-icon="tabler:chevron-down"></span></span></summary><div class="faq-body"><p set:html={answer} /></div></details>)}</section>
+  <main id="main-content" class="faq-page">
+    <div class="faq-wrap">
+      <header class="faq-masthead">
+        <div>
+          <h1>{title}</h1>
+          <p>{uk ? "Походження проєкту, відмінності між клієнтами й допомога з помилками." : "How the project started, how it differs from other clients, and where to report a bug."}</p>
+        </div>
+        <img src="/branding/banner-mark.svg" width="132" height="132" alt="" />
+      </header>
+      <div class="faq-content">
+        <section class="faq-list" aria-label="FAQ">
+          {questions.map(([id, , question, answer]) => (
+            <details id={id} data-faq-slug={id} class="faq-question">
+              <summary>{question}<span class="faq-chevron" aria-hidden="true"></span></summary>
+              <div class="faq-answer"><p set:html={answer} /></div>
+            </details>
+          ))}
+        </section>
+        <aside class="faq-links" aria-label={uk ? "Посилання для допомоги" : "Help links"}>
+          <a href="/features">{uk ? "Довідник можливостей" : "Feature reference"} <span aria-hidden="true">↗</span></a>
+          <a href="https://t.me/entinyGramChat">{uk ? "Чат спільноти" : "Community chat"} <span aria-hidden="true">↗</span></a>
+        </aside>
+      </div>
     </div>
   </main>
   <EntinyGramFooter />
 </Layout>
 
 <script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
+  const openQuestion = () => {
+    const question = document.getElementById(location.hash.slice(1));
+    if (question instanceof HTMLDetailsElement && question.matches("[data-faq-slug]")) question.open = true;
+  };
+  openQuestion();
+  window.addEventListener("hashchange", openQuestion);
 </script>
+
 <style>
-  .faq-page {
-    --q-bg: var(--clr-bg);
-    --q-card: var(--clr-surface);
-    --q-ink: var(--clr-text);
-    --q-muted: var(--clr-text-muted);
-    --q-line: var(--clr-border);
-    --q-accent: var(--clr-link);
-    min-height: 75vh;
-    padding-bottom: 6rem;
-    background: var(--q-bg);
-    color: var(--q-ink);
+  .faq-wrap {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
+    margin: clamp(18px, 3vw, 28px) auto clamp(56px, 8vw, 104px);
   }
-  .faq-wrap { width: min(calc(100% - 40px), 1144px); margin: auto; padding-top: clamp(44px, 7vw, 94px); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 7vw, 96px); }
-  .faq-hero h1 {
-    max-width: 900px;
-    margin: 0 0 14px;
-    font-size: clamp(2.6rem, 5.5vw, 5.2rem);
-    line-height: .96;
-    letter-spacing: -.035em;
-    font-weight: 500;
-  }
-  .faq-hero > p {
-    max-width: 700px;
-    margin: 0;
-    color: var(--q-muted);
-    font-size: 1.08rem;
-    line-height: 1.7;
-  }
-  .faq-item {
-    border-top: 1px solid var(--q-line);
-    transition: background 0.15s ease;
-  }
-  .faq-item:last-child {
-    border-bottom: 1px solid var(--q-line);
-  }
-  .faq-item summary {
+
+  .faq-masthead {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 24px 2px;
-    list-style: none;
-    cursor: pointer;
-    font-size: 1.06rem;
-    font-weight: 500;
-    letter-spacing: -.025em;
-    user-select: none;
-    transition: color 0.15s ease;
+    padding: clamp(24px, 4.5vw, 48px);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-2xl);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
   }
-  .faq-item summary::-webkit-details-marker {
-    display: none;
+
+  .faq-masthead h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3.8rem);
+    line-height: 1.04;
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
-  .faq-item summary:hover {
-    color: var(--q-accent);
+  .faq-masthead p { margin: 10px 0 0; max-width: 52ch; color: var(--clr-text-muted); font-size: 1.02rem; }
+  .faq-masthead img { flex: none; width: clamp(56px, 11vw, 108px); height: auto; }
+  .faq-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(210px, 270px);
+    align-items: start;
+    gap: clamp(20px, 5vw, 56px);
+    margin-top: 28px;
   }
-  .faq-title {
-    display: flex;
+  .faq-list {
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-xl);
+    background: var(--clr-elevated);
+    overflow: hidden;
+  }
+  .faq-question { scroll-margin-top: calc(var(--header-height) + 18px); }
+  .faq-question + .faq-question { border-top: 1px solid var(--clr-border); }
+  .faq-question summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 16px;
     align-items: center;
     gap: 14px;
-  }
-  .faq-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--q-accent);
-    font-size: 1.4rem;
-    flex-shrink: 0;
-    transition: transform .2s ease;
-  }
-  .faq-icon .iconify {
-    width: 1.4rem;
-    height: 1.4rem;
-  }
-  .faq-item:hover .faq-icon {
-    transform: scale(1.12);
-  }
-  .faq-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--q-accent);
-    font-size: 1.3rem;
-    flex-shrink: 0;
-    transition: transform .25s cubic-bezier(0.4, 0, 0.2, 1);
-    user-select: none;
-  }
-  .faq-arrow .iconify {
-    width: 1.3rem;
-    height: 1.3rem;
-  }
-  .faq-item[open] .faq-arrow {
-    transform: rotate(180deg);
-  }
-  .faq-body {
-    padding: 0 35px 25px 38px;
-  }
-  .faq-body p {
-    max-width: 65ch;
-    margin: 0;
-    color: var(--q-muted);
-    font-size: 1.02rem;
-    line-height: 1.8;
-  }
-  .faq-body a {
-    color: var(--q-accent);
-    text-decoration: none;
+    min-height: 58px;
+    padding: 14px 20px;
+    cursor: pointer;
+    list-style: none;
     font-weight: 500;
+    color: var(--clr-text);
+    -webkit-tap-highlight-color: transparent;
   }
-  .faq-body a:hover {
-    text-decoration: underline;
+  .faq-question summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) {
+    .faq-question summary:hover { background: var(--clr-hover); }
   }
-  .faq-body code {
-    padding: 2px 6px;
-    border-radius: 4px;
-    background: var(--q-card);
-    border: 1px solid var(--q-line);
-    font-size: .85em;
-    color: var(--q-ink);
+  .faq-chevron {
+    width: 8px;
+    height: 8px;
+    margin: 0 auto;
+    border-inline-end: 1.6px solid var(--clr-text-muted);
+    border-block-end: 1.6px solid var(--clr-text-muted);
+    rotate: 45deg;
+    transition: rotate 180ms var(--ease-out);
   }
-  @media(max-width:760px) {
-    .faq-wrap { grid-template-columns: minmax(0, 1fr); }
+  .faq-question[open] .faq-chevron { rotate: 225deg; }
+  .faq-answer { padding: 0 24px 18px 20px; }
+  .faq-answer p { margin: 0; max-width: 68ch; color: var(--clr-text-muted); line-height: 1.65; overflow-wrap: anywhere; }
+  .faq-answer :global(a), .faq-links a { color: var(--clr-link); font-weight: 500; }
+  .faq-answer :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .faq-answer :global(code) { padding: 2px 6px; border-radius: 6px; background: var(--clr-surface); font-size: .85em; }
+  .faq-links {
+    display: grid;
+    padding: 6px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
   }
-  @media(max-width:600px) {
-    .faq-title { gap: 11px; }
-    .faq-icon { font-size: 1.2rem; }
-    .faq-icon .iconify { width: 1.2rem; height: 1.2rem; }
-    .faq-body { padding: 0 2px 22px 2px; }
-    .faq-item summary { font-size: 1.03rem; }
+  .faq-links a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--clr-text);
+    text-decoration: none;
+    transition: background-color 140ms ease;
   }
+  @media (hover: hover) {
+    .faq-links a:hover { background: var(--clr-hover); color: var(--clr-link); }
+  }
+  @media (max-width: 760px) {
+    .faq-content { grid-template-columns: minmax(0, 1fr); }
+    .faq-links { position: static; }
+    .faq-masthead { border-radius: var(--radius-xl); }
+    .faq-masthead img { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .faq-chevron { transition: none; } }
 </style>

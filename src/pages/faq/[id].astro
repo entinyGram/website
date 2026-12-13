@@ -10,13 +10,13 @@ const slugAliases: Record<string, string> = {
   "2": "features-from-other-clients",
   "feature-x": "features-from-other-clients",
   "features-from-other-clients": "features-from-other-clients",
-  "3": "fork-differences",
-  "fork-differences": "fork-differences",
+  "3": "features-from-other-clients",
+  "fork-differences": "features-from-other-clients",
   "4": "safety-and-bans",
   "safety-and-bans": "safety-and-bans",
 };
 
 const target = slugAliases[id ?? ""] || id || "why-state-lang";
 
-return Astro.redirect(`/faq#${target}`, 302);
+return Astro.redirect(`/faq${Astro.url.search}#${encodeURIComponent(target)}`, 302);
 ---

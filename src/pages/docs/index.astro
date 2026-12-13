@@ -1,124 +1,214 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import EntinyGramHeader from "../../components/Header.astro";
-import EntinyGramFooter from "../../components/Footer.astro";
-import { docGroups, docs, type DocLang } from "../../lib/docs";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { docGroups, docs } from "../../lib/docs";
 
 export const prerender = false;
 
-Astro.response.headers.set("Cache-Control", "public, max-age=120, s-maxage=600, stale-while-revalidate=86400");
-
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
-const lang: DocLang = pageLang === "uk" ? "uk" : "en";
-const uk = lang === "uk";
-
-const copy = uk
-  ? {
-      title: "Документація плагінів",
-      lead: "Усе, щоб написати, зібрати й опублікувати плагін для entinyGram та Inugram: від першого кроку до хуків на рівні JVM.",
-      start: "Почати зі вступу",
-      quick: "Швидкий старт",
-      facts: [
-        ["tabler:brand-javascript", "JavaScript і TypeScript", "Один файл .inu.js, що працює в ізольованому рушії QuickJS."],
-        ["tabler:shield-check", "Дозволи на кожен виклик", "Користувач бачить, що саме просить плагін, ще до встановлення."],
-        ["tabler:antenna", "Каталог у Telegram", "Плагіни публікуються в каналі й ставляться з Маркетплейсу в застосунку."],
-      ],
-      about: "Ці документи пояснюють ідеї та причини. Точні сигнатури читайте в типах пакета @inugram/plugin-types. Плагіни Inugram поки експериментальні: API з позначкою experimental може змінитися.",
-    }
-  : {
-      title: "Plugin documentation",
-      lead: "Everything you need to write, build and publish a plugin for entinyGram and Inugram, from the first step to JVM-level hooks.",
-      start: "Start with the introduction",
-      quick: "Quick start",
-      facts: [
-        ["tabler:brand-javascript", "JavaScript and TypeScript", "One .inu.js file running in an isolated QuickJS engine."],
-        ["tabler:shield-check", "Permissions per call", "Users see what a plugin asks for before they install it."],
-        ["tabler:antenna", "A catalog inside Telegram", "Plugins ship in a channel and install from the app's plugin repositories."],
-      ],
-      about: "These pages explain the ideas and the reasons. For exact signatures read the typings in @inugram/plugin-types. Inugram plugins are experimental as a whole: APIs marked experimental may change.",
-    };
+const uk = Astro.locals.language === "uk";
+const lang = uk ? "uk" : "en";
+const title = uk ? "Документація плагінів" : "Plugin documentation";
+const description = uk
+  ? "Створення, тестування й публікація плагінів для entinyGram та Inugram."
+  : "Build, test and publish plugins for entinyGram and Inugram.";
+const groups = docGroups.map((group) => ({
+  ...group,
+  entries: docs.filter((entry) => entry.group === group.id),
+})).filter((group) => group.entries.length);
 ---
 
-<Layout
-  title={`${copy.title} — entinyGram`}
-  description={copy.lead}
-  favicon="/favicon.svg"
-  image="/og/entinygram-banner.png"
-  lang={pageLang}
->
-  <EntinyGramHeader active="docs" />
-  <main id="main-content" class="docs-home">
-    <section class="docs-hero">
-      <h1>{copy.title}</h1>
-      <p>{copy.lead}</p>
-      <div class="docs-actions">
-        <a class="docs-primary" href="/docs/introduction">{copy.start}</a>
-        <a class="docs-ghost" href="/docs/quick-start">{copy.quick}</a>
-      </div>
-    </section>
+<Layout title={title + " · entinyGram"} description={description} lang={lang}>
+  <Header active="docs" />
+  <main class="manual-index" id="main-content">
+    <header class="manual-heading">
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </header>
+    <div class="manual-columns">
+      <aside class="manual-sidebar">
+        <nav aria-label={uk ? "Розділи документації" : "Documentation sections"}>
+          <ul>
+            {groups.map((group) => <li><a href={"#" + group.id}>{group.title[lang]}</a></li>)}
+          </ul>
+        </nav>
+        <a class="manual-settings" href="/features">
+          {uk ? "Налаштування Android" : "Android settings"} <span aria-hidden="true">↗</span>
+        </a>
+      </aside>
 
-    <section class="docs-facts">
-      {copy.facts.map(([icon, title, text]) => (
-        <div class="docs-fact"><span class="iconify" data-icon={icon}></span><h2>{title}</h2><p>{text}</p></div>
-      ))}
-    </section>
+      <div class="manual-content">
+        <form class="manual-search" action="/search" role="search">
 
-    <section class="docs-sections">
-      {docGroups.map((group) => (
-        <div class="docs-block">
-          <h2>{group.title[lang]}</h2>
-          <div class="docs-cards">
-            {docs.filter((entry) => entry.group === group.id).map((entry) => (
-              <a class="docs-card" href={`/docs/${entry.slug}`}>
-                <span class="iconify" data-icon={entry.icon}></span>
-                <strong>{entry.title[lang]}</strong>
-                <small>{entry.summary[lang]}</small>
-              </a>
-            ))}
+          <label for="docs-entry-query">{uk ? "Пошук у документації" : "Search documentation"}</label>
+          <div>
+            <input id="docs-entry-query" type="search" name="q" required maxlength="100" placeholder={uk ? "Наприклад, дозволи" : "Try permissions"} />
+            <button type="submit">{uk ? "Знайти" : "Search"}</button>
           </div>
-        </div>
-      ))}
-    </section>
-    <p class="docs-about">{copy.about}</p>
+        </form>
+        {groups.map((group) => (
+          <section class="manual-group" aria-labelledby={group.id}>
+            <h2 id={group.id}>{group.title[lang]}</h2>
+            <ul>
+              {group.entries.map((entry) => (
+                <li>
+                  <a href={`/docs/${entry.slug}`}>
+                    <span><strong>{entry.title[lang]}</strong><small>{entry.summary[lang]}</small></span>
+                    <span class="manual-arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
   </main>
-  <EntinyGramFooter />
+  <Footer />
 </Layout>
 
-<script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
-</script>
+<style>
+  .manual-index {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
+    margin: 0 auto clamp(40px, 6vw, 80px);
+  }
 
-<style is:global>
-  .docs-home { --d-bg: var(--clr-bg); --d-card: var(--clr-surface); --d-ink: var(--clr-text); --d-muted: var(--clr-text-muted); --d-line: var(--clr-border); --d-accent: var(--clr-link); max-width:1200px; margin:0 auto; padding:34px 28px 100px; color:var(--d-ink); }
-  .docs-hero { padding:clamp(24px,5vw,60px) 0 36px; }
-  .docs-hero h1 { max-width:900px; margin:0 0 16px; font-weight:560; font-size:clamp(2.8rem,6.4vw,5.6rem); line-height:.98; letter-spacing:-.04em; }
-  .docs-hero > p { max-width:680px; margin:0; color:var(--d-muted); font-size:1.12rem; line-height:1.7; }
-  .docs-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
-  .docs-primary, .docs-ghost { padding:10px 20px; border-radius:4px; font-weight:500; text-decoration:none; transition:transform .15s, filter .15s; }
-  .docs-primary { color:var(--clr-active-text); background:var(--clr-active-bg); }
-  .docs-ghost { color:var(--d-accent); background:var(--d-card); border:1px solid var(--d-line); }
-  .docs-primary:hover, .docs-ghost:hover { transform:translateY(-1px); filter:brightness(1.06); }
-  .docs-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:22px; margin:12px 0 56px; padding:24px 0; border-block:1px solid var(--d-line); }
-  .docs-fact { padding:4px 8px 4px 0; }
-  .docs-fact .iconify { width:1.8rem; height:1.8rem; color:var(--d-accent); }
-  .docs-fact h2 { margin:12px 0 6px; font-size:1.05rem; letter-spacing:-.01em; }
-  .docs-fact p { margin:0; color:var(--d-muted); font-size:1rem; line-height:1.6; }
-  .docs-block { margin-bottom:44px; }
-  .docs-block > h2 { margin:0 0 16px; padding-bottom:10px; border-bottom:1px solid var(--d-line); font-size:1.3rem; letter-spacing:-.02em; }
-  .docs-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%, 240px),1fr)); gap:0 20px; }
-  .docs-card { display:grid; grid-template-columns:26px 1fr; gap:4px 10px; padding:14px 8px; border-bottom:1px solid var(--d-line); color:var(--d-ink); text-decoration:none; transition:border-color .15s, background .15s, transform .15s; }
-  .docs-card:hover { border-color:var(--d-accent); background:var(--d-card); transform:translateY(-2px); }
-  .docs-card .iconify { width:1.35rem; height:1.35rem; color:var(--d-accent); grid-row:span 2; }
-  .docs-card strong { font-size:1rem; letter-spacing:-.01em; }
-  .docs-card small { color:var(--d-muted); font-size:.97rem; line-height:1.55; }
-  .docs-about { max-width:760px; margin:0; color:var(--d-muted); font-size:.9rem; line-height:1.7; }
-  @media(max-width:600px) { .docs-home { padding:20px 18px 70px; } }
+  .manual-heading {
+    padding: clamp(24px, 4vw, 52px) 0 clamp(20px, 3vw, 32px);
+    border-bottom: 1px solid var(--clr-border);
+  }
+
+  .manual-heading h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 5vw, 3.85rem);
+    line-height: 1.04;
+    font-weight: 600;
+    letter-spacing: -0.038em;
+    overflow-wrap: anywhere;
+  }
+
+  .manual-heading p {
+    max-width: 54ch;
+    margin: 12px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 1.02rem;
+  }
+
+  .manual-columns {
+    display: grid;
+    grid-template-columns: minmax(175px, 232px) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(20px, 5vw, 56px);
+    padding-top: 26px;
+  }
+
+  .manual-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    padding: 12px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+  .manual-sidebar ul, .manual-group ul { margin: 0; padding: 0; list-style: none; }
+  .manual-sidebar a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--clr-text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+  @media (hover: hover) {
+    .manual-sidebar a:hover { background: var(--clr-hover); color: var(--clr-text); }
+  }
+  .manual-sidebar .manual-settings {
+    margin-top: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--clr-border);
+    border-radius: 0;
+    color: var(--clr-link);
+  }
+
+  .manual-search { max-width: 620px; }
+  .manual-search label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; }
+  .manual-search > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .manual-search input, .manual-search button {
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 14px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-md);
+    background: var(--clr-elevated);
+    color: var(--clr-text);
+    font-family: inherit;
+    font-size: 1rem;
+  }
+  .manual-search input:focus {
+    outline: none;
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 3px var(--clr-accent-soft);
+  }
+  .manual-search input::placeholder { color: var(--clr-text-subtle); opacity: 1; }
+  .manual-search button {
+    cursor: pointer;
+    font-weight: 500;
+    font-size: 0.94rem;
+    padding: 0 18px;
+    border-color: transparent;
+    background: var(--clr-action);
+    color: var(--clr-accent-text);
+    transition: transform 140ms var(--ease-out), background-color 150ms ease;
+  }
+  .manual-search button:active { transform: scale(0.97); }
+  @media (hover: hover) {
+    .manual-search button:hover { background: var(--clr-action-hover); }
+  }
+
+  .manual-group { margin-top: clamp(24px, 4vw, 42px); }
+  .manual-group h2 {
+    margin: 0 0 10px;
+    scroll-margin-top: calc(var(--header-height) + 18px);
+    font-size: clamp(1.38rem, 2.5vw, 1.9rem);
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+  .manual-group ul {
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background: var(--clr-elevated);
+    overflow: hidden;
+  }
+  .manual-group li + li { border-top: 1px solid var(--clr-border); }
+  .manual-group a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    color: var(--clr-text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: background-color 140ms ease;
+  }
+  @media (hover: hover) {
+    .manual-group a:hover { background: var(--clr-hover); }
+    .manual-group a:hover .manual-arrow { transform: translateX(3px); color: var(--clr-accent); }
+  }
+  .manual-group strong, .manual-group small { display: block; }
+  .manual-group strong { font-weight: 500; font-size: 0.98rem; }
+  .manual-group small { margin-top: 2px; color: var(--clr-text-muted); font-size: 0.86rem; line-height: 1.45; }
+  .manual-arrow { color: var(--clr-text-subtle); transition: transform 150ms var(--ease-out), color 150ms ease; }
+
+  @media (max-width: 720px) {
+    .manual-columns { grid-template-columns: minmax(0, 1fr); }
+    .manual-sidebar { position: static; }
+    .manual-sidebar ul { display: flex; flex-wrap: wrap; gap: 4px; }
+    .manual-sidebar a { padding: 6px 10px; }
+    .manual-search > div { grid-template-columns: 1fr; }
+  }
 </style>

@@ -1,652 +1,1235 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import EntinyGramHeader from "../components/Header.astro";
-import EntinyGramFooter from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import HeroSettingsPreview from "../components/HeroSettingsPreview.astro";
 import { getLatestEntinyRelease } from "../lib/entinygram";
+import featureMarkdown from "../content/entinygram-features.md?raw";
 
 export const prerender = false;
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
+const uk = Astro.locals.language === "uk";
+const lang = uk ? "uk" : "en";
+const t = (en: string, ua: string) => (uk ? ua : en);
+
+const release = await getLatestEntinyRelease();
+const additionsBlock = featureMarkdown.split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
+const featureSections = additionsBlock.split(/^### /m).slice(1);
+const totalCategories = featureSections.length;
+const totalFeatures = featureSections.reduce(
+  (acc, sec) => acc + sec.split(/\r?\n/).filter((l) => /^\s*[-*]\s+/.test(l)).length,
+  0
 );
 
-const latestRelease = await getLatestEntinyRelease();
-const releasesError = !latestRelease;
-const apk = latestRelease?.assets.find((asset) => asset.name.endsWith(".apk"));
-const downloadUrl = apk?.browser_download_url ?? latestRelease?.html_url ?? "https://github.com/entinyGram/android/releases";
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
-const description = pageLang === "uk"
-  ? "Кастомний патчсет для Telegram Android на базі InuGram. Налаштуй інтерфейс, отримуй свіжі релізи та переглядай відкритий код."
-  : "A customizable Telegram Android patchset built on InuGram. Tune the interface, get fresh releases, and explore the open source code.";
+const arm64Asset = release?.assets.find((a) => {
+  const name = a.name.toLowerCase();
+  return name.endsWith(".apk") && (name.includes("arm64-v8a") || name.includes("arm64"));
+});
 
-const applicationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  name: "entinyGram",
-  description,
-  applicationCategory: "CommunicationApplication",
-  operatingSystem: "Android",
-  url: "https://entinygram.vercel.app",
-  image: "https://entinygram.vercel.app/og/entinygram-banner.png",
-  downloadUrl: "https://github.com/entinyGram/android/releases",
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-};
+const dateFormatted = release?.published_at
+  ? new Date(release.published_at).toLocaleDateString(uk ? "uk-UA" : "en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    })
+  : null;
+
+const description = t(
+  "An independent Telegram client for Android built on InuGram. Strip away visual clutter, control your privacy, and extend everything with plugins.",
+  "Незалежний клієнт Telegram для Android на базі InuGram. Прибери зайве, контролюй приватність і розширюй можливості плагінами.",
+);
+
+const spotlightSettings = [
+  {
+    href: "/features#privacy",
+    tag: t("Privacy", "Приватність"),
+    title: t("Ghost Mode & read receipts", "Режим привида й прочитання"),
+    summary: t("Read messages quietly without triggering seen ticks or online status.", "Читай повідомлення тихо без позначок прочитання й статусу в мережі."),
+  },
+  {
+    href: "/features#unlocks",
+    tag: t("Unlocks", "Доступ"),
+    title: t("Protected content & media", "Захищений контент і медіа"),
+    summary: t("Copy text from restricted chats and save stories or view-once media locally.", "Копіюй текст із захищених чатів та зберігай історії й одноразові медіа."),
+  },
+  {
+    href: "/features#appearance",
+    tag: t("Interface", "Інтерфейс"),
+    title: t("Material 3 & custom styling", "Material 3 і кастомізація"),
+    summary: t("Dynamic Android palette, custom fonts, icon packs, and refined chat headers.", "Системна палітра Android, власні шрифти, набори іконок і чисті заголовки."),
+  },
+  {
+    href: "/features#debloat",
+    tag: t("Declutter", "Чистий UI"),
+    title: t("Hide Stories & promos", "Приховати історії та банери"),
+    summary: t("Remove Stories strips, Gift buttons, and Telegram Premium upsells.", "Прибери стрічку історій, кнопки подарунків і пропозиції Premium."),
+  },
+  {
+    href: "/features#translation",
+    tag: t("AI & Lang", "Переклад"),
+    title: t("Translation & transcription", "Переклад і транскрипція"),
+    summary: t("Translate full chats and transcribe voice messages with your chosen provider.", "Перекладай цілі чати й розшифровуй голосові через обраний провайдер."),
+  },
+  {
+    href: "/features#plugins",
+    tag: t("Plugins", "Плагіни"),
+    title: t("Plugin engine & performance", "Плагіни й продуктивність"),
+    summary: t("Extend client behavior via plugins without bloating the core build.", "Розширюй функціонал плагінами без перевантаження основного клієнта."),
+  },
+];
+
+const quickFaq = uk
+  ? [
+      {
+        q: "Чим entinyGram відрізняється від InuGram?",
+        a: "entinyGram базується на патчсеті InuGram і розширює його власними інструментами приватності (Ghost Mode, локальний архів видалених та редакцій), глибоким очищенням інтерфейсу, Material 3 та вбудованою підтримкою перекладу.",
+      },
+      {
+        q: "Чому додаткові функції краще робити плагінами?",
+        a: "Базовий клієнт залишається швидким і легким у підтримці після кожного оновлення Telegram. Специфічні сценарії пишуться як плагіни через API без перевантаження ядра.",
+      },
+      {
+        q: "Чи є гарантія безпеки для акаунта?",
+        a: "Жоден модифікований клієнт не може гарантувати відсутність обмежень з боку Telegram. Весь код відкритий — перевіряйте патчі та приймайте рішення свідомо.",
+      },
+      {
+        q: "Де повідомити про помилку?",
+        a: "У чаті спільноти @entinyGramChat. У разі збою експортуйте краш-лог і конфіг налаштувань із клієнта, щоб проблему можна було швидко відтворити.",
+      },
+    ]
+  : [
+      {
+        q: "How does entinyGram differ from InuGram?",
+        a: "entinyGram builds on the InuGram patchset foundation and adds Ghost Mode, a local archive for deleted and edited messages, deep UI decluttering, Material 3 controls, and built-in translation tools.",
+      },
+      {
+        q: "Why plugins instead of cramming every feature into core?",
+        a: "Keeping the core patchset focused ensures fast updates whenever upstream Telegram ships. Specialized workflows belong in plugins built on the documented plugin engine.",
+      },
+      {
+        q: "Is my account guaranteed against restrictions?",
+        a: "No third-party modified client can guarantee zero account risk. Everything is open source — inspect the code, review what each patch does, and choose what you enable.",
+      },
+      {
+        q: "Where do I report a bug?",
+        a: "Post in @entinyGramChat with your crash log and exported settings file (entinyGram settings → Additional → Sync settings → Export settings) so it can be reproduced cleanly.",
+      },
+    ];
 ---
 
 <Layout
-  title="entinyGram — Telegram Android, your way"
+  title={t("entinyGram — Independent Telegram Client for Android", "entinyGram — Незалежний клієнт Telegram для Android")}
   description={description}
-  favicon="/favicon.svg"
   image="/og/entinygram-banner.png"
-  lang={pageLang}
-  jsonLd={applicationJsonLd}
+  lang={lang}
+  jsonLd={{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "entinyGram",
+    description,
+    applicationCategory: "CommunicationApplication",
+    operatingSystem: "Android",
+    downloadUrl: "https://github.com/entinyGram/android/releases",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  }}
 >
-  <div class="eg-page" id="entinygram-page">
-    <EntinyGramHeader active="home" />
+  <Header active="home" />
 
-    <main id="main-content">
-      <section class="eg-hero" aria-labelledby="eg-title">
-        <div class="eg-hero-copy">
-          <h1 id="eg-title"><span data-lang-key="eg_hero_line1">{pageLang === "uk" ? "Налаштуй Telegram" : "Telegram,"}</span><br /><span class="eg-highlight" data-lang-key="eg_hero_line2">{pageLang === "uk" ? "під себе." : "your way."}</span></h1>
-          <p class="eg-hero-description" data-lang-key="eg_hero_description">
-            {pageLang === "uk" ? "Патчсет для Telegram Android на базі InuGram із глибоким налаштуванням інтерфейсу та додатковими інструментами для досвідчених користувачів." : "Custom-pilled patchset for Telegram Android power users. Freedom from liquid glass, bypasses, custom font stacks, and real privacy."}
+  <main id="main-content" class="v2-home">
+    <!-- SECTION 1: FLAGSHIP HERO -->
+    <section class="v2-hero" aria-labelledby="hero-title">
+      <div class="v2-hero-copy">
+        <a class="v2-release-pill" href="/downloads">
+          <span class="v2-live-dot" aria-hidden="true"></span>
+          <span class="eg-num">{release?.tag_name ?? "Android"}</span>
+          <span class="v2-pill-sep" aria-hidden="true">·</span>
+          <span>{t("Open-source Android client", "Відкритий клієнт для Android")}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <h1 id="hero-title">
+          {t("Make Telegram", "Telegram, який")}
+          <span class="v2-hero-accent">{t("yours.", "під тебе.")}</span>
+        </h1>
+
+        <p class="v2-hero-lead">
+          {t(
+            "An independent Android patchset built on InuGram. Strip away interface clutter, decide what others see, and extend the client with plugins.",
+            "Незалежний патчсет для Android на базі InuGram. Прибери візуальний шум, керуй приватністю та розширюй клієнт плагінами.",
+          )}
+        </p>
+
+        <div class="v2-hero-actions">
+          <a class="eg-btn eg-btn-primary v2-cta-lg" href="/downloads#android-builds">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>{t("Download for Android", "Завантажити для Android")}</span>
+          </a>
+
+          <a class="eg-btn eg-btn-secondary v2-cta-lg" href="/features">
+            <span>{t("Explore all features", "Оглянути всі можливості")}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <div class="v2-platforms" aria-label={t("Platform availability", "Доступність за платформами")}>
+          <a class="v2-platform-cell is-live" href="/downloads#android-builds">
+            <strong>Android</strong>
+            <small class="eg-num">
+              <i aria-hidden="true"></i>
+              {release?.tag_name ?? t("Available", "Доступний")}
+            </small>
+          </a>
+          <a class="v2-platform-cell" href="https://github.com/entinyGram/desktop" target="_blank" rel="noopener noreferrer">
+            <strong>Desktop <span aria-hidden="true">↗</span></strong>
+            <small>{t("In development", "У розробці")}</small>
+          </a>
+          <div class="v2-platform-cell is-muted">
+            <strong>iOS</strong>
+            <small>{t("Planned", "У планах")}</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="v2-hero-stage">
+        <HeroSettingsPreview uk={uk} />
+      </div>
+    </section>
+
+    <!-- SECTION 2: CORE CAPABILITIES BENTO -->
+    <section class="v2-section" id="capabilities" aria-labelledby="cap-title">
+      <header class="v2-section-head">
+        <span class="v2-eyebrow">{t("Built with restraint", "Створено зі смаком")}</span>
+        <h2 id="cap-title">{t("Control every layer of the client.", "Контролюй кожну деталь клієнта.")}</h2>
+        <p>
+          {t(
+            "Every patch solves a real daily annoyance — cleanly toggleable, documented, and reversible.",
+            "Кожен патч вирішує реальну щоденну проблему — усе вмикається окремо й задокументовано.",
+          )}
+        </p>
+      </header>
+
+      <div class="v2-bento">
+        <!-- Card 1: Privacy & Ghost Mode (Wide) -->
+        <article class="v2-card v2-card-wide">
+          <div class="v2-card-copy">
+            <span class="v2-card-kicker">01 · {t("Privacy", "Приватність")}</span>
+            <h3>{t("Ghost Mode & local archive", "Режим привида й локальний архів")}</h3>
+            <p>
+              {t(
+                "Read chats without sending seen receipts, hide typing indicators, and keep deleted or edited messages archived right on your device.",
+                "Читай чати без позначок прочитання, приховуй набір тексту та зберігай видалені й змінені повідомлення локально.",
+              )}
+            </p>
+          </div>
+          <div class="v2-mini-ui v2-mini-privacy" aria-hidden="true">
+            <div class="v2-mini-row">
+              <span>{t("Hide read receipts", "Не надсилати прочитання")}</span>
+              <span class="v2-mini-switch is-on"></span>
+            </div>
+            <div class="v2-mini-row">
+              <span>{t("Hide typing & online", "Приховати набір і онлайн")}</span>
+              <span class="v2-mini-switch is-on"></span>
+            </div>
+            <div class="v2-mini-row">
+              <span>{t("Archive deleted messages", "Зберігати видалені")}</span>
+              <span class="v2-mini-switch is-on"></span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 2: Declutter -->
+        <article class="v2-card">
+          <div class="v2-card-copy">
+            <span class="v2-card-kicker">02 · {t("Clarity", "Чистота")}</span>
+            <h3>{t("Zero visual noise", "Жодного візуального шуму")}</h3>
+            <p>
+              {t(
+                "Independently hide Stories, Gift buttons, Premium upsells, bubble tails, and reorder every menu.",
+                "Окремо вимикай історії, кнопки подарунків, банери Premium, хвостики бульбашок і змінюй порядок меню.",
+              )}
+            </p>
+          </div>
+          <div class="v2-chip-cloud" aria-hidden="true">
+            <span class="v2-chip is-off">{t("Stories strip", "Стрічка історій")}</span>
+            <span class="v2-chip is-off">{t("Premium upsells", "Банери Premium")}</span>
+            <span class="v2-chip is-off">{t("Gift buttons", "Кнопки подарунків")}</span>
+            <span class="v2-chip is-off">{t("Bubble tails", "Хвостики бульбашок")}</span>
+          </div>
+        </article>
+
+        <!-- Card 3: Material 3 & Type -->
+        <article class="v2-card">
+          <div class="v2-card-copy">
+            <span class="v2-card-kicker">03 · {t("Personalization", "Персоналізація")}</span>
+            <h3>{t("Material 3 & typography", "Material 3 і типографіка")}</h3>
+            <p>
+              {t(
+                "Android dynamic palette, pure AMOLED black, custom TTF/OTF fonts, .icons packs, exact counts, and seconds in timestamps.",
+                "Системна палітра Android, справжній AMOLED, власні шрифти TTF/OTF, пакети .icons, точні числа й секунди.",
+              )}
+            </p>
+          </div>
+          <div class="v2-mini-ui v2-mini-metrics" aria-hidden="true">
+            <div>
+              <small>{t("Subscribers", "Підписники")}</small>
+              <strong class="eg-num">10,432</strong>
+            </div>
+            <div>
+              <small>{t("Timestamp", "Час")}</small>
+              <strong class="eg-num">13:47:09</strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card 4: Plugin Engine (Wide) -->
+        <article class="v2-card v2-card-wide v2-card-code">
+          <div class="v2-card-copy">
+            <span class="v2-card-kicker">04 · {t("Extensibility", "Розширюваність")}</span>
+            <h3>{t("Extend without bloating the core", "Плагіни замість зайвого коду в ядрі")}</h3>
+            <p>
+              {t(
+                "Hook into UI, messages, canvas rendering, and native settings screens with a documented plugin API.",
+                "Підключайся до інтерфейсу, повідомлень і налаштувань через задокументований рушій плагінів.",
+              )}
+            </p>
+            <a class="v2-card-link" href="/docs">
+              <span>{t("Read plugin documentation", "Читати документацію плагінів")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+          <pre class="v2-code-snippet" aria-label="Plugin API example"><code><span class="tk-c">// Register native settings page</span>
+<span class="tk-k">inu</span>.<span class="tk-f">registerSettings</span>(<span class="tk-s">"quiet-mode"</span>, &#123;
+  title: <span class="tk-s">"No Vibration"</span>,
+  onToggle: (<span class="tk-p">enabled</span>) =&gt; <span class="tk-f">setHaptics</span>(!<span class="tk-p">enabled</span>),
+&#125;);</code></pre>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SETTINGS REFERENCE EXPLORER -->
+    <section class="v2-section" id="features" aria-labelledby="ref-title">
+      <div class="v2-ref-layout">
+        <div class="v2-ref-intro">
+          <span class="v2-eyebrow">{t("Feature catalog", "Каталог можливостей")}</span>
+          <h2 id="ref-title">
+            {t("Everything organized in one place.", "Усі можливості в одному каталозі.")}
+          </h2>
+          <p>
+            {t(
+              "Browse every patchset category — from Ghost Mode and content unlocks to UI cleanup and plugins.",
+              "Переглядай кожен розділ патчсету — від режиму привида й розблокувань до очищення інтерфейсу та плагінів.",
+            )}
           </p>
 
-          <div class="eg-hero-btns">
-            <a class="eg-tech-btn eg-btn-primary" href="/downloads">
-              <span class="eg-btn-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-              </span>
-              <span class="eg-btn-label" data-lang-key="eg_download_cta">{pageLang === "uk" ? "Завантажити" : "Download"}</span>
-              <span class="eg-btn-meta">APK</span>
-            </a>
-
-            <a class="eg-tech-btn" href="https://t.me/entinyGram" target="_blank" rel="noopener noreferrer">
-              <span class="eg-btn-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m22 2-7 20-4-9-9-4Z"/>
-                  <path d="M22 2 11 13"/>
-                </svg>
-              </span>
-              <span class="eg-btn-label">Telegram</span>
-              <span class="eg-btn-meta">↗</span>
-            </a>
-
-            <a class="eg-tech-btn" href="https://github.com/entinyGram/android" target="_blank" rel="noopener noreferrer">
-              <span class="eg-btn-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
-                  <path d="M9 18c-4.51 2-5-2-7-2"/>
-                </svg>
-              </span>
-              <span class="eg-btn-label">GitHub</span>
-              <span class="eg-btn-meta">↗</span>
-            </a>
+          <div class="v2-ref-stats">
+            <div>
+              <strong class="eg-num">{totalFeatures}+</strong>
+              <span>{t("Documented patches", "Описаних функцій")}</span>
+            </div>
+            <div>
+              <strong class="eg-num">{totalCategories}</strong>
+              <span>{t("Feature categories", "Розділів каталогу")}</span>
+            </div>
           </div>
 
-          <div class="eg-platform-note">
-            <span class="eg-status-dot" aria-hidden="true"></span>
-            <span data-lang-key="eg_android_note">{pageLang === "uk" ? "Створено для Telegram Android" : "Built for Telegram Android"}</span>
+          <div class="v2-ref-actions">
+            <a class="eg-btn eg-btn-secondary" href="/features">
+              <span>{t("Open full catalog", "Відкрити повний каталог")}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <a class="eg-btn eg-btn-ghost" href="/search">
+              <span>{t("Search site", "Пошук")}</span>
+            </a>
           </div>
         </div>
 
-        <div class="eg-hero-art" aria-label="Illustration of entinyGram interface settings">
-          <div class="eg-app-window">
-            <div class="eg-app-topbar">
-              <span class="eg-app-menu" aria-hidden="true"><i></i><i></i><i></i></span>
-              <strong>entinyGram</strong>
-              <span class="eg-app-search" aria-hidden="true"></span>
-            </div>
-            <div class="eg-chat-preview">
-              <div class="eg-chat-avatar eg-avatar-one">e</div>
-              <div class="eg-chat-copy"><b>entinyGram</b><span data-lang-key="eg_preview_message">{pageLang === "uk" ? "Трішки більше твій." : "A little more yours."}</span></div>
-              <span class="eg-chat-time">12:48</span>
-            </div>
-            <div class="eg-chat-preview eg-chat-muted">
-              <div class="eg-chat-avatar eg-avatar-two">i</div>
-              <div class="eg-chat-copy"><b>InuGram</b><span data-lang-key="eg_preview_reply">{pageLang === "uk" ? "Патчсет готовий до застосування" : "Patchset ready to apply"}</span></div>
-              <span class="eg-chat-time">12:42</span>
-            </div>
-            <div class="eg-app-tabs"><span class="eg-tab-active"></span><span></span><span></span><span></span></div>
-          </div>
-
-        </div>
-      </section>
-
-      <section class="eg-showcase-wrap" id="features" aria-labelledby="eg-showcase-title">
-        <div class="eg-showcase">
-          <div class="eg-showcase-copy">
-            <h2 id="eg-showcase-title" data-lang-key="eg_showcase_title">{pageLang === "uk" ? "Налаштування Telegram під тебе" : "Telegram settings you can tune"}</h2>
-            <p data-lang-key="eg_showcase_copy">{pageLang === "uk" ? "Змінюй форму аватарів, переставляй нижні вкладки й налаштовуй приватність для окремих чатів." : "Change the shape of avatars, rearrange the bottom tabs and set privacy rules for individual chats."}</p>
-            <a class="eg-inverse-link" href="/features"><span data-lang-key="entinygram_btn_features">{pageLang === "uk" ? "Усі можливості" : "All Features"}</span><span class="eg-arrow" aria-hidden="true"></span></a>
-          </div>
-
-          <div class="eg-settings-art">
-            <div class="eg-settings-heading">
-              <span data-lang-key="eg_settings_title">{pageLang === "uk" ? "Попередній перегляд" : "Settings preview"}</span>
-            </div>
-            <div class="eg-settings-preview is-ghost-mode" id="settings-preview">
-              <div class="eg-preview-toolbar">
-                <span class="eg-mini-menu" aria-hidden="true">☰</span>
-                <div class="eg-preview-title">
-                  <b>entinyGram</b>
-                  <span class="eg-preview-monster" title="Ghost Mode Active" aria-hidden="true">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 11a7 7 0 0 1 14 0v7a1.78 1.78 0 0 1-3.1 1.4a1.65 1.65 0 0 0-2.6 0a1.65 1.65 0 0 1-2.6 0a1.65 1.65 0 0 0-2.6 0A1.78 1.78 0 0 1 5 18z"/>
-                      <path d="M10 10h0.01M14 10h0.01"/>
-                      <path d="M10 14a3.5 3.5 0 0 0 4 0"/>
-                    </svg>
-                  </span>
+        <ul class="v2-ref-grid">
+          {spotlightSettings.map((item) => (
+            <li>
+              <a class="v2-ref-item" href={item.href}>
+                <div class="v2-ref-item-top">
+                  <span class="v2-ref-tag">{item.tag}</span>
+                  <span class="v2-ref-arrow" aria-hidden="true">→</span>
                 </div>
-                <span class="eg-mini-search" aria-hidden="true"></span>
-              </div>
-              <div class="eg-preview-chat">
-                <span class="eg-preview-avatar"><img src="/branding/entinygram-mark.svg" alt="" width="44" height="44" /></span>
-                <div class="eg-preview-message"><strong>entinyGram</strong><span data-lang-key="eg_demo_chat">{pageLang === "uk" ? "Новий реліз уже доступний." : "The new release is available."}</span></div>
-                <time class="eg-preview-time">12:48</time>
-              </div>
-              <div class="eg-alt-tabs" aria-hidden="true"><span data-lang-key="eg_demo_chats">{pageLang === "uk" ? "Чати" : "Chats"}</span><span data-lang-key="eg_demo_feed">{pageLang === "uk" ? "Стрічка" : "Feed"}</span><span data-lang-key="eg_demo_saved">{pageLang === "uk" ? "Збережене" : "Saved"}</span></div>
-            </div>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
 
-            <div class="eg-setting-range">
-              <div class="eg-setting-label"><label for="avatar-radius" data-lang-key="eg_avatar_rounding">{pageLang === "uk" ? "Форма аватара" : "Avatar shape"}</label><output id="avatar-radius-value">18</output></div>
-              <div class="eg-setting-label eg-setting-endpoints"><span data-lang-key="eg_shape_square">{pageLang === "uk" ? "Квадратний" : "Square"}</span><span data-lang-key="eg_shape_round">{pageLang === "uk" ? "Круглий" : "Round"}</span></div>
-              <md-slider id="avatar-radius" min="0" max="30" value="18" step="1" aria-label="Avatar corner radius"></md-slider>
-            </div>
-
-            <div class="eg-setting-list">
-              <label class="eg-setting-row" for="system-fonts">
-                <span>
-                  <b data-lang-key="eg_system_fonts">{pageLang === "uk" ? "Системні шрифти" : "System fonts"}</b>
-                  <small data-lang-key="eg_system_fonts_desc">{pageLang === "uk" ? "Шрифти твого пристрою" : "Use your device’s font family"}</small>
-                </span>
-                <md-switch id="system-fonts" data-setting-switch="font" aria-label="Use system fonts"></md-switch>
-              </label>
-
-              <label class="eg-setting-row" for="ghost-mode">
-                <span>
-                  <b data-lang-key="eg_ghost_mode">Ghost Mode</b>
-                  <small data-lang-key="eg_ghost_mode_desc">{pageLang === "uk" ? "Прихований онлайн і статус «друкує…»" : "Hide online status & typing indicator"}</small>
-                </span>
-                <md-switch id="ghost-mode" data-setting-switch="ghost" selected aria-label="Ghost Mode"></md-switch>
-              </label>
-
-              <label class="eg-setting-row" for="alt-navigation">
-                <span>
-                  <b data-lang-key="eg_alt_navigation">{pageLang === "uk" ? "Альтернативна навігація" : "Alternative navigation"}</b>
-                  <small data-lang-key="eg_alt_navigation_desc">{pageLang === "uk" ? "Тримай основні вкладки під рукою" : "Keep your main tabs close"}</small>
-                </span>
-                <md-switch id="alt-navigation" data-setting-switch="navigation" aria-label="Alternative navigation"></md-switch>
-              </label>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="eg-why" id="why" aria-labelledby="eg-why-title">
-        <div class="eg-why-copy"><h2 id="eg-why-title" data-lang-key="eg_why_title">{pageLang === "uk" ? "Навіщо існує entinyGram" : "Why entinyGram exists"}</h2><p data-lang-key="eg_why_copy">{pageLang === "uk" ? "entinyGram бере за основу InuGram і додає Ghost Mode, локальний архів повідомлень та більше налаштувань для чатів." : "entinyGram builds on InuGram and adds Ghost Mode, a local message archive and more ways to change the chat interface."}</p></div>
-        <a class="eg-why-link" href="/features"><span data-lang-key="eg_why_link">{pageLang === "uk" ? "Переглянути можливості entinyGram" : "Explore entinyGram features"}</span><span class="eg-arrow" aria-hidden="true"></span></a>
-      </section>
-
-      <section class="eg-approach" id="approach" aria-labelledby="eg-approach-title">
-        <div class="eg-approach-heading">
-          <h2 id="eg-approach-title" data-lang-key="entinygram_arch_title">{pageLang === "uk" ? "Як працює патчсет" : "How the patchset works"}</h2>
-          <p data-lang-key="entinygram_arch_subtitle">{pageLang === "uk" ? "Проєкт накладає стек патчів StGit поверх Telegram для Android." : "The project applies a stack of StGit patches to Telegram for Android."}</p>
-        </div>
-        <div class="eg-approach-detail">
-          <span class="eg-detail-mark" aria-hidden="true">e/</span>
-          <div>
-            <p data-lang-key="eg_approach_detail">{pageLang === "uk" ? "Кожен патч можна переглянути в репозиторії. Стек містить основу InuGram і доповнення entinyGram." : "Each patch can be inspected in the repository. The stack includes the InuGram base and entinyGram’s additions."}</p>
-            <a class="eg-inline-arrow" href="https://github.com/entinyGram/android" target="_blank" rel="noopener noreferrer"><span data-lang-key="eg_read_repository">{pageLang === "uk" ? "Переглянути репозиторій" : "Read the repository"}</span><span class="eg-arrow" aria-hidden="true"></span></a>
-          </div>
-        </div>
-      </section>
-
-      <section class="eg-release-section" id="download" aria-labelledby="eg-release-title">
-        <div class="eg-release-intro">
-          <h2 id="eg-release-title" data-lang-key="eg_release_title">{pageLang === "uk" ? "Остання збірка для Android" : "Latest Android build"}</h2>
-          <p data-lang-key="eg_release_copy">{pageLang === "uk" ? "Остання стабільна збірка прямо з GitHub Releases." : "The latest stable build, straight from GitHub Releases."}</p>
+    <!-- SECTION 4: LATEST RELEASE & OPEN SOURCE -->
+    <section class="v2-section" aria-labelledby="release-title">
+      <div class="v2-release-band">
+        <div class="v2-release-copy">
+          <span class="v2-eyebrow">{t("Transparent releases", "Прозорі збірки")}</span>
+          <h2 id="release-title">
+            {release
+              ? t(`Latest build: ${release.tag_name}`, `Актуальна збірка: ${release.tag_name}`)
+              : t("Official builds on GitHub", "Офіційні збірки на GitHub")}
+          </h2>
+          <p>
+            {t(
+              "APK packages are built automatically from public source and published directly on GitHub Releases. Verify or compile your own build anytime.",
+              "APK збираються автоматично з відкритого коду й публікуються на GitHub Releases. У будь-який момент можна перевірити або зібрати клієнт власноруч.",
+            )}
+          </p>
+          {dateFormatted && (
+            <p class="v2-release-meta eg-num">
+              {t("Published", "Опубліковано")}: {dateFormatted}
+              {arm64Asset?.size ? ` · ARM64 ${(arm64Asset.size / 1024 / 1024).toFixed(1)} MB` : ""}
+            </p>
+          )}
         </div>
 
-        {latestRelease ? (
-          <div class="eg-release-card">
-            <div class="eg-release-mark" aria-hidden="true">e</div>
-            <div class="eg-release-info">
-              <span class="eg-release-label"><span class="eg-status-dot" aria-hidden="true"></span><span data-lang-key="eg_latest_stable">{pageLang === "uk" ? "Останній стабільний реліз" : "Latest stable release"}</span></span>
-              <h3>{latestRelease.name || latestRelease.tag_name}</h3>
-              <p>{latestRelease.tag_name} · {new Date(latestRelease.published_at).toLocaleDateString(pageLang === "uk" ? "uk-UA" : "en-US", { year: "numeric", month: "short", day: "numeric" })}</p>
-            </div>
-            <a class="eg-tech-btn eg-btn-primary" href={downloadUrl} target="_blank" rel="noopener noreferrer">
-              <span class="eg-btn-icon" aria-hidden="true">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
-              </span>
-              <span class="eg-btn-label" data-lang-key="eg_download_apk">{pageLang === "uk" ? "Завантажити APK" : "Download APK"}</span>
-              <span class="eg-btn-meta">arm64-v8a ↗</span>
+        <div class="v2-release-actions">
+          {arm64Asset ? (
+            <a class="eg-btn eg-btn-primary" href={arm64Asset.browser_download_url} download>
+              <span>{t("Download ARM64 APK", "Завантажити ARM64 APK")}</span>
+              <span aria-hidden="true">↓</span>
             </a>
-          </div>
-        ) : (
-          <div class="eg-release-card eg-release-fallback">
-            <div class="eg-release-mark" aria-hidden="true">e</div>
-            <div class="eg-release-info">
-              <span class="eg-release-label"><span class="eg-status-dot eg-dot-muted" aria-hidden="true"></span><span data-lang-key={releasesError ? "eg_releases_unavailable" : "eg_releases_none"}>{releasesError ? (pageLang === "uk" ? "Останній реліз тимчасово недоступний" : "Latest release is temporarily unavailable") : (pageLang === "uk" ? "Стабільних релізів поки немає" : "No stable release is published yet")}</span></span>
-              <h3 data-lang-key="eg_release_fallback_title">{pageLang === "uk" ? "Шукайте релізи на GitHub" : "Find releases on GitHub"}</h3>
-              <p data-lang-key="eg_release_fallback_copy">{pageLang === "uk" ? "Переглядайте доступні збірки та примітки до випусків." : "Browse available builds and release notes."}</p>
-            </div>
-            <a class="eg-tech-btn" href="https://github.com/entinyGram/android/releases" target="_blank" rel="noopener noreferrer">
-              <span class="eg-btn-label" data-lang-key="eg_open_releases">{pageLang === "uk" ? "Відкрити релізи" : "Open releases"}</span>
-              <span class="eg-btn-meta">GitHub ↗</span>
+          ) : (
+            <a class="eg-btn eg-btn-primary" href="/downloads">
+              <span>{t("Open downloads", "До завантажень")}</span>
+              <span aria-hidden="true">↓</span>
             </a>
-          </div>
-        )}
-
-        <div class="eg-release-links">
-          <a href="/downloads" data-lang-key="eg_all_releases">{pageLang === "uk" ? "Усі завантаження" : "All downloads"} <span class="eg-arrow" aria-hidden="true"></span></a>
-          <a href="/faq" data-lang-key="entinygram_btn_faq">{pageLang === "uk" ? "Часті питання" : "FAQ"}</a>
-          <a href="/features" data-lang-key="entinygram_btn_features">{pageLang === "uk" ? "Усі можливості" : "All Features"}</a>
-          <a href="/donate" class="eg-donate-pill" data-lang-key="eg_nav_support">{pageLang === "uk" ? "Підтримка" : "Support"}</a>
+          )}
+          <a class="eg-btn eg-btn-secondary" href="/changelog">
+            <span>{t("Release notes", "Історія змін")}</span>
+          </a>
+          <a class="eg-btn eg-btn-ghost" href="/build">
+            <span>{t("Build from source", "Зібрати з коду")}</span>
+          </a>
         </div>
-      </section>
+      </div>
+    </section>
 
-
-      <section class="eg-community" aria-label="entinyGram community links">
-        <p data-lang-key="eg_community_title">{pageLang === "uk" ? "Збірки, новини та спільнота." : "Builds, updates, and community."}</p>
-        <div class="eg-community-links">
-          <a href="https://t.me/entinyGram" target="_blank" rel="noopener noreferrer"><span data-lang-key="entinygram_tg_main_title">{pageLang === "uk" ? "Головний канал" : "Main Channel"}</span><span>@entinyGram</span></a>
-          <a href="https://t.me/entinyGramCI" target="_blank" rel="noopener noreferrer"><span data-lang-key="entinygram_tg_ci_title">{pageLang === "uk" ? "CI збірки" : "CI Builds"}</span><span>@entinyGramCI</span></a>
-          <a href="https://t.me/entinyGramChat" target="_blank" rel="noopener noreferrer"><span data-lang-key="entinygram_tg_chat_title">{pageLang === "uk" ? "Чат спільноти" : "Community Chat"}</span><span>@entinyGramChat</span></a>
+    <!-- SECTION 5: TRUST FAQ -->
+    <section class="v2-section" aria-labelledby="faq-title">
+      <div class="v2-faq-layout">
+        <div class="v2-faq-intro">
+          <span class="v2-eyebrow">FAQ</span>
+          <h2 id="faq-title">{t("Straight answers.", "Прямі відповіді.")}</h2>
+          <p>
+            {t(
+              "No marketing fluff. How the project works, what it changes, and what to keep in mind.",
+              "Без маркетингових прикрас. Як влаштований проєкт і на що варто звернути увагу.",
+            )}
+          </p>
+          <a class="v2-card-link" href="/faq">
+            <span>{t("Read all questions", "Усі запитання")}</span>
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
-      </section>
-    </main>
 
-    <EntinyGramFooter />
-  </div>
+        <div class="v2-faq-list">
+          {quickFaq.map((item) => (
+            <details class="v2-faq-item">
+              <summary>
+                <span>{item.q}</span>
+                <span class="v2-faq-plus" aria-hidden="true"></span>
+              </summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
 
-  <script>
-    import "@material/web/slider/slider.js";
-    import "@material/web/switch/switch.js";
+    <!-- SECTION 6: CLOSING CTA -->
+    <section class="v2-section v2-closing" aria-labelledby="closing-title">
+      <div class="v2-closing-card">
+        <img class="v2-closing-mark" src="/branding/banner-mark.svg" alt="" width="44" height="44" />
+        <h2 id="closing-title">{t("A calmer, sharper Telegram for Android.", "Спокійніший і точніший Telegram для Android.")}</h2>
+        <p>
+          {t(
+            "Free, open source, zero ads, and built to stay out of your way.",
+            "Безкоштовно, з відкритим кодом, без реклами й зайвого шуму.",
+          )}
+        </p>
+        <div class="v2-closing-actions">
+          <a class="eg-btn eg-btn-primary v2-cta-lg" href="/downloads#android-builds">
+            <span>{t("Download entinyGram", "Завантажити entinyGram")}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="eg-btn v2-closing-secondary v2-cta-lg" href="https://t.me/entinyGram" target="_blank" rel="noopener noreferrer">
+            <span>{t("Telegram channel", "Канал у Telegram")}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    const slider = document.querySelector("#avatar-radius");
-    const radiusValue = document.querySelector("#avatar-radius-value");
-    const preview = document.querySelector("#settings-preview");
-    const updateRadius = () => {
-      if (!slider || !radiusValue || !preview) return;
-      const value = Number(slider.value);
-      radiusValue.textContent = String(value);
-      preview.style.setProperty("--avatar-radius", `${Math.round(2 + value * 1.25)}px`);
-    };
-    slider?.addEventListener("input", updateRadius);
-    updateRadius();
-
-    document.querySelectorAll("md-switch[data-setting-switch]").forEach((control) => {
-      control.addEventListener("change", () => {
-        if (!preview) return;
-        const setting = control.getAttribute("data-setting-switch");
-        if (setting === "font") preview.classList.toggle("use-system-font", control.selected);
-        if (setting === "ghost") preview.classList.toggle("is-ghost-mode", control.selected);
-        if (setting === "navigation") preview.classList.toggle("show-alt-navigation", control.selected);
-      });
-    });
-
-
-  </script>
-
-  <style>
-    .eg-page {
-      --eg-bg: var(--clr-bg);
-      --eg-surface: var(--clr-surface);
-      --eg-pink: color-mix(in srgb, var(--eg-red) 5%, transparent);
-      --eg-ink: var(--clr-text);
-      --eg-muted: var(--clr-text-muted);
-      --eg-soft: #888888;
-      --eg-red: var(--clr-link);
-      --eg-red-dark: var(--clr-accent-hover);
-      --eg-line: var(--clr-border);
-      --md-sys-color-primary: var(--clr-action);
-      --md-sys-color-on-primary: #ffffff;
-      --md-sys-color-surface: #f7f7f7;
-      --md-sys-color-on-surface: #0a0a0a;
-      --md-sys-color-outline: #cccccc;
-      --md-sys-color-secondary: #555555;
-      --md-ref-typeface-plain: var(--font-main, "Overused Grotesk", sans-serif);
-      --md-ref-typeface-brand: var(--font-main, "Overused Grotesk", sans-serif);
-      --md-sys-typescale-label-large-font: var(--font-main, "Overused Grotesk", sans-serif);
-      color: var(--eg-ink);
-      background: var(--eg-bg);
-      font-family: var(--font-main, "Overused Grotesk", sans-serif);
-      overflow: clip;
-    }
-
-    .eg-page *, .eg-page *::before, .eg-page *::after { box-sizing: border-box; }
-    .eg-page a { color: inherit; text-decoration: none; }
-    .eg-page button { font: inherit; }
-
-
-    /* Technical Segmented Key Buttons */
-    .eg-hero-btns {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 28px;
-    }
-    .eg-tech-btn {
-      display: inline-flex;
-      align-items: stretch;
-      height: 40px;
-      border-radius: 4px;
-      border: 1px solid var(--eg-line);
-      background: var(--eg-surface);
-      color: var(--eg-ink);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 500;
-      overflow: hidden;
-      cursor: pointer;
-      box-sizing: border-box;
-      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
-    }
-    .eg-btn-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 38px;
-      border-right: 1px solid var(--eg-line);
-      background: rgba(0, 0, 0, 0.02);
-      color: var(--eg-muted);
-      transition: color 0.15s ease, border-color 0.15s ease;
-    }
-    .eg-btn-icon svg {
-      display: block;
-      color: inherit;
-    }
-    .eg-btn-label {
-      display: inline-flex;
-      align-items: center;
-      padding: 0 14px;
-      line-height: 1;
-    }
-    .eg-btn-meta {
-      display: inline-flex;
-      align-items: center;
-      padding-right: 12px;
-      font-size: 0.76rem;
-      opacity: 0.65;
-    }
-    .eg-tech-btn:hover {
-      border-color: var(--eg-red);
-      color: var(--eg-red);
-      background: #ffffff;
-    }
-    .eg-tech-btn:hover .eg-btn-icon {
-      border-right-color: var(--eg-red);
-      color: var(--eg-red);
-    }
-    
-    /* Primary Accent Button - strictly white text & icon */
-    .eg-btn-primary {
-      background: var(--clr-action) !important;
-      border-color: var(--clr-action) !important;
-      color: #ffffff !important;
-    }
-    .eg-btn-primary .eg-btn-icon {
-      background: rgba(0, 0, 0, 0.14) !important;
-      border-right-color: rgba(255, 255, 255, 0.22) !important;
-      color: #ffffff !important;
-    }
-    .eg-btn-primary *,
-    .eg-btn-primary .eg-btn-label,
-    .eg-btn-primary .eg-btn-meta,
-    .eg-btn-primary svg {
-      color: #ffffff !important;
-      stroke: #ffffff !important;
-    }
-    .eg-btn-primary:hover {
-      background: var(--eg-red-dark) !important;
-      border-color: var(--eg-red-dark) !important;
-      color: #ffffff !important;
-    }
-
-    .eg-hero { max-width: 1440px; min-height: 625px; margin: 0 auto; padding: 68px 5.2vw 100px; display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; gap: 4vw; }
-    .eg-hero-copy { position: relative; z-index: 1; padding: 4px 0 0 2.2vw; }
-    .eg-hero h1 { margin: 0; font-size: clamp(3.8rem, 7.7vw, 7.7rem); line-height: .93; letter-spacing: -.035em; font-weight: 500; }
-    .eg-highlight { color: var(--eg-red); }
-    .eg-hero-description { max-width: 480px; margin: 28px 0 0; color: var(--eg-muted); font-size: clamp(1rem, 1.35vw, 1.18rem); line-height: 1.65; }
-    .eg-text-link, .eg-inline-arrow, .eg-inverse-link { display: inline-flex; align-items: center; gap: 10px; font-size: .91rem; font-weight: 500; }
-    .eg-text-link:hover, .eg-inline-arrow:hover { color: var(--eg-red); }
-    .eg-text-link span:last-child, .eg-inline-arrow span:last-child, .eg-inverse-link span:last-child { font-size: 1.16em; }
-    .eg-arrow { position: relative; display: inline-block; width: 14px; height: 14px; flex: 0 0 auto; }
-    .eg-arrow::before { content: ""; position: absolute; top: 2px; right: 2px; width: 7px; height: 7px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; }
-    .eg-arrow::after { content: ""; position: absolute; left: 2px; bottom: 3px; width: 10px; height: 1.5px; background: currentColor; transform: rotate(-45deg); transform-origin: left center; }
-    .eg-platform-note { display: flex; align-items: center; gap: 9px; margin-top: 42px; color: var(--eg-soft); font-size: .84rem; font-weight: 500; letter-spacing: .015em; }
-    .eg-status-dot { width: 8px; height: 8px; flex: 0 0 auto; background: #3d9a67; border-radius: 50%; }
-
-    .eg-hero-art { min-height: 435px; display: grid; place-items: center; position: relative; isolation: isolate; }
-    .eg-app-window { width: min(76%, 420px); padding: 17px 18px 13px; border-radius: 12px; background: var(--eg-surface); border: 1px solid var(--eg-line); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.04); }
-    .eg-app-topbar { height: 43px; display: grid; grid-template-columns: 32px 1fr 32px; align-items: center; gap: 12px; padding: 0 7px 12px; border-bottom: 1px solid var(--eg-line); font-size: .96rem; }
-    .eg-app-topbar strong { letter-spacing: -.03em; font-weight: 500; }
-    .eg-app-menu { display: flex; flex-direction: column; gap: 4px; width: 17px; }
-    .eg-app-menu i { height: 2px; width: 17px; border-radius: 2px; background: var(--eg-muted); }
-    .eg-app-search { justify-self: end; width: 17px; height: 17px; border: 2px solid var(--eg-muted); border-radius: 50%; position: relative; }
-    .eg-app-search::after { content: ""; position: absolute; width: 7px; height: 2px; background: var(--eg-muted); right: -5px; bottom: -3px; transform: rotate(47deg); }
-    .eg-chat-preview { display: grid; grid-template-columns: 39px 1fr auto; align-items: center; gap: 11px; padding: 14px 6px; border-bottom: 1px solid var(--eg-line); }
-    .eg-chat-muted { opacity: 0.8; }
-    .eg-chat-avatar { width: 39px; aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; background: color-mix(in srgb, var(--eg-red) 10%, transparent); color: var(--eg-red); font-size: 1.15rem; font-weight: 500; }
-    .eg-avatar-two { background: rgba(155, 93, 229, 0.12); color: #9b5de5; border-radius: 50%; }
-    .eg-chat-copy { display: flex; min-width: 0; flex-direction: column; gap: 5px; font-size: .84rem; }
-    .eg-chat-copy b { font-size: .88rem; font-weight: 500; }
-    .eg-chat-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--eg-soft); font-size: .88rem; }
-    .eg-chat-time { align-self: start; padding-top: 2px; color: var(--eg-muted); font-size: .88rem; }
-    .eg-app-tabs { display: flex; justify-content: center; gap: 9px; padding-top: 17px; }
-    .eg-app-tabs span { width: 6px; height: 6px; border-radius: 50%; background: var(--eg-line); }
-    .eg-app-tabs .eg-tab-active { width: 20px; border-radius: 4px; background: var(--eg-red); }
-
-    .eg-showcase-wrap { padding: 0 3.8vw; }
-    .eg-showcase { max-width: 1350px; margin: 0 auto; padding: clamp(32px, 6vw, 88px); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); align-items: center; gap: 6vw; border-radius: 16px; background: var(--clr-surface); color: var(--eg-ink); }
-    .eg-showcase-copy { max-width: 490px; align-self: center; padding: 12px 0; }
-    .eg-showcase-copy h2 { max-width: 570px; margin: 0; font-size: clamp(2.7rem, 5vw, 5rem); line-height: .98; letter-spacing: -.03em; font-weight: 500; }
-    .eg-showcase-copy p { max-width: 420px; margin: 23px 0 0; color: var(--eg-muted); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.65; }
-    .eg-showcase .eg-inverse-link { margin-top: 23px; color: var(--clr-link); }
-    .eg-showcase .eg-inverse-link:hover { color: var(--eg-ink); }
-
-    .eg-settings-art { width: 100%; max-width: 530px; justify-self: end; padding: clamp(15px, 2.6vw, 30px); border: 1px solid var(--eg-line); border-radius: 16px; background: var(--clr-elevated); }
-    .eg-settings-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 2px 18px; font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; }
-
-    .eg-setting-range { padding: 16px 0 8px; }
-    .eg-setting-label { display: flex; align-items: center; gap: 9px; font-size: .85rem; font-weight: 500; }
-    .eg-setting-label output { padding: 3px 8px; border-radius: 4px; background: var(--eg-surface); border: 1px solid var(--eg-line); font-size: .88rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-    .eg-setting-endpoints { justify-content: space-between; margin-top: 10px; color: var(--eg-muted); font-size: .88rem; font-weight: 500; }
-    .eg-setting-range md-slider { display: block; width: 100%; margin: 3px 0 -5px; --md-slider-active-track-color: var(--eg-red); --md-slider-handle-color: var(--eg-red); --md-slider-inactive-track-color: var(--eg-line); }
-    .eg-settings-preview { padding: 14px; border-radius: 12px; background: var(--eg-surface); border: 1px solid var(--eg-line); }
-    .eg-settings-preview.use-system-font { font-family: system-ui, sans-serif; }
-    .eg-preview-toolbar { display: flex; align-items: center; gap: 12px; min-height: 32px; padding-bottom: 10px; border-bottom: 1px solid var(--eg-line); font-size: .82rem; }
-    .eg-preview-title { display: inline-flex; align-items: center; gap: 6px; }
-    .eg-preview-title b { font-weight: 500; line-height: 1; }
-    .eg-mini-menu { display: block; width: 16px; height: 14px; font-size: 0; background: linear-gradient(to bottom, var(--eg-muted) 0 2px, transparent 2px 6px, var(--eg-muted) 6px 8px, transparent 8px 12px, var(--eg-muted) 12px 14px); flex-shrink: 0; }
-    .eg-preview-monster { display: none; align-items: center; justify-content: center; color: var(--eg-red); }
-    .eg-preview-monster svg { display: block; }
-    .eg-settings-preview.is-ghost-mode .eg-preview-monster { display: inline-flex; }
-    .eg-mini-search { width: 15px; height: 15px; border: 1.8px solid var(--eg-muted); border-radius: 50%; position: relative; margin-left: auto; flex-shrink: 0; }
-    .eg-mini-search::after { content: ""; position: absolute; width: 6px; height: 1.8px; right: -4px; bottom: -2px; transform: rotate(45deg); background: var(--eg-muted); }
-    .eg-preview-chat { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 0 2px; }
-    .eg-alt-tabs { display: none; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--eg-line); color: var(--eg-muted); text-align: center; font-size: .88rem; }
-    .eg-alt-tabs span:first-child { color: var(--clr-link); font-weight: 650; }
-    .eg-settings-preview.show-alt-navigation .eg-preview-toolbar { border-bottom: 1px solid var(--eg-line); box-shadow: inset 0 -2px var(--eg-red); }
-    .eg-settings-preview.show-alt-navigation .eg-alt-tabs { display: grid; }
-    .eg-preview-avatar { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--avatar-radius, 24px); background: #3a0b16; transition: border-radius 100ms ease; }
-    .eg-preview-avatar img { width: 36px; height: 36px; }
-    .eg-preview-message { display: grid; gap: 2px; min-width: 0; font-size: .95rem; }
-    .eg-preview-message span { color: var(--eg-muted); font-size: .9rem; }
-    .eg-preview-time { color: var(--eg-muted); font-size: .88rem; }
-    .eg-setting-list { border-top: 1px solid var(--eg-line); }
-    .eg-setting-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 59px; cursor: pointer; }
-    .eg-setting-row + .eg-setting-row { border-top: 1px solid var(--eg-line); }
-    .eg-setting-row > span { display: flex; flex-direction: column; gap: 3px; }
-    .eg-setting-row b { font-size: 1rem; font-weight: 500; }
-    .eg-setting-row small { color: var(--eg-muted); font-size: .88rem; }
-    .eg-setting-row md-switch { flex: 0 0 auto; --md-switch-selected-track-color: var(--clr-action); --md-switch-selected-handle-color: #fff; --md-switch-selected-icon-color: var(--eg-red); }
-
-    .eg-approach { max-width: 1320px; margin: 0 auto; padding: 130px 7vw; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .8fr); gap: 10vw; align-items: center; }
-    .eg-why { max-width:1320px; margin:0 auto; padding:105px 7vw 65px; display:flex; align-items:end; justify-content:space-between; gap:48px; }
-    .eg-why-copy { max-width:760px; }
-    .eg-why h2 { margin:0; font-size:clamp(2.7rem,5vw,5rem); line-height:1; letter-spacing:-.03em; font-weight: 500; }
-    .eg-why p { max-width:65ch; margin:20px 0 0; color:var(--eg-muted); font-size:1.02rem; line-height:1.75; }
-    .eg-why-link { display:inline-flex; align-items:center; gap:10px; flex:0 0 auto; padding-bottom:7px; color:var(--eg-red); font-size:.86rem; font-weight:500; }
-    .eg-approach-heading h2 { max-width: 630px; margin: 0; font-size: clamp(2.9rem, 5.3vw, 5.6rem); line-height: 1.02; letter-spacing: -.03em; font-weight: 500; }
-    .eg-approach-heading p { max-width: 55ch; margin: 21px 0 0; color: var(--eg-muted); font-size: 1.04rem; line-height: 1.7; }
-    .eg-approach-detail { display: grid; grid-template-columns: 51px 1fr; align-items: start; gap: 20px; padding-top: 18px; border-top: 1px solid var(--eg-line); }
-    .eg-detail-mark { color: var(--eg-red); font-size: 1.65rem; font-weight: 500; letter-spacing: -.02em; }
-    .eg-approach-detail p { max-width: 65ch; margin: 0; color: var(--eg-muted); font-size: .95rem; line-height: 1.75; }
-    .eg-inline-arrow { margin-top: 18px; color: var(--eg-ink); }
-
-    .eg-release-section { padding: 94px max(7vw, calc((100vw - 1200px) / 2)); background: var(--eg-surface); border-top: 1px solid var(--eg-line); }
-    .eg-release-intro { max-width: 1200px; margin: 0 auto; }
-    .eg-release-intro h2 { margin: 0; font-size: clamp(2.8rem, 5.2vw, 5.4rem); line-height: 1; letter-spacing: -.03em; font-weight: 500; }
-    .eg-release-intro p { max-width: 65ch; margin: 17px 0 0; color: var(--eg-muted); font-size: 1rem; line-height: 1.65; }
-    .eg-release-card { max-width: 1200px; margin: 38px auto 0; padding: 24px 28px; display: grid; grid-template-columns: 54px 1fr auto; gap: 22px; align-items: center; background: var(--clr-elevated); border: 1px solid var(--eg-line); border-radius: 8px; }
-    .eg-release-mark { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 6px; background: var(--clr-action); color: #fff; font-size: 1.8rem; font-weight: 500; letter-spacing: -.02em; }
-    .eg-release-info h3 { margin: 4px 0 2px; font-size: 1.12rem; letter-spacing: -.02em; font-weight: 500; }
-    .eg-release-info p { margin: 0; color: var(--eg-muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
-    .eg-release-label { display: flex; align-items: center; gap: 8px; color: #3d9a67; font-size: .8rem; font-weight: 500; }
-    .eg-release-label .eg-status-dot { width: 7px; height: 7px; }
-    .eg-release-label .eg-dot-muted { background: var(--eg-muted); }
-    .eg-release-links { max-width: 1200px; margin: 19px auto 0; display: flex; flex-wrap: wrap; gap: 24px; color: var(--eg-muted); font-size: .85rem; font-weight: 500; }
-    .eg-release-links a:hover { color: var(--eg-red); }
-    .eg-release-links a span { padding-left: 3px; }
-    .eg-donate-pill { color: var(--eg-red) !important; font-weight: 500 !important; }
-
-
-    .eg-community { max-width: 1200px; margin: 0 auto; padding: 55px 7vw 62px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 35px; border-bottom: 1px solid var(--eg-line); }
-    .eg-community > p { margin: 0; color: var(--eg-muted); font-size: .9rem; font-weight: 500; }
-    .eg-community-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .eg-community-links a { display: flex; flex-direction: column; gap: 8px; font-size: .84rem; font-weight: 500; }
-    .eg-community-links a span + span { color: var(--eg-soft); font-size: .88rem; font-weight: 500; }
-    .eg-community-links a:hover span:first-child { color: var(--eg-red); }
-
-    .eg-page :focus-visible { outline: 2px solid var(--eg-red); outline-offset: 3px; }
-    .eg-page ::selection { color: #fff; background: var(--clr-action); }
-
-    /* Dark Mode - Near AMOLED #030502 */
-    :global([data-theme="dark"]) .eg-page {
-      --eg-bg: var(--clr-bg);
-      --eg-surface: var(--clr-surface);
-      --eg-pink: color-mix(in srgb, var(--eg-red) 8%, transparent);
-      --eg-ink: var(--clr-text);
-      --eg-muted: var(--clr-text-muted);
-      --eg-soft: #5e6460;
-      --eg-red: var(--clr-link);
-      --eg-red-dark: var(--clr-accent-hover);
-      --eg-line: var(--clr-border);
-      --md-sys-color-primary: var(--clr-action);
-      --md-sys-color-on-primary: #ffffff;
-      --md-sys-color-surface: #080b07;
-      --md-sys-color-on-surface: #f0f2f0;
-      --md-sys-color-outline: #222a24;
-      background: var(--eg-bg);
-      color: var(--eg-ink);
-    }
-    :global([data-theme="dark"]) .eg-tech-btn {
-      background: #080b07;
-      border-color: #141813;
-      color: #f0f2f0;
-    }
-    :global([data-theme="dark"]) .eg-tech-btn .eg-btn-icon {
-      border-right-color: #141813;
-      background: rgba(255, 255, 255, 0.02);
-    }
-    :global([data-theme="dark"]) .eg-tech-btn:hover {
-      border-color: var(--eg-red);
-      color: var(--eg-red);
-      background: #0e120d;
-    }
-    :global([data-theme="dark"]) .eg-tech-btn:hover .eg-btn-icon {
-      border-right-color: var(--eg-red);
-      color: var(--eg-red);
-    }
-    :global([data-theme="dark"]) .eg-btn-primary {
-      background: var(--clr-action) !important;
-      border-color: var(--clr-action) !important;
-      color: #ffffff !important;
-    }
-    :global([data-theme="dark"]) .eg-btn-primary:hover {
-      background: var(--clr-accent-hover) !important;
-      border-color: var(--clr-accent-hover) !important;
-      color: #ffffff !important;
-    }
-    :global([data-theme="dark"]) .eg-page .eg-setting-row + .eg-setting-row,
-    :global([data-theme="dark"]) .eg-page .eg-app-topbar,
-    :global([data-theme="dark"]) .eg-page .eg-chat-preview,
-    :global([data-theme="dark"]) .eg-page .eg-preview-chat {
-      border-color: #141813;
-    }
-    :global([data-theme="dark"]) .eg-page .eg-setting-label output {
-      background: #141813;
-      color: #f0f2f0;
-    }
-    :global([data-theme="dark"]) .eg-page .eg-mini-menu {
-      background: linear-gradient(to bottom, #88908a 0 2px, transparent 2px 6px, #88908a 6px 8px, transparent 8px 12px, #88908a 12px 14px);
-    }
-
-    @media (max-width: 880px) {
-      .eg-hero { min-height: 570px; grid-template-columns: 1fr 1fr; gap: 2vw; padding: 60px 5vw 82px; }
-      .eg-hero-copy { padding-left: 0; }
-      .eg-hero h1 { font-size: clamp(3.6rem, 8vw, 6rem); }
-      .eg-hero-art { min-height: 390px; }
-      .eg-app-window { width: min(86%, 390px); }
-
-      .eg-showcase { grid-template-columns: minmax(0, .82fr) minmax(0, 1fr); gap: 4vw; padding: 60px 5vw; }
-      .eg-settings-art { padding: 19px; }
-      .eg-settings-heading { font-size: 1.15rem; }
-      .eg-approach { padding-top: 100px; padding-bottom: 100px; gap: 6vw; }
-    }
-    @media (max-width: 640px) {
-      .eg-hero { min-height: auto; grid-template-columns: 1fr; gap: 20px; padding: 65px 7vw 70px; }
-      .eg-hero h1 { font-size: clamp(2.9rem, 12vw, 5rem); }
-      .eg-hero-description { max-width: 480px; margin-top: 20px; font-size: .98rem; }
-      .eg-hero-btns { gap: 8px; margin-top: 20px; }
-      .eg-platform-note { margin-top: 25px; }
-      .eg-hero-art { min-height: 350px; margin-top: 4px; }
-      .eg-app-window { width: min(78%, 345px); padding: 14px; }
-
-      .eg-showcase-wrap { padding: 0 12px; }
-      .eg-showcase { min-height: auto; grid-template-columns: 1fr; gap: 22px; padding: 32px 18px; border-radius: 12px; }
-      .eg-showcase-copy h2 { max-width: 430px; font-size: clamp(2.2rem, 8vw, 3.8rem); }
-      .eg-showcase-copy p { font-size: .96rem; }
-
-      .eg-settings-art { width: calc(100% - 4px); max-width: 440px; justify-self: center; padding: 16px; margin: 0 0 4px; transform: none; border-radius: 12px; }
-      .eg-settings-heading { font-size: 1.05rem; padding-bottom: 13px; }
-
-      .eg-setting-range { padding: 13px 13px 9px; }
-      .eg-setting-row { min-height: 55px; }
-      .eg-setting-row b { font-size: .98rem; }
-      .eg-setting-row small { font-size: .88rem; }
-      .eg-approach { grid-template-columns: 1fr; gap: 38px; padding: 92px 7vw; }
-      .eg-why { align-items:start; flex-direction:column; gap:24px; padding:78px 7vw 38px; }
-      .eg-approach-heading h2 { font-size: clamp(3rem, 12vw, 4.3rem); }
-      .eg-approach-heading p { font-size: .96rem; }
-      .eg-release-section { padding: 72px 7vw; }
-      .eg-release-intro h2 { font-size: clamp(3rem, 11vw, 4.6rem); }
-      .eg-release-card { grid-template-columns: 48px 1fr; gap: 15px; padding: 19px; margin-top: 27px; border-radius: 8px; }
-      .eg-release-mark { width: 44px; height: 44px; border-radius: 4px; font-size: 1.5rem; }
-      .eg-release-card .eg-tech-btn { grid-column: 1 / -1; justify-self: stretch; }
-      .eg-release-links { gap: 16px; font-size: .88rem; }
-      .eg-community { grid-template-columns: 1fr; gap: 21px; padding: 42px 7vw; }
-      .eg-community-links { grid-template-columns: 1fr; gap: 17px; }
-      .eg-community-links a { flex-direction: row; justify-content: space-between; align-items: center; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .eg-page *, .eg-page *::before, .eg-page *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
-    }
-  </style>
+  <Footer />
 </Layout>
+
+<style>
+  .v2-home {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
+    margin-inline: auto;
+    padding-bottom: clamp(56px, 8vw, 108px);
+  }
+
+  /* HERO */
+  .v2-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(290px, 0.85fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 72px);
+    padding: clamp(28px, 5vw, 68px) 0 clamp(44px, 6vw, 84px);
+    border-bottom: 1px solid var(--clr-border);
+  }
+
+  .v2-hero-copy {
+    min-width: 0;
+    animation: v2-enter 420ms var(--ease-out) both;
+  }
+
+  .v2-hero-stage {
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    padding: clamp(20px, 3vw, 32px) clamp(14px, 2vw, 24px);
+    border-radius: var(--radius-2xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-surface);
+    animation: v2-enter 480ms var(--ease-out) 60ms both;
+  }
+
+  @keyframes v2-enter {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .v2-release-pill {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 6px 12px;
+    margin-bottom: 22px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+    color: var(--clr-text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: none;
+    max-width: 100%;
+    transition: border-color var(--trans-fast), color var(--trans-fast), transform 140ms var(--ease-out);
+  }
+
+  .v2-release-pill:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .v2-release-pill:hover {
+      border-color: var(--clr-border-strong);
+      color: var(--clr-text);
+    }
+  }
+
+  .v2-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--clr-success);
+    flex-shrink: 0;
+  }
+
+  .v2-pill-sep {
+    opacity: 0.45;
+  }
+
+  .v2-hero h1 {
+    margin: 0;
+    font-size: clamp(2.65rem, 6.2vw, 4.9rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    color: var(--clr-text);
+  }
+
+  .v2-hero-accent {
+    display: block;
+    color: var(--clr-accent);
+  }
+
+  .v2-hero-lead {
+    margin: 20px 0 0;
+    max-width: 46ch;
+    color: var(--clr-text-muted);
+    font-size: clamp(1rem, 1.35vw, 1.15rem);
+    line-height: 1.6;
+  }
+
+  .v2-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .v2-cta-lg {
+    min-height: 48px;
+    padding: 0 22px;
+    font-size: 0.96rem;
+    border-radius: 13px;
+  }
+
+  /* Platforms Strip */
+  .v2-platforms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 34px;
+    border: 1px solid var(--clr-border);
+    border-radius: var(--radius-lg);
+    background: var(--clr-elevated);
+    overflow: hidden;
+  }
+
+  .v2-platform-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 13px 16px;
+    color: var(--clr-text);
+    text-decoration: none;
+    min-width: 0;
+    transition: background-color 150ms ease;
+  }
+
+  .v2-platform-cell + .v2-platform-cell {
+    border-left: 1px solid var(--clr-border);
+  }
+
+  .v2-platform-cell strong {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .v2-platform-cell small {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78rem;
+    color: var(--clr-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .v2-platform-cell.is-live small i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--clr-success);
+    flex-shrink: 0;
+  }
+
+  .v2-platform-cell.is-muted {
+    opacity: 0.7;
+  }
+
+  @media (hover: hover) {
+    a.v2-platform-cell:hover {
+      background: var(--clr-hover);
+    }
+  }
+
+  /* SECTIONS */
+  .v2-section {
+    padding-top: clamp(56px, 8vw, 104px);
+  }
+
+  .v2-section-head {
+    max-width: 640px;
+    margin-bottom: clamp(24px, 3.5vw, 40px);
+  }
+
+  .v2-eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--clr-link);
+  }
+
+  .v2-section h2 {
+    margin: 0;
+    font-size: clamp(1.8rem, 3.8vw, 2.85rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.032em;
+    color: var(--clr-text);
+  }
+
+  .v2-section-head p {
+    margin: 12px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 1.02rem;
+    line-height: 1.6;
+  }
+
+  /* BENTO GRID */
+  .v2-bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .v2-card {
+    grid-column: span 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 22px;
+    padding: clamp(20px, 3vw, 30px);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+    min-width: 0;
+  }
+
+  .v2-card-wide {
+    grid-column: span 7;
+  }
+
+  .v2-card-kicker {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--clr-text-subtle);
+  }
+
+  .v2-card h3 {
+    margin: 0;
+    font-size: clamp(1.22rem, 1.9vw, 1.48rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--clr-text);
+  }
+
+  .v2-card p {
+    margin: 8px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.58;
+  }
+
+  .v2-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    color: var(--clr-link);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    width: fit-content;
+  }
+
+  @media (hover: hover) {
+    .v2-card-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  /* Mini Product UI inside Bento Cards */
+  .v2-mini-ui {
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--clr-border);
+    background: var(--clr-bg);
+  }
+
+  .v2-mini-privacy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .v2-mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--clr-elevated);
+    border: 1px solid var(--clr-border);
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: var(--clr-text);
+  }
+
+  .v2-mini-switch {
+    position: relative;
+    width: 34px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--clr-action);
+    flex-shrink: 0;
+  }
+
+  .v2-mini-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .v2-chip-cloud {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .v2-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--clr-border);
+    background: var(--clr-bg);
+    color: var(--clr-text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .v2-chip.is-off {
+    text-decoration: line-through;
+    text-decoration-color: var(--clr-accent);
+  }
+
+  .v2-mini-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .v2-mini-metrics > div {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--clr-elevated);
+    border: 1px solid var(--clr-border);
+  }
+
+  .v2-mini-metrics small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--clr-text-muted);
+    margin-bottom: 3px;
+  }
+
+  .v2-mini-metrics strong {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--clr-text);
+  }
+
+  .v2-code-snippet {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--clr-code);
+    color: var(--clr-code-text);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+    overflow-x: auto;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .tk-c { color: #8c8794; font-style: italic; }
+  .tk-k { color: #ff6b89; }
+  .tk-f { color: #fde68a; }
+  .tk-s { color: #86efac; }
+  .tk-p { color: #93c5fd; }
+
+  /* SETTINGS REFERENCE EXPLORER */
+  .v2-ref-layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.85fr) minmax(0, 1.35fr);
+    gap: clamp(24px, 5vw, 56px);
+    align-items: start;
+  }
+
+  .v2-ref-intro p {
+    margin: 12px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 0.98rem;
+    line-height: 1.6;
+  }
+
+  .v2-ref-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+  }
+
+  .v2-ref-stats strong {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--clr-text);
+  }
+
+  .v2-ref-stats span {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.8rem;
+    color: var(--clr-text-muted);
+  }
+
+  .v2-ref-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .v2-ref-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .v2-ref-item {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    color: var(--clr-text);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform 160ms var(--ease-out),
+      border-color 160ms ease,
+      box-shadow 180ms var(--ease-out);
+  }
+
+  .v2-ref-item:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .v2-ref-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--clr-border-strong);
+      box-shadow: var(--shadow-md);
+    }
+    .v2-ref-item:hover .v2-ref-arrow {
+      transform: translateX(3px);
+      color: var(--clr-accent);
+    }
+  }
+
+  .v2-ref-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .v2-ref-tag {
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--clr-surface);
+    color: var(--clr-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .v2-ref-arrow {
+    color: var(--clr-text-subtle);
+    transition: transform 160ms var(--ease-out), color 160ms ease;
+  }
+
+  .v2-ref-item h3 {
+    margin: 0;
+    font-size: 1.02rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+
+  .v2-ref-item p {
+    margin: 6px 0 0;
+    font-size: 0.87rem;
+    line-height: 1.5;
+    color: var(--clr-text-muted);
+  }
+
+  /* RELEASE BAND */
+  .v2-release-band {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px 36px;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .v2-release-copy {
+    max-width: 580px;
+  }
+
+  .v2-release-copy p {
+    margin: 10px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .v2-release-meta {
+    font-family: var(--font-mono);
+    font-size: 0.8rem !important;
+    color: var(--clr-text-subtle) !important;
+  }
+
+  .v2-release-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* FAQ */
+  .v2-faq-layout {
+    display: grid;
+    grid-template-columns: minmax(240px, 0.75fr) minmax(0, 1.25fr);
+    gap: clamp(24px, 5vw, 56px);
+    align-items: start;
+  }
+
+  .v2-faq-intro p {
+    margin: 12px 0 0;
+    color: var(--clr-text-muted);
+    font-size: 0.96rem;
+    line-height: 1.6;
+  }
+
+  .v2-faq-list {
+    border-top: 1px solid var(--clr-border);
+  }
+
+  .v2-faq-item {
+    border-bottom: 1px solid var(--clr-border);
+  }
+
+  .v2-faq-item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 58px;
+    padding: 14px 2px;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--clr-text);
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .v2-faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .v2-faq-plus {
+    position: relative;
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    color: var(--clr-text-muted);
+  }
+
+  .v2-faq-plus::before,
+  .v2-faq-plus::after {
+    content: "";
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 1.5px;
+    background: currentColor;
+    border-radius: 2px;
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .v2-faq-plus::after {
+    transform: rotate(90deg);
+  }
+
+  .v2-faq-item[open] .v2-faq-plus::after {
+    transform: rotate(0deg);
+  }
+
+  .v2-faq-item p {
+    margin: 0;
+    padding: 0 24px 18px 2px;
+    color: var(--clr-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.62;
+    max-width: 66ch;
+  }
+
+  /* CLOSING CTA */
+  .v2-closing-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: clamp(36px, 6vw, 68px) clamp(20px, 4vw, 48px);
+    border-radius: var(--radius-2xl);
+    background: #121216;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #f4f3f6;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .v2-closing-mark {
+    display: block;
+    margin-bottom: 18px;
+  }
+
+  .v2-closing-card h2 {
+    max-width: 18ch;
+    color: #ffffff;
+  }
+
+  .v2-closing-card p {
+    margin: 12px 0 0;
+    max-width: 44ch;
+    color: rgba(244, 243, 246, 0.72);
+    font-size: 1rem;
+  }
+
+  .v2-closing-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 26px;
+  }
+
+  .v2-closing-secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+  }
+
+  @media (hover: hover) {
+    .v2-closing-secondary:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+  }
+
+  /* RESPONSIVE BREAKPOINTS */
+  @media (max-width: 960px) {
+    .v2-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+      padding-top: 20px;
+    }
+    .v2-hero-stage {
+      padding: 20px 14px;
+    }
+    .v2-bento {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .v2-card,
+    .v2-card-wide {
+      grid-column: auto;
+    }
+    .v2-ref-layout,
+    .v2-faq-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .v2-hero h1 {
+      font-size: clamp(2.25rem, 10.5vw, 3.1rem);
+    }
+    .v2-hero-actions {
+      flex-direction: column;
+    }
+    .v2-hero-actions .eg-btn {
+      width: 100%;
+    }
+    .v2-platforms {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .v2-platform-cell + .v2-platform-cell {
+      border-left: 0;
+      border-top: 1px solid var(--clr-border);
+    }
+    .v2-ref-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .v2-release-actions,
+    .v2-closing-actions {
+      width: 100%;
+      flex-direction: column;
+    }
+    .v2-release-actions .eg-btn,
+    .v2-closing-actions .eg-btn {
+      width: 100%;
+    }
+    .v2-closing-card {
+      border-radius: var(--radius-xl);
+    }
+    .v2-code-snippet {
+      max-width: 100%;
+      font-size: 0.76rem;
+    }
+  }
+</style>

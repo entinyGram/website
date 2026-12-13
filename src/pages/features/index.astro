@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import EntinyGramHeader from "../../components/Header.astro";
-import EntinyGramFooter from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
 import featureMarkdown from "../../content/entinygram-features.md?raw";
 import { renderSafeMarkdown } from "../../lib/safe-markdown";
 
@@ -12,323 +12,622 @@ Astro.response.headers.set(
   "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
 );
 
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 
-const highlights = uk ? [
-  ["Ghost Mode", "Приховуй прочитання, перегляди історій і статус набору. Налаштуй винятки для окремих чатів."],
-  ["Архів повідомлень", "Переглядай видалені повідомлення й медіа та порівнюй версії відредагованого тексту."],
-  ["Захищений контент", "Копіюй текст із захищених чатів, зберігай історії й медіа для одноразового перегляду."],
-  ["Переклад і голосові", "Перекладай цілі чати й транскрибуй голосові через обраного провайдера."],
-] : [
-  ["Ghost Mode", "Hide read receipts, story views and typing status. Set exceptions for individual chats."],
-  ["Message archive", "Find deleted messages and media, and compare versions of edited text."],
-  ["Protected content", "Copy text from protected chats and save stories and view-once media."],
-  ["Translation and voice", "Translate entire chats and transcribe voice messages with your chosen provider."],
-];
+const highlights = uk
+  ? [
+      {
+        num: "01",
+        title: "Ghost Mode",
+        copy: "Приховуй прочитання, перегляди історій і статус набору. Налаштовуй винятки для окремих чатів.",
+        href: "#privacy",
+      },
+      {
+        num: "02",
+        title: "Архів повідомлень",
+        copy: "Переглядай видалені повідомлення й медіа та порівнюй історію відредагованого тексту локально.",
+        href: "#privacy",
+      },
+      {
+        num: "03",
+        title: "Захищений контент",
+        copy: "Копіюй текст із захищених чатів, зберігай історії й медіа для одноразового перегляду.",
+        href: "#unlocks",
+      },
+      {
+        num: "04",
+        title: "Переклад і голосові",
+        copy: "Перекладай цілі чати й розшифровуй голосові через обраного провайдера.",
+        href: "#translation",
+      },
+    ]
+  : [
+      {
+        num: "01",
+        title: "Ghost Mode",
+        copy: "Hide read receipts, story views, and typing status. Configure exceptions for individual chats.",
+        href: "#privacy",
+      },
+      {
+        num: "02",
+        title: "Message archive",
+        copy: "Inspect deleted messages and media locally, and compare previous versions of edited text.",
+        href: "#privacy",
+      },
+      {
+        num: "03",
+        title: "Protected content",
+        copy: "Copy text from restricted chats, and save stories or view-once media locally.",
+        href: "#unlocks",
+      },
+      {
+        num: "04",
+        title: "Translation & voice",
+        copy: "Translate entire chats and transcribe voice messages with your preferred provider.",
+        href: "#translation",
+      },
+    ];
 
-const ukrainianTopics: Record<string, string> = {
-  "privacy & protection": "Приватність і захист",
-  "unlocks & restrictions": "Захищений контент і локальні можливості",
-  "translation & ai": "Переклад і ШІ",
-  "appearance & customization": "Вигляд і налаштування",
-  "profile & identity": "Профіль і обліковий запис",
-  "messages & sending": "Повідомлення й надсилання",
-  "media, camera & player": "Медіа, камера й плеєр",
-  "chat list & folders": "Список чатів і папки",
-  "notifications & calls": "Сповіщення й дзвінки",
-  "proxy, plugins & performance": "Плагіни й продуктивність",
-  "debloat & premium noise": "Приховування зайвих елементів",
+const topicMeta: Record<string, { id: string; uk: string; en: string }> = {
+  "privacy & protection": { id: "privacy", uk: "Приватність і захист", en: "Privacy & protection" },
+  "unlocks & restrictions": { id: "unlocks", uk: "Захищений контент і обмеження", en: "Unlocks & restrictions" },
+  "translation & ai": { id: "translation", uk: "Переклад і AI", en: "Translation & AI" },
+  "appearance & customization": { id: "appearance", uk: "Вигляд і кастомізація", en: "Appearance & customization" },
+  "profile & identity": { id: "profile", uk: "Профіль і акаунт", en: "Profile & identity" },
+  "messages & sending": { id: "messages", uk: "Повідомлення й надсилання", en: "Messages & sending" },
+  "media, camera & player": { id: "media", uk: "Медіа, камера й плеєр", en: "Media, camera & player" },
+  "chat list & folders": { id: "chat-list", uk: "Список чатів і папки", en: "Chat list & folders" },
+  "notifications & calls": { id: "notifications", uk: "Сповіщення й дзвінки", en: "Notifications & calls" },
+  "proxy, plugins & performance": { id: "plugins", uk: "Плагіни й продуктивність", en: "Plugins & performance" },
+  "debloat & premium noise": { id: "debloat", uk: "Очищення й приховування шуму", en: "Debloat & premium noise" },
 };
 
 const additions = featureMarkdown.split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
-const topics = await Promise.all(additions.split(/^### /m).slice(1).map(async (section) => {
-  const [title, ...lines] = section.trim().split(/\r?\n/);
-  const body = lines.join("\n").replaceAll("🗑️", "&#x1F5D1;&#xFE0F;");
-  return {
-    title: uk ? ukrainianTopics[title] ?? title : title.replace("proxy, ", "").replace(" & ai", " & AI"),
-    body: await renderSafeMarkdown(body),
-  };
-}));
+const topics = await Promise.all(
+  additions
+    .split(/^### /m)
+    .slice(1)
+    .map(async (section) => {
+      const [rawHeading, ...lines] = section.trim().split(/\r?\n/);
+      const key = rawHeading.trim().toLowerCase();
+      const meta = topicMeta[key];
+      const id = meta?.id ?? key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const title = meta ? (uk ? meta.uk : meta.en) : rawHeading.trim();
+      const rawBody = lines.join("\n").replaceAll("🗑️", "&#x1F5D1;&#xFE0F;");
+      const itemCount = lines.filter((line) => /^\s*[-*]\s+/.test(line)).length;
+      return {
+        id,
+        title,
+        itemCount,
+        plain: `${title} ${lines.join(" ")}`.toLowerCase(),
+        body: await renderSafeMarkdown(rawBody),
+      };
+    })
+);
+
+const totalFeatures = topics.reduce((sum, item) => sum + item.itemCount, 0);
 
 const description = uk
-  ? "Ghost Mode, архів видалених повідомлень, переклад чатів та інші можливості entinyGram для Telegram на Android."
-  : "Ghost Mode, a deleted message archive, chat translation and more from entinyGram for Telegram on Android.";
+  ? "Ghost Mode, архів видалених повідомлень, очищення інтерфейсу, Material 3, плагіни та інші можливості entinyGram для Android."
+  : "Ghost Mode, deleted message archive, UI decluttering, Material 3, plugins, and more from entinyGram for Android.";
 ---
 
-<Layout title={`${uk ? "Можливості" : "Features"} — entinyGram`} description={description} image="/og/entinygram-banner.png" lang={pageLang}>
-  <EntinyGramHeader active="features" />
-  <main id="main-content" class="feature-page">
-    <div class="feature-wrap">
-      <section class="feature-hero" aria-labelledby="feature-title">
-        <div class="hero-copy">
-          <h1 id="feature-title">{uk ? "Можливості entinyGram" : "entinyGram features"}</h1>
-          <p>{uk ? "Приватність, робота з повідомленнями й налаштування інтерфейсу в Telegram для Android." : "Privacy controls, message tools and interface settings for Telegram on Android."}</p>
-          <a class="catalog-link" href="#full-list">
-            {uk ? "Переглянути весь список" : "Browse all features"}
-            <span class="down-arrow" aria-hidden="true"></span>
-          </a>
-        </div>
-      </section>
+<Layout
+  title={`${uk ? "Можливості" : "Features"} — entinyGram`}
+  description={description}
+  image="/og/entinygram-banner.png"
+  lang={pageLang}
+>
+  <Header active="features" />
 
-      <section class="highlights" aria-labelledby="highlights-title">
-        <h2 id="highlights-title">{uk ? "Чати й повідомлення" : "Chats and messages"}</h2>
-        <div class="highlight-list">
-          {highlights.map(([title, copy]) => (
-            <article>
-              <h3>{title}</h3>
-              <p>{copy}</p>
-            </article>
+  <main id="main-content" class="feat-page">
+    <header class="feat-masthead">
+      <div class="feat-masthead-copy">
+        <span class="feat-eyebrow eg-num">
+          {uk ? `${topics.length} розділів · ${totalFeatures}+ функцій` : `${topics.length} categories · ${totalFeatures}+ capabilities`}
+        </span>
+        <h1>{uk ? "Можливості entinyGram" : "entinyGram features"}</h1>
+        <p>
+          {uk
+            ? "Приватність, локальний архів, глибоке очищення інтерфейсу та інструменти для щоденної роботи в Telegram на Android."
+            : "Privacy controls, local message archive, deep UI decluttering, and everyday power tools for Telegram on Android."}
+        </p>
+      </div>
+      <img src="/branding/banner-mark.svg" alt="" width="144" height="144" />
+    </header>
+
+    <section class="feat-highlights" aria-label={uk ? "Ключові можливості" : "Key highlights"}>
+      {highlights.map((item) => (
+        <a class="feat-hl-card" href={item.href}>
+          <span class="feat-hl-num eg-num">{item.num}</span>
+          <h2>{item.title}</h2>
+          <p>{item.copy}</p>
+        </a>
+      ))}
+    </section>
+
+    <div class="feat-layout" id="full-list">
+      <aside class="feat-sidebar" aria-label={uk ? "Розділи можливостей" : "Feature categories"}>
+        <nav>
+          {topics.map((topic) => (
+            <a class="feat-nav-link" href={`#${topic.id}`}>
+              <span>{topic.title}</span>
+              <small class="eg-num">{topic.itemCount}</small>
+            </a>
           ))}
+        </nav>
+        <div class="feat-side-cta">
+          <a href="/docs">{uk ? "Документація плагінів" : "Plugin docs"} →</a>
+          <a href="/downloads">{uk ? "Завантажити APK" : "Download APK"} ↓</a>
         </div>
-      </section>
+      </aside>
 
-      <section class="catalog" id="full-list" aria-labelledby="catalog-title">
-        <div class="catalog-intro">
-          <h2 id="catalog-title">{uk ? "Усі можливості" : "All features"}</h2>
-          <p>{uk ? "Більшість перемикачів знайдеш у Налаштування → entinyGram. Базові можливості описані в" : "Find most toggles under Settings → entinyGram. For the features shared with InuGram, see"} <a href="https://github.com/teidesu/inugram/blob/main/FEATURES.md">{uk ? "переліку InuGram" : "the InuGram list"}</a>.</p>
-          {uk && <p class="catalog-language">Докладний перелік нижче англійською.</p>}
+      <section class="feat-catalog" aria-label={uk ? "Повний перелік можливостей" : "Complete feature catalog"}>
+        <div class="feat-filter" data-feat-filter>
+          <label for="featQuery">{uk ? "Швидкий фільтр" : "Quick filter"}</label>
+          <input
+            id="featQuery"
+            type="search"
+            autocomplete="off"
+            placeholder={uk ? "Наприклад: Ghost Mode, історії, переклад, плагіни…" : "Try Ghost Mode, stories, translation, plugins…"}
+          />
+          <p aria-live="polite" data-feat-count data-empty={uk ? "Збігів не знайдено." : "No matching sections."}></p>
         </div>
-        <div class="topics">
-          {topics.map(({ title, body }) => (
-            <details>
+
+        <div class="feat-topics">
+          {topics.map((topic, index) => (
+            <details class="feat-topic" id={topic.id} open={index < 2} data-topic data-search={topic.plain}>
               <summary>
-                <h3>{title}</h3>
-                <span class="topic-icon" aria-hidden="true"></span>
+                <span class="feat-topic-title">
+                  <strong>{topic.title}</strong>
+                  <small class="eg-num">{topic.itemCount}</small>
+                </span>
+                <span class="feat-chevron" aria-hidden="true"></span>
               </summary>
-              <div class="topic-body" lang="en" set:html={body} />
+              <div class="feat-topic-body" set:html={topic.body} />
             </details>
           ))}
-          <a class="catalog-source" href="https://github.com/entinyGram/android/blob/main/FEATURES.md">FEATURES.md · GitHub</a>
         </div>
       </section>
     </div>
   </main>
-  <EntinyGramFooter />
+
+  <Footer />
 </Layout>
 
 <script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
+  (() => {
+    const openFromHash = () => {
+      const id = location.hash.slice(1);
+      if (!id) return;
+      const el = document.getElementById(id);
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+
+    const input = document.getElementById("featQuery");
+    const count = document.querySelector("[data-feat-count]");
+    const topics = [...document.querySelectorAll("[data-topic]")];
+    if (!(input instanceof HTMLInputElement) || !count) return;
+
+    const filter = () => {
+      const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const item of topics) {
+        const hay = item.getAttribute("data-search") || "";
+        const hit = words.every((w) => hay.includes(w));
+        item.hidden = !hit;
+        if (hit) {
+          visible++;
+          if (words.length && item instanceof HTMLDetailsElement) item.open = true;
+        }
+      }
+      count.textContent = words.length && visible === 0 ? (count.getAttribute("data-empty") || "") : "";
+    };
+
+    input.addEventListener("input", filter);
+  })();
 </script>
 
 <style>
-  .feature-page {
-    background: var(--clr-bg);
-    color: var(--clr-text);
+  .feat-page {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
+    margin: clamp(18px, 3vw, 28px) auto clamp(56px, 8vw, 104px);
   }
 
-  .feature-wrap {
-    width: min(86%, 1200px);
-    margin-inline: auto;
-    padding-block: clamp(42px, 7vw, 96px) clamp(70px, 10vw, 144px);
-  }
-
-  .highlights,
-  .catalog {
+  .feat-masthead {
     display: grid;
-    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-    gap: clamp(28px, 7vw, 112px);
-  }
-
-  .feature-hero {
-    padding-bottom: clamp(36px, 5vw, 70px);
-  }
-
-  .feature-hero h1,
-  .feature-page h2,
-  .feature-page h3,
-  .feature-page p {
-    margin: 0;
-  }
-
-  .feature-hero h1 {
-    font-size: clamp(2.75rem, 5.9vw, 5.9rem);
-    line-height: .99;
-    letter-spacing: -.04em;
-    font-weight: 560;
-  }
-
-  .hero-copy > p {
-    max-width: 54ch;
-    margin-top: 22px;
-    font-size: clamp(1rem, 1.45vw, 1.2rem);
-  }
-
-  .feature-page p {
-    color: var(--clr-text-muted);
-    line-height: 1.65;
-  }
-
-  .catalog-link {
-    display: inline-flex;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    min-height: 44px;
-    gap: 14px;
-    margin-top: 22px;
-    padding: 8px 16px;
-    border-radius: var(--radius-md);
-    background: var(--clr-active-bg);
-    color: var(--clr-active-text);
-    font-weight: 550;
-    text-decoration: none;
-    transition: transform var(--trans-fast);
+    gap: 24px;
+    padding: clamp(24px, 4.5vw, 52px);
+    border-radius: var(--radius-2xl);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: #141418;
+    color: #f4f3f6;
+    box-shadow: var(--shadow-lg);
   }
 
-  .catalog-link:hover { transform: translateY(-2px); }
-  .catalog-link:active { transform: translateY(1px); }
-
-  .down-arrow {
-    width: 8px;
-    height: 8px;
-    margin-bottom: 4px;
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
-    transform: rotate(45deg);
-  }
-
-  .highlights,
-  .catalog {
-    padding-block: clamp(32px, 6vw, 74px);
-    border-top: 1px solid var(--clr-border);
-  }
-
-  .feature-page h2 {
-    font-size: clamp(2rem, 4vw, 3.7rem);
-    line-height: 1.04;
-    letter-spacing: -.035em;
-    font-weight: 550;
-    text-wrap: balance;
-  }
-
-  .highlight-list {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 30px 24px;
-  }
-
-  .highlight-list h3 {
-    margin-bottom: 6px;
-    font-size: 1.18rem;
-    font-weight: 650;
-  }
-
-  .catalog {
-    scroll-margin-top: calc(var(--header-height) + 3rem);
-    padding-bottom: 0;
-  }
-
-  .catalog-intro p {
-    max-width: 38ch;
-    margin-top: 16px;
-  }
-
-  .catalog-intro .catalog-language { font-size: .95rem; }
-
-  .catalog-intro a,
-  .catalog-source,
-  .topic-body :global(a) {
-    color: var(--clr-link);
-    text-underline-offset: .2em;
-  }
-
-  .topics { min-width: 0; }
-  .topics details { border-bottom: 1px solid var(--clr-border); }
-  .topics details:first-child { border-top: 1px solid var(--clr-border); }
-
-  .topics summary {
-    display: flex;
-    min-height: 58px;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 10px 4px;
-    cursor: pointer;
-    list-style: none;
-  }
-
-  .topics summary::-webkit-details-marker { display: none; }
-  .topics summary:hover,
-  .topics details[open] summary { color: var(--clr-link); }
-
-  .topics h3 {
-    font-size: 1.12rem;
+  .feat-eyebrow {
+    display: inline-block;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
     font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ff6b89;
   }
 
-  .topics h3::first-letter { text-transform: uppercase; }
-
-  .topic-icon {
-    display: grid;
-    flex: 0 0 22px;
-    height: 22px;
-    place-items: center;
-    color: var(--clr-link);
-  }
-
-  .topic-icon::before,
-  .topic-icon::after {
-    grid-area: 1 / 1;
-    width: 12px;
-    height: 1.5px;
-    background: currentColor;
-    content: "";
-  }
-
-  .topic-icon::after { transform: rotate(90deg); }
-  details[open] .topic-icon::after { transform: none; }
-
-  .topic-body {
-    padding: 0 4px 22px;
-    color: var(--clr-text-muted);
-    line-height: 1.65;
-    overflow-wrap: anywhere;
-  }
-
-  .topic-body :global(ul) {
+  .feat-masthead h1 {
     margin: 0;
-    padding-left: 19px;
+    font-size: clamp(2.15rem, 5vw, 3.85rem);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.04em;
+    color: #ffffff;
   }
 
-  .topic-body :global(li + li) { margin-top: 9px; }
-  .topic-body :global(strong) { color: var(--clr-text); }
-
-  .catalog-source {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 10px;
-    font-size: .95rem;
+  .feat-masthead p {
+    margin: 12px 0 0;
+    max-width: 50ch;
+    color: rgba(244, 243, 246, 0.74);
+    font-size: clamp(0.96rem, 1.3vw, 1.08rem);
+    line-height: 1.6;
   }
 
-  @media (max-width: 760px) {
-    .highlights,
-    .catalog { grid-template-columns: 1fr; }
-
-    .feature-wrap { width: calc(100% - 40px); }
-    .feature-hero h1 { font-size: clamp(2.6rem, 9vw, 4rem); }
+  .feat-masthead img {
+    display: block;
+    width: clamp(92px, 13vw, 144px);
+    height: auto;
   }
 
-  @media (max-width: 390px) {
-    .highlight-list { grid-template-columns: 1fr; gap: 20px; }
+  /* Highlights Grid */
+  .feat-highlights {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-copy { animation: hero-in .45s cubic-bezier(.16, 1, .3, 1) both; }
-    @keyframes hero-in {
-      from { opacity: .82; transform: translateY(7px); }
+  .feat-hl-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+    color: var(--clr-text);
+    text-decoration: none;
+    transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 180ms var(--ease-out);
+  }
+
+  .feat-hl-card:active {
+    transform: scale(0.98);
+  }
+
+  @media (hover: hover) {
+    .feat-hl-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--clr-border-strong);
+      box-shadow: var(--shadow-md);
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .catalog-link { transition: none; }
-    :global(html:has(.feature-page)) { scroll-behavior: auto; }
+  .feat-hl-num {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--clr-link);
+    margin-bottom: 10px;
+  }
+
+  .feat-hl-card h2 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .feat-hl-card p {
+    margin: 7px 0 0;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--clr-text-muted);
+  }
+
+  /* Two-Column Catalog */
+  .feat-layout {
+    display: grid;
+    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
+    gap: clamp(20px, 4vw, 44px);
+    align-items: start;
+    margin-top: 32px;
+  }
+
+  .feat-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+    padding: 12px;
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .feat-sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .feat-nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--clr-text-muted);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .feat-nav-link small {
+    color: var(--clr-text-subtle);
+    font-size: 0.74rem;
+  }
+
+  @media (hover: hover) {
+    .feat-nav-link:hover {
+      background: var(--clr-hover);
+      color: var(--clr-text);
+    }
+  }
+
+  .feat-side-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--clr-border);
+  }
+
+  .feat-side-cta a {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    color: var(--clr-link);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (hover: hover) {
+    .feat-side-cta a:hover {
+      background: var(--clr-accent-soft);
+    }
+  }
+
+  /* Filter & Topics */
+  .feat-catalog {
+    min-width: 0;
+  }
+
+  .feat-filter {
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .feat-filter label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--clr-text);
+  }
+
+  .feat-filter input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-bg);
+    color: var(--clr-text);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
+  }
+
+  .feat-filter input:focus {
+    outline: none;
+    border-color: var(--clr-accent);
+    box-shadow: 0 0 0 3px var(--clr-accent-soft);
+  }
+
+  .feat-filter p {
+    margin: 8px 0 0;
+    font-size: 0.86rem;
+    color: var(--clr-text-muted);
+  }
+
+  .feat-filter p:empty {
+    display: none;
+  }
+
+  .feat-topics {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .feat-topic {
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--clr-border);
+    background: var(--clr-elevated);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    scroll-margin-top: calc(var(--header-height) + 18px);
+  }
+
+  .feat-topic[hidden] {
+    display: none;
+  }
+
+  .feat-topic summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 60px;
+    padding: 14px 20px;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms ease;
+  }
+
+  .feat-topic summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (hover: hover) {
+    .feat-topic summary:hover {
+      background: var(--clr-hover);
+    }
+  }
+
+  .feat-topic-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .feat-topic-title strong {
+    font-size: 1.06rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--clr-text);
+  }
+
+  .feat-topic-title small {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--clr-surface);
+    color: var(--clr-text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+  }
+
+  .feat-chevron {
+    width: 8px;
+    height: 8px;
+    border-inline-end: 1.7px solid var(--clr-text-muted);
+    border-block-end: 1.7px solid var(--clr-text-muted);
+    rotate: 45deg;
+    flex-shrink: 0;
+    transition: rotate 180ms var(--ease-out);
+  }
+
+  .feat-topic[open] .feat-chevron {
+    rotate: 225deg;
+  }
+
+  .feat-topic-body {
+    padding: 4px 20px 20px;
+    border-top: 1px solid var(--clr-border);
+    color: var(--clr-text-muted);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  .feat-topic-body :global(ul) {
+    margin: 10px 0 0;
+    padding-left: 1.25em;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .feat-topic-body :global(li) {
+    color: var(--clr-text-muted);
+  }
+
+  .feat-topic-body :global(strong) {
+    color: var(--clr-text);
+    font-weight: 600;
+  }
+
+  .feat-topic-body :global(code) {
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: var(--clr-surface);
+    border: 1px solid var(--clr-border);
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+    color: var(--clr-text);
+  }
+
+  .feat-topic-body :global(a) {
+    color: var(--clr-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 960px) {
+    .feat-highlights {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .feat-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feat-sidebar {
+      position: static;
+    }
+    .feat-sidebar nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .feat-nav-link {
+      border: 1px solid var(--clr-border);
+      background: var(--clr-bg);
+    }
+    .feat-side-cta {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .feat-masthead {
+      grid-template-columns: minmax(0, 1fr);
+      border-radius: var(--radius-xl);
+      padding: 24px 20px;
+    }
+    .feat-masthead img {
+      display: none;
+    }
+    .feat-highlights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .feat-topic summary {
+      padding: 14px 16px;
+    }
+    .feat-topic-body {
+      padding: 4px 16px 16px;
+    }
   }
 </style>

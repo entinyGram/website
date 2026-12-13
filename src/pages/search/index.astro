@@ -1,0 +1,180 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
+import { docs, getMarkdown } from "../../lib/docs";
+import featureMarkdown from "../../content/entinygram-features.md?raw";
+
+export const prerender = false;
+Astro.response.headers.set("X-Robots-Tag", "noindex, follow");
+
+const uk = Astro.locals.language === "uk";
+const lang = uk ? "uk" : "en";
+const q = (Astro.url.searchParams.get("q") ?? "").trim().slice(0, 100);
+const fold = (value: string) => value.normalize("NFKC").toLowerCase();
+const words = fold(q).split(/\s+/).filter(Boolean);
+
+const ui = uk
+  ? {
+      title: "Пошук entinyGram",
+      hint: "Знайди можливість, інструкцію або сторінку продукту.",
+      field: "Що шукаєш?",
+      go: "Знайти",
+      popular: "Швидкі посилання",
+      empty: "Збігів немає. Спробуй інші слова або коротший запит.",
+      docs: "Документація",
+      features: "Можливості",
+      product: "Сайт",
+    }
+  : {
+      title: "Search entinyGram",
+      hint: "Find a feature, guide, or product page.",
+      field: "What are you looking for?",
+      go: "Search",
+      popular: "Quick links",
+      empty: "No results. Try fewer words or a different phrase.",
+      docs: "Documentation",
+      features: "Features",
+      product: "Website",
+    };
+
+type Result = { title: string; description: string; type: string; url: string; body?: string };
+
+const topicIds: Record<string, { id: string; uk: string; en: string }> = {
+  "privacy & protection": { id: "privacy", uk: "Приватність і захист", en: "Privacy & protection" },
+  "unlocks & restrictions": { id: "unlocks", uk: "Захищений контент і обмеження", en: "Unlocks & restrictions" },
+  "translation & ai": { id: "translation", uk: "Переклад і AI", en: "Translation & AI" },
+  "appearance & customization": { id: "appearance", uk: "Вигляд і кастомізація", en: "Appearance & customization" },
+  "profile & identity": { id: "profile", uk: "Профіль і акаунт", en: "Profile & identity" },
+  "messages & sending": { id: "messages", uk: "Повідомлення й надсилання", en: "Messages & sending" },
+  "media, camera & player": { id: "media", uk: "Медіа, камера й плеєр", en: "Media, camera & player" },
+  "chat list & folders": { id: "chat-list", uk: "Список чатів і папки", en: "Chat list & folders" },
+  "notifications & calls": { id: "notifications", uk: "Сповіщення й дзвінки", en: "Notifications & calls" },
+  "proxy, plugins & performance": { id: "plugins", uk: "Плагіни й продуктивність", en: "Plugins & performance" },
+  "debloat & premium noise": { id: "debloat", uk: "Очищення й приховування шуму", en: "Debloat & premium noise" },
+};
+
+const pages: Result[] = [
+  {
+    title: uk ? "Можливості Android" : "Android features",
+    description: uk ? "Повний перелік функцій, приватності та кастомізації." : "Complete overview of privacy, customization, and patchset features.",
+    type: ui.features,
+    url: "/features",
+  },
+  {
+    title: uk ? "Завантаження Android" : "Android downloads",
+    description: uk ? "Офіційні релізи та файли APK із GitHub." : "Official Android releases and APK files from GitHub.",
+    type: ui.product,
+    url: "/downloads",
+  },
+  {
+    title: uk ? "Документація плагінів" : "Plugin documentation",
+    description: uk ? "Створення, тестування й публікація плагінів." : "Build, test, and publish plugins for entinyGram.",
+    type: ui.docs,
+    url: "/docs",
+  },
+  {
+    title: uk ? "Збірка Android" : "Build Android",
+    description: uk ? "Як зібрати клієнт із джерельного коду." : "How to build the client from source.",
+    type: ui.docs,
+    url: "/build",
+  },
+  {
+    title: uk ? "Часті запитання" : "Frequently asked questions",
+    description: uk ? "Відповіді про InuGram, плагіни й безпеку." : "Answers about InuGram, plugins, and safety.",
+    type: ui.docs,
+    url: "/faq",
+  },
+  {
+    title: uk ? "Що нового" : "Changelog",
+    description: uk ? "Історія релізів і змін." : "Release history and notes.",
+    type: ui.product,
+    url: "/changelog",
+  },
+];
+
+const featureAdditions = featureMarkdown.split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
+const featureEntries: Result[] = featureAdditions
+  .split(/^### /m)
+  .slice(1)
+  .map((section) => {
+    const [rawHeading, ...lines] = section.trim().split(/\r?\n/);
+    const key = rawHeading.trim().toLowerCase();
+    const meta = topicIds[key];
+    const id = meta?.id ?? key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const title = meta ? (uk ? meta.uk : meta.en) : rawHeading.trim();
+    const body = lines.join(" ").replace(/[*`#[\]]/g, "");
+    return {
+      title,
+      description: body.slice(0, 140).trim() + (body.length > 140 ? "…" : ""),
+      type: ui.features,
+      url: `/features#${id}`,
+      body,
+    };
+  });
+
+const all: Result[] = q
+  ? [
+      ...pages,
+      ...featureEntries,
+      ...docs.map((doc): Result => ({
+        title: doc.title[lang],
+        description: doc.summary[lang],
+        type: ui.docs,
+        url: "/docs/" + doc.slug,
+        body: getMarkdown(lang, doc.slug),
+      })),
+    ]
+  : [];
+
+const results = all
+  .map((item) => {
+    const title = fold(item.title);
+    const description = fold(item.description);
+    const body = fold(item.body || "");
+    const scores = words.map((token) =>
+      title.includes(token) ? 12 : description.includes(token) ? 5 : body.includes(token) ? 1 : 0
+    );
+    return {
+      item,
+      score: scores.every(Boolean)
+        ? scores.reduce((acc, n) => acc + n, 0) + (title.includes(fold(q)) ? 9 : 0)
+        : 0,
+    };
+  })
+  .filter(({ score }) => score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 30)
+  .map(({ item }) => item);
+---
+
+<Layout title={ui.title} description={ui.hint} lang={lang} image="/og/entinygram-banner.png">
+  <Header />
+  <main class="eg-search-page" id="main-content">
+    <div class="eg-reference-label">entinyGram / Index</div>
+    <h1>{ui.title}</h1>
+    <p>{ui.hint}</p>
+    <form class="eg-site-search" action="/search" method="get" role="search">
+      <label for="site-query" class="sr-only">{ui.field}</label>
+      <input type="search" id="site-query" name="q" maxlength="100" placeholder={ui.field} value={q} />
+      <button type="submit">{ui.go}</button>
+    </form>
+    <h2>{q ? (uk ? "Результати" : "Results") : ui.popular}</h2>
+    {q && !results.length && <p>{ui.empty}</p>}
+    <ul class="eg-search-results">
+      {(q ? results : pages.slice(0, 4)).map((result) => (
+        <li>
+          <a href={result.url}>
+            <span>
+              <small>{result.type}</small>
+              <strong>{result.title}</strong>
+              <span>{result.description}</span>
+            </span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+  <Footer />
+</Layout>

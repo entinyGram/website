@@ -1,93 +1,185 @@
 ---
-const uk = Astro.url.searchParams.get("lang") === "ua" || (Astro.url.searchParams.get("lang") !== "en" && Astro.cookies.get("lang")?.value === "ua");
+const uk = Astro.locals.language === "uk";
 const year = new Date().getFullYear();
 ---
 
 <footer class="eg-shell-footer">
-  <div class="eg-footer-brand">
-    <a href="/"><img src="/branding/entinygram-mark.svg" alt="" width="38" height="38" />entinyGram</a>
-    <span data-lang-key="eg_footer_note">{uk ? "Незалежний патчсет для Telegram Android." : "An independent Telegram Android patchset."}</span>
+  <div class="eg-footer-inner">
+    <div class="eg-footer-top">
+      <div class="eg-footer-brand">
+        <a href="/" class="eg-footer-logo">
+          <img src="/branding/banner-mark.svg" alt="" width="30" height="30" />
+          <span>entinyGram</span>
+        </a>
+        <p>
+          {uk
+            ? "Незалежний патчсет для Telegram Android. Без реклами, без трекерів, відкритий код."
+            : "An independent Telegram Android patchset. Zero ads, zero trackers, open source."}
+        </p>
+      </div>
+
+      <div class="eg-footer-columns">
+        <div class="eg-footer-col">
+          <h3>{uk ? "Продукт" : "Product"}</h3>
+          <a href="/features">{uk ? "Можливості" : "Features"}</a>
+          <a href="/downloads">{uk ? "Завантаження" : "Downloads"}</a>
+          <a href="/changelog">{uk ? "Що нового" : "Changelog"}</a>
+          <a href="/faq">FAQ</a>
+        </div>
+
+        <div class="eg-footer-col">
+          <h3>{uk ? "Розробникам" : "Developers"}</h3>
+          <a href="/docs">{uk ? "Документація плагінів" : "Plugin docs"}</a>
+          <a href="/build">{uk ? "Збірка з коду" : "Build from source"}</a>
+          <a href="/branding">{uk ? "Брендинг" : "Branding"}</a>
+          <a href="/search">{uk ? "Пошук" : "Search"}</a>
+        </div>
+
+        <div class="eg-footer-col">
+          <h3>{uk ? "Спільнота" : "Community"}</h3>
+          <a href="https://t.me/entinyGram" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+          <a href="https://t.me/entinyGramChat" target="_blank" rel="noopener noreferrer">{uk ? "Чат підтримки" : "Support chat"} ↗</a>
+          <a href="https://github.com/entinyGram" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          <a href="https://entaytion.com/donate" target="_blank" rel="noopener noreferrer" class="eg-footer-support">
+            {uk ? "Підтримати проєкт" : "Support project"} ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="eg-footer-bottom">
+      <small>© {year} entinyGram</small>
+      <small>
+        {uk
+          ? "Незалежний клієнт, не пов’язаний із Telegram FZ-LLC."
+          : "Independent client, not affiliated with Telegram FZ-LLC."}
+      </small>
+    </div>
   </div>
-  <nav aria-label="entinyGram footer navigation">
-    <a href="/features" data-lang-key="eg_nav_features">Features</a>
-    <a href="/changelog" data-lang-key="eg_nav_changelog">Changelog</a>
-    <a href="/faq" data-lang-key="eg_nav_faq">FAQ</a>
-    <a href="/docs" data-lang-key="eg_nav_docs">Docs</a>
-    <a href="/branding">{uk ? "Брендинг" : "Branding"}</a>
-    <a href="/build">{uk ? "Збірка" : "Build"}</a>
-    <a href="/downloads" data-lang-key="eg_nav_download">Downloads</a>
-    <a href="/donate" style="color:var(--shell-accent); font-weight:500;" data-lang-key="eg_nav_donate">Support</a>
-    <a href="https://github.com/entinyGram/android" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-  </nav>
-  <small>© {year} entinyGram</small>
 </footer>
 
 <style is:global>
   .eg-shell-footer {
-    --shell-ink:var(--clr-text);
-    --shell-muted:var(--clr-text-muted);
-    --shell-accent:var(--clr-link);
-    --shell-line:var(--clr-border);
-    max-width: 1320px;
-    min-height: 96px;
-    margin: 0 auto;
-    padding: 38px 4vw;
-    border-top: 1px solid var(--shell-line);
-    display: grid;
-    grid-template-columns: minmax(160px, 1fr) 2fr auto;
-    align-items: start;
-    gap: 28px;
-    color: var(--shell-muted);
-    font-family: var(--font-main, "Overused Grotesk", sans-serif);
+    margin-top: auto;
+    border-top: 1px solid var(--clr-border);
+    background: var(--clr-surface);
+    color: var(--clr-text-muted);
+    font-family: var(--font-main);
   }
+
+  .eg-footer-inner {
+    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
+    margin: 0 auto;
+    padding: clamp(36px, 5vw, 56px) 0 max(28px, env(safe-area-inset-bottom));
+  }
+
+  .eg-footer-top {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.15fr) minmax(0, 1.85fr);
+    gap: clamp(28px, 5vw, 64px);
+    padding-bottom: clamp(28px, 4vw, 40px);
+    border-bottom: 1px solid var(--clr-border);
+  }
+
   .eg-footer-brand {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    margin-right: auto;
+    gap: 10px;
   }
-  .eg-footer-brand > a {
-    display: flex;
+
+  .eg-footer-logo {
+    display: inline-flex;
     align-items: center;
-    gap: 3px;
-    color: var(--shell-ink);
+    gap: 9px;
+    width: fit-content;
+    color: var(--clr-text);
     text-decoration: none;
     font-size: 1.05rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+  }
+
+  .eg-footer-brand p {
+    margin: 0;
+    max-width: 34ch;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--clr-text-muted);
+  }
+
+  .eg-footer-columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .eg-footer-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .eg-footer-col h3 {
+    margin: 0 0 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--clr-text);
+  }
+
+  .eg-footer-col a {
+    width: fit-content;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    padding: 2px 0;
+    transition: color 150ms ease;
+  }
+
+  .eg-footer-col a.eg-footer-support {
+    color: var(--clr-link);
     font-weight: 500;
-    letter-spacing: -0.02em;
   }
-  .eg-footer-brand > span {
-    font-size: .9rem;
+
+  @media (hover: hover) {
+    .eg-footer-col a:hover {
+      color: var(--clr-text);
+    }
+    .eg-footer-col a.eg-footer-support:hover {
+      color: var(--clr-accent);
+    }
   }
-  .eg-shell-footer nav {
+
+  .eg-footer-bottom {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 20px;
+    gap: 8px 20px;
+    padding-top: 20px;
   }
-  .eg-shell-footer nav a {
-    color: var(--shell-muted);
-    text-decoration: none;
-    font-size: .94rem;
-    font-weight: 500;
+
+  .eg-footer-bottom small {
+    font-size: 0.8rem;
+    color: var(--clr-text-subtle);
   }
-  .eg-shell-footer nav a:hover {
-    color: var(--shell-accent);
-  }
-  .eg-shell-footer > small {
-    font-size: 0.78rem;
-  }
-  @media (max-width: 640px) {
-    .eg-shell-footer {
-      padding: 24px 6vw;
+
+  @media (max-width: 760px) {
+    .eg-footer-top {
       grid-template-columns: 1fr;
-      gap: 20px;
     }
-    .eg-footer-brand {
-      width: 100%;
+    .eg-footer-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 16px;
     }
-    .eg-shell-footer nav {
-      gap: 14px;
+  }
+
+  @media (max-width: 420px) {
+    .eg-footer-columns {
+      grid-template-columns: 1fr;
+      gap: 22px;
     }
   }
 </style>

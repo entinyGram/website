@@ -6,14 +6,7 @@ import { renderDoc, type DocLang } from "../../lib/docs";
 
 export const prerender = false;
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
-);
-
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const lang: DocLang = pageLang === "uk" ? "uk" : "en";
 
 const raw = import.meta.glob("/src/content/build/*/*.md", { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -46,20 +39,10 @@ const ui = lang === "uk"
   <EntinyGramFooter />
 </Layout>
 
-<script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
-</script>
-
 <style is:global>
-  .build-shell { --d-bg: var(--clr-bg); --d-card: var(--clr-surface); --d-ink: var(--clr-text); --d-muted: var(--clr-text-muted); --d-line: var(--clr-border); --d-accent: var(--clr-link); --d-code: var(--clr-code); --d-code-bar: var(--clr-code-bar); --d-code-ink: var(--clr-code-text); max-width:1440px; margin:0 auto; padding:clamp(30px,5vw,72px) 5.2vw 90px; display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:44px; align-items:start; color:var(--d-ink); }
+  .build-shell { --d-bg: var(--clr-bg); --d-card: var(--clr-surface); --d-ink: var(--clr-text); --d-muted: var(--clr-text-muted); --d-line: var(--clr-border); --d-accent: var(--clr-link); --d-code: var(--clr-code); --d-code-bar: var(--clr-code-bar); --d-code-ink: var(--clr-code-text); width: min(calc(100% - 2 * var(--page-gutter)), 1200px); margin:0 auto; padding:clamp(28px,5vw,56px) 0 90px; display:grid; grid-template-columns:minmax(0,1fr) 220px; gap:44px; align-items:start; color:var(--d-ink); }
   .build-main { min-width:0; }
-  .build-toc { position:sticky; top:18px; max-height:calc(100vh - 36px); overflow:auto; scrollbar-width:thin; }
+  .build-toc { position:sticky; top:calc(var(--header-height) + 16px); max-height:calc(100dvh - var(--header-height) - 32px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
   .build-toc h2 { margin:0 0 10px; color:var(--d-muted); font-size:.72rem; font-weight:500; letter-spacing:.08em; text-transform:uppercase; }
   .build-toc nav { display:flex; flex-direction:column; border-left:1px solid var(--d-line); }
   .build-toc-link { padding:5px 0 5px 14px; margin-left:-1px; border-left:2px solid transparent; color:var(--d-muted); font-size:.94rem; font-weight:500; line-height:1.45; text-decoration:none; }

@@ -1,381 +1,545 @@
 ---
-interface Props { active?: "home" | "branding" | "features" | "changelog" | "faq" | "docs" | "downloads" | "donate" }
+interface Props {
+  active?: "home" | "branding" | "features" | "changelog" | "faq" | "docs" | "downloads" | "donate";
+}
 const { active = "home" } = Astro.props;
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
+
+const navItems = [
+  { id: "features", href: "/features", label: uk ? "Можливості" : "Features" },
+  { id: "changelog", href: "/changelog", label: uk ? "Що нового" : "Changelog" },
+  { id: "docs", href: "/docs", label: uk ? "Документація" : "Docs" },
+  { id: "faq", href: "/faq", label: "FAQ" },
+  { id: "donate", href: "https://entaytion.com/donate", label: uk ? "Підтримка" : "Support", external: true },
+] as const;
 ---
 
-<div class="eg-top-banner" id="egTopBanner" role="region" aria-label="Support announcement">
-  <div class="eg-top-banner-inner">
-    <span class="eg-banner-badge" aria-hidden="true">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-      </svg>
-    </span>
-    <span class="eg-banner-text" data-lang-key="eg_banner_text">{uk ? "Підтримай розвиток entinyGram та оплату збірок" : "Support entinyGram development & CI build servers"}</span>
-    <a class="eg-banner-link" href="/donate">
-      <span data-lang-key="eg_banner_cta">{uk ? "Донат" : "Donate"}</span>
-      <span aria-hidden="true">↗</span>
+<div class="eg-header-wrap">
+  <header class="eg-shell-header" id="egHeader">
+    <a class="eg-shell-brand" href="/" aria-label="entinyGram home">
+      <img class="eg-brand-glyph" src="/branding/banner-mark.svg" alt="" width="34" height="34" />
+      <span class="eg-brand-name">entinyGram</span>
     </a>
-    <button class="eg-banner-close" id="egBannerClose" type="button" aria-label="Dismiss announcement">×</button>
-  </div>
-</div>
 
-<header class="eg-shell-header" id="egHeader">
-  <a class="eg-shell-brand" href="/" aria-label="entinyGram home">
-    <img class="eg-brand-glyph" src="/branding/entinygram-mark.svg" alt="" width="42" height="42" />
-    <span class="eg-brand-name">entinyGram</span>
-  </a>
+    <nav class="eg-shell-nav" aria-label={uk ? "Навігація entinyGram" : "entinyGram navigation"}>
+      {navItems.map((item) => (
+        <a
+          class:list={{ "is-active": active === item.id }}
+          aria-current={active === item.id ? "page" : undefined}
+          href={item.href}
+          target={"external" in item ? "_blank" : undefined}
+          rel={"external" in item ? "noopener noreferrer" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
 
-  <nav class="eg-shell-nav" id="egNav" aria-label="entinyGram navigation">
-    <a class:list={{ "is-active": active === "features" }} aria-current={active === "features" ? "page" : undefined} href="/features" data-lang-key="eg_nav_features">Features</a>
-    <a class:list={{ "is-active": active === "changelog" }} aria-current={active === "changelog" ? "page" : undefined} href="/changelog" data-lang-key="eg_nav_changelog">Changelog</a>
-    <a class:list={{ "is-active": active === "docs" }} aria-current={active === "docs" ? "page" : undefined} href="/docs" data-lang-key="eg_nav_docs">Docs</a>
-    <a class:list={{ "is-active": active === "faq" }} aria-current={active === "faq" ? "page" : undefined} href="/faq" data-lang-key="eg_nav_faq">FAQ</a>
-    <a class:list={{ "is-active": active === "donate" }} aria-current={active === "donate" ? "page" : undefined} href="/donate" data-lang-key="eg_nav_support">{uk ? "Підтримка" : "Support"}</a>
-  </nav>
+    <div class="eg-shell-actions">
+      <a class="eg-icon-btn" href="/search" aria-label={uk ? "Пошук по сайту" : "Search the site"} title={uk ? "Пошук" : "Search"}>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" />
+          <path d="m16 16 4 4" />
+        </svg>
+      </a>
 
-  <div class="eg-shell-actions">
-    <a class:list={["eg-shell-dl-btn", { "is-active": active === "downloads" }]} href="/downloads" aria-label={uk ? "Завантаження" : "Downloads"} aria-current={active === "downloads" ? "page" : undefined}>
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-      <span data-lang-key="eg_nav_download">Downloads</span>
-    </a>
-    <button class="eg-shell-theme" id="themeToggle" type="button" aria-label="Toggle theme"><span class="iconify" data-icon="solar:moon-bold"></span></button>
-    <div class="eg-shell-language" aria-label="Choose language">
-      <button class="lang-btn" type="button" data-lang="en" aria-label="English">EN</button>
-      <span aria-hidden="true"></span>
-      <button class="lang-btn" type="button" data-lang="ua" aria-label="Українська">UA</button>
+      <button class="eg-icon-btn eg-desktop-only" id="themeToggle" data-theme-toggle type="button" aria-label={uk ? "Змінити тему" : "Toggle theme"}>
+        <span class="iconify" data-icon="solar:moon-bold" aria-hidden="true"></span>
+      </button>
+
+      <div class="eg-lang-switch eg-desktop-only" role="group" aria-label={uk ? "Мова сайту" : "Site language"}>
+        <button class:list={["lang-btn", { active: !uk }]} type="button" aria-pressed={!uk} data-lang="en">EN</button>
+        <button class:list={["lang-btn", { active: uk }]} type="button" aria-pressed={uk} data-lang="ua">UA</button>
+      </div>
+
+      <a
+        class:list={["eg-shell-dl-btn", { "is-active": active === "downloads" }]}
+        href="/downloads"
+        aria-label={uk ? "Завантаження" : "Downloads"}
+        aria-current={active === "downloads" ? "page" : undefined}
+      >
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>{uk ? "Завантажити" : "Download"}</span>
+      </a>
+
+      <button
+        class="eg-icon-btn eg-shell-burger"
+        id="egBurger"
+        type="button"
+        aria-label={uk ? "Меню" : "Menu"}
+        aria-expanded="false"
+        aria-controls="egMobileDrawer"
+      >
+        <span class="eg-burger-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
     </div>
-    <button class="eg-shell-burger" id="egBurger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="egNav"><span></span><span></span><span></span></button>
-  </div>
-</header>
+
+    <!-- Mobile Navigation Sheet -->
+    <div class="eg-mobile-drawer" id="egMobileDrawer" hidden>
+      <nav class="eg-drawer-nav" aria-label={uk ? "Мобільна навігація" : "Mobile navigation"}>
+        {navItems.map((item) => (
+          <a
+            class:list={["eg-drawer-link", { "is-active": active === item.id }]}
+            aria-current={active === item.id ? "page" : undefined}
+            href={item.href}
+            target={"external" in item ? "_blank" : undefined}
+            rel={"external" in item ? "noopener noreferrer" : undefined}
+          >
+            <span>{item.label}</span>
+            <span class="eg-drawer-arrow" aria-hidden="true">{"external" in item ? "↗" : "→"}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="eg-drawer-controls">
+        <button class="eg-drawer-control-btn" data-theme-toggle type="button" aria-label={uk ? "Змінити тему" : "Toggle theme"}>
+          <span class="iconify" data-icon="solar:moon-bold" aria-hidden="true"></span>
+          <span>{uk ? "Тема" : "Theme"}</span>
+        </button>
+
+        <div class="eg-lang-switch" role="group" aria-label={uk ? "Мова сайту" : "Site language"}>
+          <button class:list={["lang-btn", { active: !uk }]} type="button" aria-pressed={!uk} data-lang="en">EN</button>
+          <button class:list={["lang-btn", { active: uk }]} type="button" aria-pressed={uk} data-lang="ua">UA</button>
+        </div>
+      </div>
+
+      <a class="eg-btn eg-btn-primary eg-drawer-cta" href="/downloads">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
+        <span>{uk ? "Завантажити для Android" : "Download for Android"}</span>
+      </a>
+    </div>
+  </header>
+</div>
 
 <script is:inline>
   (() => {
     const header = document.getElementById("egHeader");
     const burger = document.getElementById("egBurger");
-    if (!header || !burger) return;
-    const set = (open) => {
+    const drawer = document.getElementById("egMobileDrawer");
+    if (!header || !burger || !drawer) return;
+
+    const setOpen = (open) => {
       header.classList.toggle("is-open", open);
       burger.setAttribute("aria-expanded", String(open));
-      document.body.classList.toggle("eg-menu-open", open);
+      drawer.hidden = !open;
     };
-    burger.addEventListener("click", () => set(!header.classList.contains("is-open")));
-    header.querySelectorAll(".eg-shell-nav a").forEach((link) => link.addEventListener("click", () => set(false)));
-    document.addEventListener("keydown", (event) => { if (event.key === "Escape" && header.classList.contains("is-open")) { set(false); burger.focus(); } });
-    document.addEventListener("click", (event) => { if (!header.contains(event.target)) set(false); });
-    window.matchMedia("(min-width: 901px)").addEventListener("change", (event) => { if (event.matches) set(false); });
 
-    const banner = document.getElementById("egTopBanner");
-    const bannerClose = document.getElementById("egBannerClose");
-    if (banner && sessionStorage.getItem("eg_banner_closed")) {
-      banner.style.display = "none";
-    }
-    bannerClose?.addEventListener("click", () => {
-      if (banner) banner.style.display = "none";
-      sessionStorage.setItem("eg_banner_closed", "1");
+    burger.addEventListener("click", () => setOpen(!header.classList.contains("is-open")));
+
+    drawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setOpen(false));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && header.classList.contains("is-open")) {
+        setOpen(false);
+        burger.focus();
+      }
+    });
+
+    document.addEventListener("click", (event) => {
+      if (header.classList.contains("is-open") && !header.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    window.matchMedia("(min-width: 921px)").addEventListener("change", (event) => {
+      if (event.matches) setOpen(false);
     });
   })();
 </script>
 
 <style is:global>
-  /* Top Announcement Bar ("плашка") */
-  .eg-top-banner {
-    width: 100%;
-    border-bottom: 1px solid var(--clr-border);
-    background: var(--clr-surface);
-    color: var(--shell-ink, #0a0a0a);
-    font-size: .9rem;
-    font-weight: 500;
-    position: relative;
-    z-index: 30;
-    font-family: var(--font-main, "Overused Grotesk", sans-serif);
-    transition: background 0.15s ease, border-color 0.15s ease;
-  }
-  .eg-top-banner-inner {
-    max-width: 1320px;
-    margin: 0 auto;
-    padding: 7px 4vw;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .eg-banner-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background: rgba(242, 12, 60, 0.12);
-    color: var(--shell-accent, #f20c3c);
-    flex-shrink: 0;
-  }
-  .eg-banner-badge svg {
-    display: block;
-  }
-  .eg-banner-text {
-    flex: 1;
-    color: var(--clr-text-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .eg-banner-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px 9px;
-    border-radius: 4px;
-    background: #bc1035;
-    color: #ffffff !important;
-    font-size: 0.78rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background 0.15s ease;
-    flex-shrink: 0;
-  }
-  .eg-banner-link:hover {
-    background: #d10932;
-  }
-  .eg-banner-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border: none;
-    background: transparent;
-    color: var(--shell-muted, #666666);
-    font-size: 1.15rem;
-    line-height: 1;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: color 0.15s ease, background 0.15s ease;
-    flex-shrink: 0;
-    padding: 0;
-  }
-  .eg-banner-close:hover {
-    color: var(--shell-ink, #0a0a0a);
-    background: rgba(0, 0, 0, 0.05);
-  }
-  [data-theme="dark"] .eg-banner-close {
-    color: #88908a;
-  }
-  [data-theme="dark"] .eg-banner-close:hover {
-    color: #f0f2f0;
-    background: rgba(255, 255, 255, 0.08);
+  .eg-header-wrap {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-header);
+    padding: max(10px, env(safe-area-inset-top)) var(--page-gutter) 0;
+    pointer-events: none;
   }
 
   .eg-shell-header {
-    --shell-bg:var(--clr-bg);
-    --shell-ink:var(--clr-text);
-    --shell-muted:var(--clr-text-muted);
-    --shell-accent:var(--clr-link);
-    --shell-line:var(--clr-border);
-    --shell-hover:var(--clr-hover);
+    pointer-events: auto;
     position: relative;
-    z-index: 20;
-    max-width: 1320px;
-    border-bottom: 1px solid var(--shell-line);
-    height: 68px;
+    width: 100%;
+    max-width: var(--page-width);
+    min-height: 60px;
     margin: 0 auto;
-    padding: 0 4vw;
+    padding: 6px 8px 6px 12px;
     display: flex;
     align-items: center;
-    gap: 24px;
-    color: var(--shell-ink);
-    background: var(--shell-bg);
-    font-family: var(--font-main, "Overused Grotesk", sans-serif);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    gap: 16px;
+    border: 1px solid var(--clr-border);
+    border-radius: 18px;
+    background: var(--glass);
+    box-shadow: var(--shadow-md);
+    -webkit-backdrop-filter: blur(20px) saturate(165%);
+    backdrop-filter: blur(20px) saturate(165%);
+    color: var(--clr-text);
+    transition: background-color var(--trans-smooth), border-color var(--trans-smooth);
   }
-  .eg-shell-header *, .eg-shell-header *::before, .eg-shell-header *::after { box-sizing: border-box; }
-  
+
   .eg-shell-brand {
     display: inline-flex;
     align-items: center;
-    color: var(--shell-ink);
+    gap: 9px;
+    padding: 4px 6px 4px 2px;
+    border-radius: 12px;
+    color: var(--clr-text);
     text-decoration: none;
-    gap: 2px;
     white-space: nowrap;
-    font-size: 1.16rem;
-    font-weight: 650;
-    letter-spacing: -.035em;
-    transition: color 0.15s ease;
+    font-size: 1.04rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    -webkit-tap-highlight-color: transparent;
+    transition: opacity 160ms ease;
   }
-  .eg-shell-brand:hover {
-    color: var(--shell-accent);
-  }
+
   .eg-brand-glyph {
     display: block;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+
+  @media (hover: hover) {
+    .eg-shell-brand:hover {
+      opacity: 0.85;
+    }
   }
 
   .eg-shell-nav {
     display: flex;
     align-items: center;
-    gap: 24px;
-    margin-left: 12px;
-    font-size: 1rem;
-    font-weight: 500;
+    gap: 2px;
+    margin-left: 8px;
   }
+
   .eg-shell-nav a {
-    position: relative;
-    padding: 4px 0;
-    color: var(--shell-muted);
-    text-decoration: none;
-    transition: color 0.15s ease;
-  }
-  .eg-shell-nav a:hover, .eg-shell-nav a.is-active {
-    color: var(--shell-ink);
-  }
-  .eg-shell-nav a.is-active::after {
-    content: "";
-    position: absolute;
-    bottom: -6px;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: var(--shell-accent);
-    border-radius: 1px;
-  }
-  .eg-shell-ext {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--clr-text-muted);
+    font-size: 0.91rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 150ms ease, background-color 150ms ease;
   }
-  .eg-shell-ext .eg-arrow {
-    font-size: 0.78rem;
-    opacity: 0.6;
+
+  .eg-shell-nav a.is-active {
+    color: var(--clr-text);
+    background: var(--clr-surface);
+  }
+
+  @media (hover: hover) {
+    .eg-shell-nav a:hover {
+      color: var(--clr-text);
+      background: var(--clr-hover);
+    }
   }
 
   .eg-shell-actions {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 6px;
     margin-left: auto;
+  }
+
+  .eg-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--clr-text-muted);
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 1.08rem;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .eg-icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  @media (hover: hover) {
+    .eg-icon-btn:hover {
+      background: var(--clr-hover);
+      color: var(--clr-text);
+    }
+  }
+
+  .eg-lang-switch {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px;
+    border: 1px solid var(--clr-border);
+    border-radius: 11px;
+    background: var(--clr-surface);
+    gap: 2px;
+  }
+
+  .eg-lang-switch .lang-btn {
+    min-width: 32px;
+    height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--clr-text-muted);
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .eg-lang-switch .lang-btn.active {
+    background: var(--clr-elevated);
+    color: var(--clr-text);
+    box-shadow: var(--shadow-sm);
   }
 
   .eg-shell-dl-btn {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 14px;
-    font-size: .96rem;
-    font-weight: 500;
-    border-radius: 6px;
-    border: 1px solid var(--shell-line);
-    color: var(--shell-ink);
-    background: transparent;
-    text-decoration: none;
-    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
-  }
-  .eg-shell-dl-btn:hover, .eg-shell-dl-btn.is-active {
-    border-color: var(--shell-accent);
-    color: var(--shell-accent);
-    background: rgba(242, 12, 60, 0.04);
-  }
-
-  .eg-shell-theme {
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--shell-line);
-    border-radius: 6px;
-    background: transparent;
-    color: var(--shell-ink);
-    display: inline-flex;
-    align-items: center;
     justify-content: center;
-    cursor: pointer;
-    font-size: 1.1rem;
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-  .eg-shell-theme:hover {
-    border-color: var(--shell-accent);
-    color: var(--shell-accent);
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px 0 12px; /* optical -2px on icon side */
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: var(--clr-active-bg);
+    color: var(--clr-active-text);
+    font-size: 0.88rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      transform 140ms var(--ease-out),
+      opacity 150ms ease,
+      background-color 150ms ease;
   }
 
-  .eg-shell-language {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 0.82rem;
-    font-weight: 500;
-    padding: 0 4px;
+  .eg-shell-dl-btn:active {
+    transform: scale(0.97);
   }
-  .eg-shell-language button {
-    background: none;
-    border: none;
-    color: var(--shell-muted);
-    cursor: pointer;
-    font-weight: inherit;
-    font-size: inherit;
-    padding: 2px 4px;
-    transition: color 0.15s ease;
+
+  .eg-shell-dl-btn.is-active {
+    background: var(--clr-action);
+    color: var(--clr-accent-text);
   }
-  .eg-shell-language button:hover, .eg-shell-language button.active {
-    color: var(--shell-accent);
-  }
-  .eg-shell-language span {
-    width: 1px;
-    height: 12px;
-    background: var(--shell-line);
+
+  @media (hover: hover) {
+    .eg-shell-dl-btn:hover {
+      opacity: 0.9;
+    }
   }
 
   .eg-shell-burger {
     display: none;
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    width: 36px;
-    height: 36px;
-    border: 1px solid var(--shell-line);
-    border-radius: 6px;
-    background: none;
-    cursor: pointer;
-    padding: 8px;
-  }
-  .eg-shell-burger span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: var(--shell-ink);
-    border-radius: 1px;
-    transition: transform 0.18s ease, opacity 0.18s ease;
+    border-color: var(--clr-border);
+    background: var(--clr-elevated);
+    color: var(--clr-text);
   }
 
-  @media (max-width: 900px) {
-    .eg-shell-burger { display: flex; }
-    .eg-shell-nav {
-      position: absolute;
-      top: 100%;
-      left: 0;
-      right: 0;
-      max-height: calc(100dvh - 130px);
-      overflow-y: auto;
-      background: var(--shell-bg);
-      flex-direction: column;
-      align-items: flex-start;
-      padding: 32px 24px;
-      gap: 4px;
-      display: none;
-      margin-left: 0;
-      border-top: 1px solid var(--shell-line);
-      z-index: 50;
-    }
-    .eg-shell-nav a { width: 100%; padding: 12px 0; }
-    .eg-shell-header.is-open .eg-shell-nav { display: flex; }
-    .eg-shell-nav a.is-active::after { display: none; }
-    .eg-shell-nav a.is-active { color: var(--shell-accent); }
+  .eg-burger-lines {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    width: 16px;
+    height: 16px;
   }
-  @media (max-width: 540px) {
-    .eg-shell-header { gap: 8px; }
-    .eg-top-banner-inner { gap: 8px; }
-    .eg-banner-text { white-space: normal; line-height: 1.2; }
-    .eg-shell-actions { gap: 6px; }
-    .eg-brand-name, .eg-shell-dl-btn span { display: none; }
-    .eg-shell-dl-btn { padding: 10px; }
-    .eg-shell-theme, .eg-shell-burger { width: 40px; height: 40px; }
+
+  .eg-burger-lines span {
+    display: block;
+    width: 100%;
+    height: 1.75px;
+    border-radius: 2px;
+    background: currentColor;
+    transform-origin: center;
+    transition: transform 200ms var(--ease-out);
+  }
+
+  .eg-shell-header.is-open .eg-burger-lines span:first-child {
+    transform: translateY(3.375px) rotate(45deg);
+  }
+
+  .eg-shell-header.is-open .eg-burger-lines span:last-child {
+    transform: translateY(-3.375px) rotate(-45deg);
+  }
+
+  /* Mobile Drawer Sheet */
+  .eg-mobile-drawer {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: var(--z-drawer);
+    padding: 12px;
+    border: 1px solid var(--clr-border);
+    border-radius: 20px;
+    background: var(--glass-strong);
+    box-shadow: var(--shadow-lg);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    max-height: calc(100dvh - 92px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform-origin: top center;
+    animation: eg-drawer-in 200ms var(--ease-out) both;
+  }
+
+  .eg-mobile-drawer[hidden] {
+    display: none;
+  }
+
+  @keyframes eg-drawer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .eg-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .eg-drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    color: var(--clr-text);
+    font-size: 1rem;
+    font-weight: 500;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .eg-drawer-link.is-active {
+    background: var(--clr-accent-soft);
+    color: var(--clr-link);
+  }
+
+  .eg-drawer-arrow {
+    color: var(--clr-text-subtle);
+    font-size: 0.9rem;
+  }
+
+  .eg-drawer-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--clr-border);
+  }
+
+  .eg-drawer-control-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--clr-border);
+    border-radius: 11px;
+    background: var(--clr-surface);
+    color: var(--clr-text);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .eg-drawer-cta {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 48px;
+    border-radius: 12px;
+  }
+
+  @media (max-width: 920px) {
+    .eg-shell-nav,
+    .eg-desktop-only {
+      display: none;
+    }
+    .eg-shell-burger {
+      display: inline-flex;
+    }
+    .eg-icon-btn {
+      width: 42px;
+      height: 42px;
+    }
+    .eg-shell-dl-btn {
+      height: 42px;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .eg-header-wrap {
+      padding-top: max(8px, env(safe-area-inset-top));
+    }
+    .eg-shell-header {
+      min-height: 56px;
+      padding: 5px 6px 5px 10px;
+      border-radius: 16px;
+      gap: 8px;
+    }
+    .eg-brand-glyph {
+      width: 30px;
+      height: 30px;
+    }
+    .eg-brand-name {
+      font-size: 0.98rem;
+    }
+    .eg-shell-dl-btn span {
+      display: none;
+    }
+    .eg-shell-dl-btn {
+      width: 42px;
+      padding: 0;
+    }
   }
 </style>

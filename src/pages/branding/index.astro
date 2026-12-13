@@ -5,14 +5,7 @@ import EntinyGramFooter from "../../components/Footer.astro";
 
 export const prerender = false;
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
-);
-
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 
 const SQUIRCLE = "M50,2 C12,2 2,12 2,50 C2,88 12,98 50,98 C88,98 98,88 98,50 C98,12 88,2 50,2 Z";
@@ -57,11 +50,12 @@ const description = uk ? "Розбір іконки entinyGram, палітра �
         <p>{uk ? "Один гліф, чотири штрихи й заокруглення в стилі Google. Тут усе: як це збудовано, які кольори, і вихідники всіх концептів, які ми показували." : "One glyph, four strokes, and a Google-style squircle. Here is how it is built, the colours behind it, and the source files for every concept we showed."}</p>
         <div class="actions">
           <a class="btn primary" href="/branding/entinygram-mark.svg" download>{uk ? "Завантажити знак (.svg)" : "Download the mark (.svg)"}</a>
+          <a class="btn" href="/branding/banner-mark.svg" download>{uk ? "Знак із банера (.svg)" : "Banner mark (.svg)"}</a>
           <a class="btn" href="/branding/entinygram-branding.zip" download>{uk ? "Архів концептів (.zip)" : "Download the concepts (.zip)"}</a>
           <a class="btn" href="/branding/glyph.svg" download>{uk ? "Тільки гліф (.svg)" : "Glyph only (.svg)"}</a>
         </div>
       </div>
-      <div class="hero-icon" aria-hidden="true"><img src="/branding/entinygram-mark.svg" alt="" width="320" height="320" /></div>
+      <div class="hero-icon" aria-hidden="true"><img src="/branding/banner-mark.svg" alt="" width="320" height="320" /></div>
     </section>
 
     <section class="block" id="anatomy">
@@ -137,13 +131,6 @@ const description = uk ? "Розбір іконки entinyGram, палітра �
 </Layout>
 
 <script is:inline>
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
   let pngSize = 1024;
   const sizeBtns = [...document.querySelectorAll(".size")];
   const custom = document.getElementById("customSize");

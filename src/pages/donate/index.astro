@@ -6,6 +6,8 @@ import { getRecentDonations, getLatestBalance } from "../../lib/donations";
 
 export const prerender = false;
 
+if (Astro.url.pathname.replace(/\/$/, "") === "/donate") return Astro.redirect("https://entaytion.com/donate", 302);
+
 Astro.response.headers.set(
   "Cache-Control",
   "public, max-age=60, s-maxage=300, stale-while-revalidate=86400"
@@ -16,9 +18,7 @@ const [recentDonations, latestBalanceKopecks] = await Promise.all([
   getLatestBalance().catch(() => null),
 ]);
 
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 
 const TARGET_UAH = 18549;
@@ -415,13 +415,6 @@ const cryptoWallets = [
     });
   });
 
-  const renderedLanguage = ["uk", "ua"].includes(document.documentElement.lang) ? "ua" : "en";
-  window.addEventListener("site-language-change", (event) => {
-    if (event.detail?.lang === renderedLanguage) return;
-    const url = new URL(location.href);
-    url.searchParams.set("lang", event.detail.lang);
-    location.assign(url);
-  });
 </script>
 
 <style>

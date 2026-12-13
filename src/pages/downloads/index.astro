@@ -6,17 +6,10 @@ import { getEntinyReleases } from "../../lib/entinygram";
 
 export const prerender = false;
 
-Astro.response.headers.set(
-  "Cache-Control",
-  "public, max-age=120, s-maxage=600, stale-while-revalidate=86400"
-);
-
 const releases = await getEntinyReleases();
 const unavailable = releases.length === 0;
 
-const langCookie = Astro.cookies.get("lang")?.value;
-const requestedLang = Astro.url.searchParams.get("lang");
-const pageLang = requestedLang === "ua" ? "uk" : requestedLang === "en" ? "en" : langCookie === "ua" ? "uk" : "en";
+const pageLang = Astro.locals.language;
 const uk = pageLang === "uk";
 const dateOptions: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" };
 
@@ -42,8 +35,8 @@ const parseArch = (filename: string) => {
   <EntinyGramHeader active="downloads" />
   <main id="main-content" class="downloads-page">
     <section class="download-hero">
-      <h1 data-lang-key="eg_downloads_title">{uk ? "Завантажити entinyGram" : "Download entinyGram"}</h1>
-      <p data-lang-key="eg_downloads_intro">{uk ? "Версії публікуються напряму з GitHub Releases. Оберіть архітектуру вашого пристрою або перегляньте історію релізів." : "Versions are pulled directly from GitHub Releases. Select the build for your device architecture or browse notes."}</p>
+      <h1>{uk ? "Завантажити entinyGram" : "Download entinyGram"}</h1>
+      <p>{uk ? "Версії публікуються напряму з GitHub Releases. Оберіть архітектуру вашого пристрою або перегляньте історію релізів." : "Versions are pulled directly from GitHub Releases. Select the build for your device architecture or browse notes."}</p>
       <div class="hero-actions">
         <a class="eg-tech-btn" href="https://github.com/entinyGram/android/releases" target="_blank" rel="noopener noreferrer">
           <span class="eg-btn-icon" aria-hidden="true">
@@ -52,27 +45,27 @@ const parseArch = (filename: string) => {
               <path d="M9 18c-4.51 2-5-2-7-2"/>
             </svg>
           </span>
-          <span class="eg-btn-label" data-lang-key="eg_release_gh">{uk ? "Релізи на GitHub" : "GitHub Releases"}</span>
+          <span class="eg-btn-label">{uk ? "Релізи на GitHub" : "GitHub Releases"}</span>
           <span class="eg-btn-meta">↗</span>
         </a>
       </div>
     </section>
 
     {unavailable ? (
-      <section class="release-empty">
-        <h2 data-lang-key="eg_downloads_unavailable_title">{uk ? "GitHub тимчасово недоступний" : "GitHub is temporarily unavailable"}</h2>
-        <p data-lang-key="eg_downloads_unavailable_copy">{uk ? "Не вдалося завантажити список релізів. Відкрийте сторінку релізів напряму." : "The release list could not load. Open the releases page directly."}</p>
+      <section class="release-empty" id="android-builds">
+        <h2>{uk ? "GitHub тимчасово недоступний" : "GitHub is temporarily unavailable"}</h2>
+        <p>{uk ? "Не вдалося завантажити список релізів. Відкрийте сторінку релізів напряму." : "The release list could not load. Open the releases page directly."}</p>
         <a class="eg-tech-btn eg-btn-primary" href="https://github.com/entinyGram/android/releases" target="_blank" rel="noopener noreferrer">
           <span class="eg-btn-label">{uk ? "Відкрити GitHub Releases ↗" : "Open GitHub Releases ↗"}</span>
         </a>
       </section>
     ) : releases.length === 0 ? (
-      <section class="release-empty">
-        <h2 data-lang-key="eg_downloads_empty_title">{uk ? "Опублікованих збірок поки немає" : "No published builds yet"}</h2>
-        <p data-lang-key="eg_downloads_empty_copy">{uk ? "Перевірте сторінку релізів пізніше." : "Check the releases page again later."}</p>
+      <section class="release-empty" id="android-builds">
+        <h2>{uk ? "Опублікованих збірок поки немає" : "No published builds yet"}</h2>
+        <p>{uk ? "Перевірте сторінку релізів пізніше." : "Check the releases page again later."}</p>
       </section>
     ) : (
-      <section class="release-list" aria-label={uk ? "Опубліковані релізи" : "Published releases"}>
+      <section class="release-list" id="android-builds" aria-label={uk ? "Опубліковані релізи" : "Published releases"}>
         {releases.map((release, index) => {
           const apkAssets = release.assets.filter((asset) => asset.name.toLowerCase().endsWith(".apk"));
           return (
@@ -126,12 +119,12 @@ const parseArch = (filename: string) => {
                   })}
                 </div>
               ) : (
-                <p class="no-apk" data-lang-key="eg_downloads_no_apk">{uk ? "До цього релізу не прикріплено APK-файлів." : "No APK files are attached to this release."}</p>
+                <p class="no-apk">{uk ? "До цього релізу не прикріплено APK-файлів." : "No APK files are attached to this release."}</p>
               )}
 
               <details class="release-notes" open={index === 0}>
                 <summary>
-                  <span data-lang-key="eg_downloads_changed">{uk ? "Примітки до релізу" : "Release notes"}</span>
+                  <span>{uk ? "Примітки до релізу" : "Release notes"}</span>
                   <span class="notes-chevron" aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="6 9 12 15 18 9"/>
@@ -141,7 +134,7 @@ const parseArch = (filename: string) => {
                 {release.body ? (
                   <div class="changelog-body" set:html={release.body} />
                 ) : (
-                  <p class="notes-empty" data-lang-key="eg_downloads_notes_empty">Full release notes are available on GitHub.</p>
+                  <p class="notes-empty">{uk ? "Повні примітки до релізу доступні на GitHub." : "Full release notes are available on GitHub."}</p>
                 )}
               </details>
             </article>
@@ -150,7 +143,7 @@ const parseArch = (filename: string) => {
       </section>
     )}
 
-    <p class="download-footnote" data-lang-key="eg_downloads_footnote">
+    <p class="download-footnote">
       {uk ? "Встановлення сторонніх APK та використання модифікованого клієнта — це ваш вибір. Завжди перевіряйте джерело файлу." : "Installing a third-party APK and using a modified client is your choice. Always verify the file source."}
     </p>
   </main>

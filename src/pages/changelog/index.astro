@@ -188,18 +188,19 @@ const releases = entries
   }
 
   .cl-hero {
-    padding: clamp(36px, 6vw, 76px) 0 clamp(28px, 4vw, 44px);
-    margin-bottom: clamp(22px, 3vw, 36px);
+    padding: clamp(28px, 5vw, 60px) 0 clamp(24px, 4vw, 36px);
+    margin-bottom: clamp(20px, 3vw, 32px);
+    border-bottom: 1px solid var(--c-line);
   }
   .cl-hero-inner {
-    max-width: 780px;
+    max-width: 720px;
   }
   .cl-hero h1 {
-    margin: 0 0 14px;
-    font-size: clamp(2.5rem, 5.8vw, 5.2rem);
-    line-height: 0.96;
-    letter-spacing: -0.05em;
-    font-weight: 500;
+    margin: 0 0 12px;
+    font-size: clamp(2.15rem, 5vw, 3.85rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+    font-weight: 600;
   }
   .cl-hero p {
     margin: 0;
@@ -284,7 +285,7 @@ const releases = entries
 
   .cl-aside {
     position: sticky;
-    top: 96px;
+    top: calc(var(--header-height) + 18px);
     align-self: start;
     display: flex;
     flex-direction: column;
@@ -453,7 +454,7 @@ const releases = entries
     .cl-release {
       grid-template-columns: 1fr;
       gap: 18px;
-      border-radius: 24px !important;
+      border-radius: var(--radius-xl);
     }
     .cl-aside {
       position: static;
