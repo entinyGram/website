@@ -2,324 +2,880 @@
 export const prerender = true;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
 <meta name="color-scheme" content="dark light" />
 <title>entinyBot</title>
-<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/svg+xml" href="/branding/banner-mark.svg" />
+<link rel="preload" href="https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/master/fonts/variable/OverusedGrotesk-VF.woff2" as="font" type="font/woff2" crossorigin />
 <script is:inline src="https://telegram.org/js/telegram-web-app.js"></script>
 <style is:inline>
+  @font-face {
+    font-family: 'Overused Grotesk';
+    src: url('https://raw.githubusercontent.com/RandomMaerks/Overused-Grotesk/master/fonts/variable/OverusedGrotesk-VF.woff2') format('woff2-variations');
+    font-weight: 300 800;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
-    --bg: var(--tg-theme-bg-color, #0e1116);
-    --bg2: var(--tg-theme-secondary-bg-color, #161b22);
-    --text: var(--tg-theme-text-color, #f0f4f8);
-    --hint: var(--tg-theme-hint-color, #8b949e);
-    --accent: var(--tg-theme-button-color, #4ea4f5);
-    --accent-text: var(--tg-theme-button-text-color, #ffffff);
-    --link: var(--tg-theme-link-color, #58a6ff);
-    --danger: #ef5350;
-    --success: #34c759;
-    --warn: #f5a623;
-    --glass: rgba(255, 255, 255, 0.06);
-    --glass-strong: rgba(255, 255, 255, 0.10);
-    --border: rgba(255, 255, 255, 0.10);
-    --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-    --radius: 18px;
-    --radius-sm: 12px;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-main: 'Overused Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    /* Deep Neutral Carbon + Signal Crimson (matches entiny.tech v2) */
+    --bg: #0c0c0e;
+    --surface: #141418;
+    --elevated: #1b1b21;
+    --hover: #24242c;
+    --text: #f4f3f6;
+    --muted: #9e9ca8;
+    --subtle: #706e7a;
+    --border: #26262f;
+    --border-strong: #373744;
+
+    --accent: #ff3b63;
+    --accent-action: #e11642;
+    --accent-soft: rgba(255, 59, 99, 0.13);
+    --accent-border: rgba(255, 59, 99, 0.30);
+    --accent-text: #ffffff;
+
+    --success: #34d399;
+    --success-soft: rgba(52, 211, 153, 0.13);
+    --success-border: rgba(52, 211, 153, 0.28);
+
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.13);
+    --warn-border: rgba(251, 191, 36, 0.28);
+
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.13);
+    --danger-border: rgba(248, 113, 113, 0.28);
+
+    --img-outline: rgba(255, 255, 255, 0.10);
+    --bar-bg: rgba(12, 12, 14, 0.90);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sheet: 0 -16px 48px rgba(0, 0, 0, 0.60);
+
+    --r-xs: 8px;
+    --r-sm: 10px;
+    --r-md: 12px;
+    --r-lg: 18px;
+    --r-pill: 9999px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+    --z-base: 1;
+    --z-bar: 40;
+    --z-modal: 60;
+    --z-toast: 80;
   }
+
   :root[data-theme="light"] {
-    --bg: var(--tg-theme-bg-color, #f2f4f8);
-    --bg2: var(--tg-theme-secondary-bg-color, #ffffff);
-    --text: var(--tg-theme-text-color, #12161c);
-    --hint: var(--tg-theme-hint-color, #667085);
-    --glass: rgba(255, 255, 255, 0.72);
-    --glass-strong: rgba(255, 255, 255, 0.90);
-    --border: rgba(18, 22, 28, 0.08);
-    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    --bg: #f7f6f3;
+    --surface: #ffffff;
+    --elevated: #efede8;
+    --hover: #e7e4dc;
+    --text: #141316;
+    --muted: #5a575e;
+    --subtle: #78747d;
+    --border: #e3e0d8;
+    --border-strong: #cdc8be;
+
+    --accent: #e10e3b;
+    --accent-action: #cc0d36;
+    --accent-soft: rgba(225, 14, 59, 0.09);
+    --accent-border: rgba(225, 14, 59, 0.24);
+    --accent-text: #ffffff;
+
+    --success: #15803d;
+    --success-soft: rgba(21, 128, 61, 0.10);
+    --success-border: rgba(21, 128, 61, 0.24);
+
+    --warn: #b45309;
+    --warn-soft: rgba(180, 83, 9, 0.10);
+    --warn-border: rgba(180, 83, 9, 0.24);
+
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.10);
+    --danger-border: rgba(220, 38, 38, 0.24);
+
+    --img-outline: rgba(0, 0, 0, 0.10);
+    --bar-bg: rgba(247, 246, 243, 0.92);
+    --shadow-sm: 0 1px 2px rgba(20, 19, 22, 0.05);
+    --shadow-sheet: 0 -16px 48px rgba(20, 19, 22, 0.16);
   }
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html, body {
-    margin: 0; padding: 0; min-height: 100%;
-    background: var(--bg); color: var(--text);
-    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    font-size: 100%;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-main);
+    font-size: 0.9375rem;
+    line-height: 1.5;
     overscroll-behavior-y: none;
   }
-  body::before {
-    content: ""; position: fixed; inset: -40% -20% auto -20%; height: 340px; pointer-events: none; z-index: 0;
-    background: radial-gradient(ellipse at 50% 25%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
-    filter: blur(28px);
+
+  h1, h2, h3, h4 {
+    margin: 0;
+    text-wrap: balance;
+    font-optical-sizing: auto;
   }
+  p { margin: 0; text-wrap: pretty; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .ico.sm { width: 14px; height: 14px; }
+  .ico.lg { width: 20px; height: 20px; }
+
   .app {
-    position: relative; z-index: 1; max-width: 600px; margin: 0 auto;
-    padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+    position: relative;
+    z-index: var(--z-base);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 12px 16px calc(76px + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Compact top bar */
   .topbar {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    margin-bottom: 14px; padding: 4px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 2px 0 14px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-logo {
-    width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, var(--bg2)), var(--bg2));
-    border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
   }
-  .brand-logo img { width: 24px; height: 24px; display: block; }
-  .brand-title { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; line-height: 1.15; }
-  .brand-sub { font-size: 12px; color: var(--hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-mark {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .brand-mark img {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+  .brand-meta { min-width: 0; }
+  .brand-title {
+    font-weight: 600;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+  .brand-sub {
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Pills & status badges */
   .pill {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
-    background: var(--glass-strong); border: 1px solid var(--border); color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .pill.accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .pill.success { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+  .pill.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+  .pill.danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+  /* Cards: clean, crisp structural surfaces, zero glow/slop */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .muted { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+  .subtle { color: var(--subtle); font-size: 0.78rem; line-height: 1.4; }
+  .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Profile preview card */
+  .profile-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .profile-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    overflow: hidden;
+    background: var(--elevated);
+    color: var(--text);
+    display: grid;
+    place-items: center;
+    font-weight: 600;
+    font-size: 1.05rem;
+    outline: 1px solid var(--img-outline);
+    outline-offset: -1px;
+  }
+  .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .profile-info { min-width: 0; }
+  .profile-name {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .profile-handle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+  }
+  .badge-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.2;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    color: var(--accent);
     white-space: nowrap;
   }
-  .pill.accent { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
-  .pill.success { background: rgba(52,199,89,0.16); border-color: rgba(52,199,89,0.34); color: var(--success); }
-  .pill.warn { background: rgba(245,166,35,0.16); border-color: rgba(245,166,35,0.34); color: var(--warn); }
-  .pill.danger { background: rgba(239,83,80,0.16); border-color: rgba(239,83,80,0.34); color: var(--danger); }
-
-  .card {
-    background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius);
-    backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
-    padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
-    animation: fadeUp 240ms var(--ease) both;
+  .preview-quote {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: var(--r-md);
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.48;
+    color: var(--text);
+    overflow-wrap: break-word;
   }
-  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
-  .muted { color: var(--hint); font-size: 13px; }
-  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
-
-  .profile-preview {
-    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--bg2)), color-mix(in srgb, var(--bg2) 92%, transparent));
-    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
-    border-radius: 20px; padding: 16px; position: relative; overflow: hidden; margin-bottom: 12px;
+  .progress-block {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
   }
-  .profile-row { display: flex; align-items: center; gap: 12px; }
-  .avatar {
-    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
-    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #a855f7));
-    display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff;
-    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  .progress-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-variant-numeric: tabular-nums;
   }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-name { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .badge-chip {
-    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 700;
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
-    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent);
+  .progress-val { color: var(--text); font-weight: 600; }
+  .progress-goal {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
   }
-  .preview-desc {
-    margin-top: 12px; padding: 10px 12px; border-radius: 13px;
-    background: rgba(0, 0, 0, 0.16); border: 1px solid var(--border);
-    font-size: 13px; line-height: 1.45; color: var(--text); word-break: break-word;
+  .progress-track {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--elevated);
+    overflow: hidden;
   }
-  :root[data-theme="light"] .preview-desc { background: rgba(255,255,255,0.65); }
-
-  .progress-wrap { margin-top: 12px; }
-  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 5px; font-variant-numeric: tabular-nums; }
-  .progress-bar { height: 7px; border-radius: 999px; background: var(--glass-strong); overflow: hidden; }
   .progress-fill {
-    height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent), #7c5cff);
-    transition: width 360ms var(--ease);
+    height: 100%;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    transition: width 260ms var(--ease-out);
   }
 
-  label.field { display: block; margin-bottom: 10px; }
-  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12.5px; color: var(--hint); font-weight: 600; }
-  input[type="text"], input[type="number"], textarea, select {
-    width: 100%; background: var(--glass-strong); color: var(--text);
-    border: 1px solid var(--border); border-radius: var(--radius-sm);
-    padding: 10px 12px; font: inherit; font-size: 14.5px; outline: none;
-    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  /* Forms (16px on mobile inputs prevents iOS zoom) */
+  label.field { display: block; margin-bottom: 12px; }
+  .field-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 500;
   }
-  textarea { min-height: 76px; resize: vertical; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.4;
+    outline: none;
+    transition: border-color 150ms ease;
+  }
+  input::placeholder, textarea::placeholder { color: var(--subtle); }
+  textarea { min-height: 82px; resize: vertical; }
   input:focus, textarea:focus, select:focus {
     border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
   }
+
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .row > .grow { flex: 1; min-width: 0; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
+  /* Buttons: consistent 44px touch targets, optical icon padding */
   .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    border: 1px solid var(--border); background: var(--glass-strong); color: var(--text);
-    border-radius: var(--radius-sm); padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 600;
-    cursor: pointer; transition: transform 140ms var(--ease), opacity 140ms, background 160ms;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: var(--r-md);
+    border: 1px solid var(--border);
+    background: var(--elevated);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
     user-select: none;
+    transition: transform 130ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
-  .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
-  .btn.success { background: var(--success); border-color: transparent; color: #fff; }
-  .btn.danger { background: rgba(239,83,80,0.16); border-color: rgba(239,83,80,0.34); color: var(--danger); }
-  .btn.sm { padding: 6px 10px; font-size: 12.5px; border-radius: 10px; }
+  .btn.has-ico { padding-left: 12px; }
+  .btn:active:not(:disabled) { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--accent-action);
+    border-color: transparent;
+    color: var(--accent-text);
+    font-weight: 600;
+  }
+  .btn.danger {
+    background: var(--danger-soft);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .btn.sm {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 0.8rem;
+    border-radius: var(--r-sm);
+    gap: 5px;
+  }
+  .btn.sm.has-ico { padding-left: 9px; }
+  .btn.icon-only {
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: var(--r-sm);
+  }
   .btn.block { width: 100%; }
 
-  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
+  @media (hover: hover) {
+    .btn:hover:not(:disabled) { background: var(--hover); border-color: var(--border-strong); }
+    .btn.primary:hover:not(:disabled) { background: var(--accent); border-color: transparent; }
+    .btn.danger:hover:not(:disabled) { background: var(--danger-soft); border-color: var(--danger); }
+  }
+
+  /* Filter chips & segmented controls */
+  .chips {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 10px;
+    scrollbar-width: none;
+  }
   .chips::-webkit-scrollbar { display: none; }
   .chip {
-    flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
-    background: var(--glass); border: 1px solid var(--border); color: var(--hint);
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    transition: all 160ms var(--ease);
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
   .chip.active {
-    background: color-mix(in srgb, var(--accent) 20%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
     color: var(--accent);
+    font-weight: 600;
   }
-  .chip .cnt { font-size: 11px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+  .chip .cnt {
+    font-size: 0.72rem;
+    opacity: 0.78;
+    font-variant-numeric: tabular-nums;
+  }
 
   .segmented {
-    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
-    padding: 4px; border-radius: 14px; background: var(--glass); border: 1px solid var(--border);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
     margin-bottom: 12px;
   }
   .segmented button {
-    border: 0; background: transparent; color: var(--hint); font: inherit; font-size: 13.5px; font-weight: 600;
-    padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: all 180ms var(--ease);
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.825rem;
+    font-weight: 500;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: var(--r-xs);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease, color 150ms ease;
   }
-  .segmented button.active { background: var(--accent); color: var(--accent-text); box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+  .segmented button.active {
+    background: var(--elevated);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
 
+  /* List rows */
   .item {
-    padding: 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--border);
-    margin-bottom: 8px; transition: border-color 160ms;
+    padding: 12px;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
   }
   .item:last-child { margin-bottom: 0; }
-  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
-  .item-text { font-size: 14.5px; line-height: 1.42; word-break: break-word; margin: 4px 0 8px; }
+  .item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: break-word;
+  }
+  .item-text {
+    font-size: 0.875rem;
+    line-height: 1.48;
+    color: var(--text);
+    overflow-wrap: break-word;
+    margin: 6px 0 10px;
+  }
   .item-quote {
-    border-left: 2.5px solid var(--accent); padding: 4px 10px; margin: 6px 0 8px;
-    font-size: 12.5px; color: var(--hint); background: var(--glass); border-radius: 0 8px 8px 0;
+    border-left: 2px solid var(--accent);
+    padding: 4px 10px;
+    margin: 6px 0 10px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 0 var(--r-xs) var(--r-xs) 0;
   }
-  .item-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .item-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
 
-  .icon-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .icon-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
   .icon-opt {
-    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
-    background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); cursor: pointer;
-  }
-  .icon-opt.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
-
-  .tabbar {
-    position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    transform: translateX(-50%); z-index: 50;
-    display: flex; gap: 4px; padding: 6px; border-radius: 22px;
-    max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none;
-    background: color-mix(in srgb, var(--bg2) 78%, transparent);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: var(--r-sm);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background: var(--bg);
     border: 1px solid var(--border);
-    backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+    color: var(--text);
+    cursor: pointer;
   }
-  .tabbar::-webkit-scrollbar { display: none; }
-  .tab {
-    border: 0; background: transparent; color: var(--hint); font: inherit; font-size: 11.5px; font-weight: 600;
-    padding: 7px 12px; border-radius: 16px; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
-    min-width: 60px; flex-shrink: 0; transition: all 180ms var(--ease);
-  }
-  .tab svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .tab.active {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
+  .icon-opt.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
     color: var(--accent);
-  }
-  .tab-dot {
-    position: absolute; top: 4px; right: 10px; min-width: 16px; height: 16px; padding: 0 4px;
-    border-radius: 999px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
-    display: grid; place-items: center;
+    font-weight: 600;
   }
 
-  .sheet-backdrop {
-    position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center;
-    animation: fadeIn 160ms ease both;
-  }
-  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  .sheet {
-    width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto;
-    background: var(--bg2); border: 1px solid var(--border); border-bottom: 0;
-    border-radius: 24px 24px 0 0; padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
-    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
-    animation: slideUp 240ms var(--ease) both;
-  }
-  @keyframes slideUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
-  .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 14px; }
-
-  .toast {
-    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
-    padding: 10px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
-    background: color-mix(in srgb, var(--bg2) 92%, transparent); color: var(--text);
-    border: 1px solid var(--border); backdrop-filter: blur(20px);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.34); max-width: calc(100vw - 28px);
-    animation: fadeUp 180ms var(--ease) both;
-  }
-  .toast.ok { border-color: rgba(52,199,89,0.45); color: var(--success); }
-  .toast.err { border-color: rgba(239,83,80,0.45); color: var(--danger); }
-
-  .empty { text-align: center; padding: 28px 12px; color: var(--hint); font-size: 14px; }
-  .skeleton {
-    height: 92px; border-radius: var(--radius); margin-bottom: 12px;
-    background: linear-gradient(90deg, var(--glass) 25%, var(--glass-strong) 50%, var(--glass) 75%);
-    background-size: 200% 100%; animation: shimmer 1.2s infinite;
-  }
-  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-  .checkbox-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--hint); margin: 10px 0 14px; cursor: pointer; }
-  .checkbox-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
-  .note-grid { display: flex; flex-wrap: wrap; gap: 7px; }
-  .note-pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 12px;
-    background: var(--glass); border: 1px solid var(--border); font-size: 13.5px; font-weight: 600;
-  }
-  .note-pill button { border: 0; background: transparent; color: var(--hint); cursor: pointer; padding: 0 2px; font-size: 13px; }
-  .note-pill button:hover { color: var(--danger); }
-
+  /* Plugin dropzone */
   .dropzone {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-    padding: 22px 14px; border-radius: 16px; text-align: center; cursor: pointer;
-    border: 1.5px dashed color-mix(in srgb, var(--accent) 48%, var(--border));
-    background: color-mix(in srgb, var(--accent) 8%, var(--glass));
-    transition: all 180ms var(--ease);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 24px 16px;
+    border-radius: var(--r-md);
+    text-align: center;
+    cursor: pointer;
+    border: 1.5px dashed var(--border-strong);
+    background: var(--bg);
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
   .dropzone.drag {
     border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 18%, var(--glass));
-    transform: scale(0.99);
+    background: var(--accent-soft);
   }
-  .dropzone-ico { font-size: 26px; line-height: 1; }
-  .dropzone-title { font-weight: 700; font-size: 14.5px; }
+  .dropzone-ico {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--r-sm);
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-bottom: 2px;
+  }
+  .dropzone-title { font-weight: 600; font-size: 0.9rem; line-height: 1.3; }
   .plugin-preview {
-    margin-top: 12px; padding: 12px; border-radius: 14px;
-    background: var(--glass-strong); border: 1px solid var(--border);
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: var(--r-md);
+    background: var(--bg);
+    border: 1px solid var(--border);
   }
-  .plugin-preview.bad { border-color: rgba(239,83,80,0.45); background: rgba(239,83,80,0.08); }
-  .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .plugin-preview.bad {
+    border-color: var(--danger-border);
+    background: var(--danger-soft);
+  }
+  .err-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--danger);
+    font-size: 0.84rem;
+    font-weight: 500;
+  }
+  .tag-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+
+  /* Notes grid */
+  .note-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .note-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    padding: 0 8px 0 11px;
+    border-radius: var(--r-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.825rem;
+    font-weight: 500;
+  }
+  .note-pill button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  @media (hover: hover) {
+    .note-pill button:hover { color: var(--text); background: var(--elevated); }
+    .note-pill button.del:hover { color: var(--danger); }
+  }
+
+  /* Docked full-width bottom tabbar — all tabs fit cleanly, never clipped */
+  .tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-bar);
+    background: var(--bar-bg);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+  .tabbar-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .tab {
+    position: relative;
+    border: 0;
+    background: transparent;
+    color: var(--subtle);
+    font-family: inherit;
+    font-size: 0.675rem;
+    font-weight: 500;
+    line-height: 1.15;
+    padding: 6px 2px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    transition: color 140ms ease, background-color 140ms ease;
+  }
+  .tab span.tab-lbl {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tab.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 600;
+  }
+  .tab-dot {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 18px);
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: var(--r-pill);
+    background: var(--accent-action);
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 15px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Modal sheet */
+  .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: rgba(0, 0, 0, 0.56);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn 150ms ease-out both;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    max-height: 86dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-radius: 20px 20px 0 0;
+    padding: 12px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--shadow-sheet);
+    animation: slideUp 200ms var(--ease-drawer) both;
+  }
+  @keyframes slideUp { from { transform: translateY(20px); opacity: 0.7; } to { transform: none; opacity: 1; } }
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--r-pill);
+    background: var(--border-strong);
+    margin: 0 auto 14px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: var(--z-toast);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: var(--r-md);
+    font-size: 0.84rem;
+    font-weight: 500;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    max-width: calc(100vw - 24px);
+    animation: toastIn 160ms var(--ease-out) both;
+  }
+  @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .toast.ok { border-color: var(--success-border); color: var(--success); }
+  .toast.err { border-color: var(--danger-border); color: var(--danger); }
+
+  .empty {
+    text-align: center;
+    padding: 28px 12px;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .skeleton {
+    height: 88px;
+    border-radius: var(--r-lg);
+    margin-bottom: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    opacity: 0.65;
+  }
+  .checkbox-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.825rem;
+    line-height: 1.45;
+    color: var(--muted);
+    margin: 10px 0 14px;
+    cursor: pointer;
+  }
+  .checkbox-row input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--accent-action);
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 </style>
 </head>
 <body>
 <div class="app">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-logo"><img src="/favicon.svg" alt="entinyGram" /></div>
-      <div style="min-width:0">
+      <div class="brand-mark"><img src="/branding/banner-mark.svg" alt="entinyGram" /></div>
+      <div class="brand-meta">
         <div class="brand-title">entinyBot</div>
         <div class="brand-sub" id="userSub">Connecting…</div>
       </div>
     </div>
-    <span class="pill accent" id="roleBadge">entinyGram</span>
+    <span class="pill" id="roleBadge">entinyGram</span>
   </header>
   <main id="view">
     <div class="skeleton"></div>
     <div class="skeleton"></div>
   </main>
 </div>
-<nav class="tabbar" id="tabbar" hidden></nav>
+<nav class="tabbar" id="tabbar" hidden><div class="tabbar-inner" id="tabbarInner"></div></nav>
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
 
@@ -327,20 +883,23 @@ export const prerender = true;
 (() => {
   const API_PREFIX = "/api/bot";
   const tg = window.Telegram?.WebApp;
+
+  const applyTheme = (scheme) => {
+    const mode = scheme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = mode;
+    const chrome = mode === "light" ? "#f7f6f3" : "#0c0c0e";
+    try {
+      tg?.setBackgroundColor?.(chrome);
+      tg?.setHeaderColor?.(chrome);
+    } catch {}
+  };
+
   if (tg) {
     try { tg.ready(); tg.expand(); } catch {}
-    const syncTheme = () => {
-      const scheme = tg.colorScheme === "light" ? "light" : "dark";
-      document.documentElement.dataset.theme = scheme;
-      try {
-        if (tg.themeParams?.bg_color) tg.setBackgroundColor(tg.themeParams.bg_color);
-        if (tg.themeParams?.secondary_bg_color) tg.setHeaderColor(tg.themeParams.secondary_bg_color);
-      } catch {}
-    };
-    syncTheme();
-    tg.onEvent?.("themeChanged", syncTheme);
-  } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
-    document.documentElement.dataset.theme = "light";
+    applyTheme(tg.colorScheme);
+    tg.onEvent?.("themeChanged", () => applyTheme(tg.colorScheme));
+  } else {
+    applyTheme(window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark");
   }
 
   const haptic = (kind = "light") => {
@@ -366,45 +925,79 @@ export const prerender = true;
   const fmtDate = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "∞";
   const fmtSize = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
 
+  // Unified stroke SVG icon helper (1.75px stroke, currentColor, zero emojis)
+  const svg = (paths, cls = "") =>
+    `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+
+  const ICO = {
+    badge: (c) => svg('<path d="M12 2.5l2.7 5.5 6.1.9-4.4 4.3 1 6.1L12 16.4l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', c),
+    plugins: (c) => svg('<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', c),
+    tasks: (c) => svg('<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m9 12 2 2 4-4"/>', c),
+    admin: (c) => svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', c),
+    notes: (c) => svg('<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>', c),
+    settings: (c) => svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>', c),
+    heart: (c) => svg('<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>', c),
+    send: (c) => svg('<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>', c),
+    spark: (c) => svg('<path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>', c),
+    upload: (c) => svg('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>', c),
+    bug: (c) => svg('<path d="m8 2 1.88 1.88"/><path d="M14.12 3.88 16 2"/><path d="M9 7.13v-1a3 3 0 1 1 6 0v1"/><path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/><path d="M12 20v-9"/><path d="M6.53 9C4.6 8.8 3 7.1 3 5"/><path d="M6 13H2"/><path d="M3 21c0-2.1 1.7-3.9 3.8-4"/><path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/><path d="M22 13h-4"/><path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>', c),
+    idea: (c) => svg('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>', c),
+    check: (c) => svg('<polyline points="20 6 9 17 4 12"/>', c),
+    plus: (c) => svg('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', c),
+    search: (c) => svg('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>', c),
+    edit: (c) => svg('<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>', c),
+    trash: (c) => svg('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>', c),
+    close: (c) => svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', c),
+    ext: (c) => svg('<path d="M7 17 17 7"/><path d="M7 7h10v10"/>', c),
+    swap: (c) => svg('<path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/>', c),
+    refresh: (c) => svg('<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>', c),
+    alert: (c) => svg('<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>', c),
+    copy: (c) => svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', c),
+    chevL: (c) => svg('<polyline points="15 18 9 12 15 6"/>', c),
+    chevR: (c) => svg('<polyline points="9 18 15 12 9 6"/>', c),
+    archive: (c) => svg('<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>', c),
+    eyeOff: (c) => svg('<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/>', c),
+  };
+
   const I18N = {
     en: {
-      tabs: { badge: "Badge", tasks: "Tasks", admin: "Admin", notes: "Notes", plugins: "Plugins", settings: "Settings" },
+      tabs: { badge: "Badge", plugins: "Plugins", tasks: "Tasks", admin: "Admin", notes: "Notes", settings: "Settings" },
       statusActive: "Active", statusHidden: "Hidden", statusPending: "In review", statusInactive: "Inactive",
-      supporter: "Supporter", customUnlocked: "Custom badge unlocked", basicTier: "Basic supporter tier",
-      progressLabel: "Confirmed support", expires: "Valid until", unlimited: "∞ unlimited",
+      supporter: "Supporter", customUnlocked: "Custom badge", basicTier: "Basic tier",
+      progressLabel: "Confirmed support", expires: "Valid until", unlimited: "Unlimited", customGoal: "$1.00 custom",
       titleLabel: "Badge title", descLabel: "Description", iconLabel: "Badge icon", iconDefault: "Default",
       titlePh: "e.g. Early Supporter", descPh: "Shown in your entinyGram profile card (no links or @mentions)",
-      publish: "Publish badge", publishBasic: "Show Supporter badge", hide: "Hide badge",
-      donate: "Support project", apply: "Send request", addMore: "Add contribution",
-      aboutTitle: "How supporter badges work",
-      aboutBody: "entinyGram is free. Support is voluntary and unlocks no hidden features — a badge is our thank-you. Any confirmed donation unlocks Supporter; $1+ total unlocks custom title, description and icon for 50 years.",
+      publish: "Publish badge", publishBasic: "Show Supporter", hide: "Hide",
+      donate: "Support", apply: "Submit proof", addMore: "Add more",
+      aboutTitle: "Supporter badges",
+      aboutBody: "entinyGram is free. Support is voluntary and unlocks no hidden features — a badge is our thank-you. Any confirmed donation unlocks Supporter; $1+ unlocks custom title, description and icon for 50 years.",
       applyTitle: "Submit support proof",
       applyConsent: "I agree to send my Telegram ID and this redacted message privately to the owner. No personal details, bank accounts, card numbers or links.",
-      applyPh: "Short redacted note (e.g. amount, date, service — without private data)",
+      applyPh: "Short redacted note (amount, date, service — without private data)",
       send: "Send", cancel: "Cancel", close: "Close", save: "Save", refresh: "Refresh",
       tasksAll: "All", tasksBug: "Bugs", tasksIdea: "Ideas", tasksTodo: "Todo", tasksDone: "Done", tasksArchive: "Archive",
       taskPh: "New bug, idea or task…", taskLinkPh: "Optional link (https://…)", add: "Add",
-      done: "Done", reopen: "Reopen", archive: "Archive", del: "Delete", confirmDel: "Tap again",
+      done: "Done", reopen: "Reopen", archive: "Archive", del: "Delete", confirmDel: "Confirm",
       emptyTasks: "No items in this view",
-      queue: "Pending queue", catalog: "Catalog", manualGrant: "Manual access",
+      queue: "Pending", catalog: "Catalog", manualGrant: "Manual access",
       approve1: "Approve $1", approveCustom: "Approve", amountPh: "Amount ($)", decline: "Decline",
       reasonPh: "Optional decline reason", userIdPh: "Telegram User ID", grantBtn: "Grant", revokeBtn: "Revoke",
       emptyQueue: "No pending requests",
-      searchIdPh: "Lookup user or chat ID", assignBadge: "Assign badge", allHolders: "All", users: "Users", chats: "Chats",
+      searchIdPh: "Lookup user or chat ID", assignBadge: "Assign", allHolders: "All", users: "Users", chats: "Chats",
       notePh: "Optional admin note", remove: "Remove", emptyHolders: "No holders found",
-      notesTitle: "Saved #notes", noteNamePh: "tag_name (no #)", noteTextPh: "Note text…",
-      saveTextNote: "Save text note", captureChat: "Capture media in chat", pendingCapture: "Waiting in chat for",
+      notesTitle: "Saved #notes", noteNamePh: "tag_name (without #)", noteTextPh: "Note text…",
+      saveTextNote: "Save text", captureChat: "Capture in chat", pendingCapture: "Waiting in chat",
       emptyNotes: "No saved notes yet",
       drafts: "Drafts", published: "Catalog", emptyPlugins: "Nothing here yet",
-      pSubmit: "Upload", pMine: "Mine", pDropTitle: "Choose .inu.js plugin file", pDropHint: "Tap to pick or drop a .inu.js bundle (up to 3 MB)",
+      pSubmit: "Upload", pMine: "Mine", pDropTitle: "Choose .inu.js bundle", pDropHint: "Tap to pick or drop a .inu.js file (up to 3 MB)",
       pChangeFile: "Change file", pNotesPh: "Release notes / what this plugin does (optional)", pLinkPh: "GitHub / source link (optional, https://…)",
       pTagsLabel: "Tags (up to 3)", pGrantsLabel: "Requested permissions", pSubmitBtn: "Submit for review", pSubmitting: "Uploading…",
-      pSubmittedOk: "Plugin sent to moderation!", pBigHint: "Files larger than 3 MB can be sent directly in bot chat (up to 15 MB).",
-      pStatusQueued: "Queued", pStatusPending: "In review", pStatusOwn: "Draft", pStatusPublished: "Published", pStatusChanges: "Changes needed", pStatusRejected: "Rejected",
+      pSubmittedOk: "Plugin sent to moderation", pBigHint: "Files over 3 MB can be sent directly in bot chat (up to 15 MB).",
+      pStatusQueued: "Queued", pStatusPending: "In review", pStatusOwn: "Draft", pStatusPublished: "Published", pStatusChanges: "Changes", pStatusRejected: "Rejected",
       pErr: {
         only_inu_js: "Only .inu.js plugin files are accepted.",
         no_manifest: "Missing // ==InuPlugin== manifest header with @id.",
-        invalid_plugin_id: "Invalid @id: use 3-64 latin letters, digits, dot, dash or underscore.",
+        invalid_plugin_id: "Invalid @id: 3–64 latin letters, digits, dot, dash or underscore.",
         reserved_plugin_id: "The entinygram. prefix is reserved.",
         missing_version: "Manifest is missing @version.",
         plugin_id_taken: "This @id belongs to another author.",
@@ -421,14 +1014,14 @@ export const prerender = true;
       noRulesHint: "No links, @mentions, card numbers or |",
     },
     uk: {
-      tabs: { badge: "Бейдж", tasks: "Задачі", admin: "Адмін", notes: "Нотатки", plugins: "Плагіни", settings: "Налашт." },
+      tabs: { badge: "Бейдж", plugins: "Плагіни", tasks: "Задачі", admin: "Адмін", notes: "Нотатки", settings: "Налашт." },
       statusActive: "Активний", statusHidden: "Прихований", statusPending: "На розгляді", statusInactive: "Неактивний",
-      supporter: "Supporter", customUnlocked: "Власний бейдж відкрито", basicTier: "Базовий рівень",
-      progressLabel: "Підтверджено внесків", expires: "Діє до", unlimited: "∞ безстроково",
+      supporter: "Supporter", customUnlocked: "Власний бейдж", basicTier: "Базовий рівень",
+      progressLabel: "Підтверджено внесків", expires: "Діє до", unlimited: "Безстроково", customGoal: "$1.00 — свій",
       titleLabel: "Назва бейджа", descLabel: "Опис", iconLabel: "Іконка бейджа", iconDefault: "Звичайна",
       titlePh: "напр. Early Supporter", descPh: "Показується в картці профілю entinyGram (без посилань і @)",
-      publish: "Опублікувати бейдж", publishBasic: "Показати Supporter", hide: "Приховати бейдж",
-      donate: "Підтримати проєкт", apply: "Подати заявку", addMore: "Додати внесок",
+      publish: "Опублікувати", publishBasic: "Показати Supporter", hide: "Сховати",
+      donate: "Підтримати", apply: "Подати заявку", addMore: "Додати внесок",
       aboutTitle: "Як працюють бейджі підтримки",
       aboutBody: "entinyGram безплатний. Підтримка добровільна й не відкриває прихованих функцій — бейдж є нашою подякою. Будь-який внесок дає Supporter; від $1 сумарно — власна назва, опис та іконка на 50 років.",
       applyTitle: "Надіслати підтвердження",
@@ -437,27 +1030,27 @@ export const prerender = true;
       send: "Надіслати", cancel: "Скасувати", close: "Закрити", save: "Зберегти", refresh: "Оновити",
       tasksAll: "Усі", tasksBug: "Баги", tasksIdea: "Ідеї", tasksTodo: "Задачі", tasksDone: "Готово", tasksArchive: "Архів",
       taskPh: "Новий баг, ідея або задача…", taskLinkPh: "Посилання (https://…)", add: "Додати",
-      done: "Готово", reopen: "Повернути", archive: "Архів", del: "Видалити", confirmDel: "Ще раз",
+      done: "Готово", reopen: "Повернути", archive: "Архів", del: "Видалити", confirmDel: "Підтвердити",
       emptyTasks: "У цьому розділі порожньо",
-      queue: "Черга заявок", catalog: "Каталог", manualGrant: "Ручний доступ",
+      queue: "Черга", catalog: "Каталог", manualGrant: "Ручний доступ",
       approve1: "Схвалити $1", approveCustom: "Схвалити", amountPh: "Сума ($)", decline: "Відхилити",
       reasonPh: "Причина відхилення (необов’язково)", userIdPh: "Telegram User ID", grantBtn: "Видати", revokeBtn: "Відкликати",
       emptyQueue: "Немає заявок у черзі",
-      searchIdPh: "Пошук за ID юзера чи чату", assignBadge: "Призначити бейдж", allHolders: "Усі", users: "Юзери", chats: "Чати",
+      searchIdPh: "Пошук за ID юзера чи чату", assignBadge: "Призначити", allHolders: "Усі", users: "Юзери", chats: "Чати",
       notePh: "Примітка (необов’язково)", remove: "Зняти", emptyHolders: "Власників не знайдено",
       notesTitle: "Збережені #нотатки", noteNamePh: "назва_тега (без #)", noteTextPh: "Текст нотатки…",
-      saveTextNote: "Зберегти текст", captureChat: "Захопити медіа в чаті", pendingCapture: "Очікується в чаті",
+      saveTextNote: "Зберегти текст", captureChat: "Захопити в чаті", pendingCapture: "Очікується в чаті",
       emptyNotes: "Нотаток поки немає",
       drafts: "Чернетки", published: "Каталог", emptyPlugins: "Поки порожньо",
       pSubmit: "Завантажити", pMine: "Мої", pDropTitle: "Обери файл .inu.js", pDropHint: "Натисни або перетягни плагін .inu.js (до 3 МБ)",
-      pChangeFile: "Змінити файл", pNotesPh: "Нотатки до релізу / що робить плагін (необов’язково)", pLinkPh: "Посилання на GitHub / вихідний код (необов’язково)",
+      pChangeFile: "Змінити файл", pNotesPh: "Нотатки до релізу / що робить плагін (необов’язково)", pLinkPh: "Посилання на GitHub / код (необов’язково)",
       pTagsLabel: "Теги (до 3)", pGrantsLabel: "Запитувані дозволи", pSubmitBtn: "Надіслати на перевірку", pSubmitting: "Завантаження…",
-      pSubmittedOk: "Плагін надіслано на модерацію!", pBigHint: "Файли понад 3 МБ можна надіслати прямо в чат бота (до 15 МБ).",
-      pStatusQueued: "У черзі", pStatusPending: "На перевірці", pStatusOwn: "Чернетка", pStatusPublished: "Опубліковано", pStatusChanges: "Потрібні правки", pStatusRejected: "Відхилено",
+      pSubmittedOk: "Плагін надіслано на модерацію", pBigHint: "Файли понад 3 МБ можна надіслати прямо в чат бота (до 15 МБ).",
+      pStatusQueued: "У черзі", pStatusPending: "На перевірці", pStatusOwn: "Чернетка", pStatusPublished: "Опубліковано", pStatusChanges: "Правки", pStatusRejected: "Відхилено",
       pErr: {
         only_inu_js: "Приймаються лише файли .inu.js.",
         no_manifest: "У файлі немає блоку // ==InuPlugin== з @id.",
-        invalid_plugin_id: "Некоректний @id: латиниця, цифри, крапка, дефіс, підкреслення (3-64).",
+        invalid_plugin_id: "Некоректний @id: латиниця, цифри, крапка, дефіс, підкреслення (3–64).",
         reserved_plugin_id: "Префікс entinygram. зарезервований.",
         missing_version: "У маніфесті немає @version.",
         plugin_id_taken: "Цей @id уже належить іншому автору.",
@@ -474,14 +1067,14 @@ export const prerender = true;
       noRulesHint: "Без посилань, @згадок, номерів карток і |",
     },
     ru: {
-      tabs: { badge: "Бейдж", tasks: "Задачи", admin: "Админ", notes: "Заметки", plugins: "Плагины", settings: "Настр." },
+      tabs: { badge: "Бейдж", plugins: "Плагины", tasks: "Задачи", admin: "Админ", notes: "Заметки", settings: "Настр." },
       statusActive: "Активен", statusHidden: "Скрыт", statusPending: "На проверке", statusInactive: "Неактивен",
-      supporter: "Supporter", customUnlocked: "Свой бейдж открыт", basicTier: "Базовый уровень",
-      progressLabel: "Подтверждено взносов", expires: "Действует до", unlimited: "∞ бессрочно",
+      supporter: "Supporter", customUnlocked: "Свой бейдж", basicTier: "Базовый уровень",
+      progressLabel: "Подтверждено взносов", expires: "Действует до", unlimited: "Бессрочно", customGoal: "$1.00 — свой",
       titleLabel: "Название бейджа", descLabel: "Описание", iconLabel: "Иконка бейджа", iconDefault: "Обычная",
       titlePh: "напр. Early Supporter", descPh: "Показывается в карточке профиля entinyGram (без ссылок и @)",
-      publish: "Опубликовать бейдж", publishBasic: "Показать Supporter", hide: "Скрыть бейдж",
-      donate: "Поддержать проект", apply: "Отправить заявку", addMore: "Добавить взнос",
+      publish: "Опубликовать", publishBasic: "Показать Supporter", hide: "Скрыть",
+      donate: "Поддержать", apply: "Подать заявку", addMore: "Добавить взнос",
       aboutTitle: "Как работают бейджи поддержки",
       aboutBody: "entinyGram бесплатен. Поддержка добровольна и не открывает скрытых функций — бейдж это наша благодарность. Любой взнос даёт Supporter; от $1 суммарно — своё имя, описание и иконка на 50 лет.",
       applyTitle: "Отправить подтверждение",
@@ -492,25 +1085,25 @@ export const prerender = true;
       taskPh: "Новый баг, идея или задача…", taskLinkPh: "Ссылка (https://…)", add: "Добавить",
       done: "Готово", reopen: "Вернуть", archive: "Архив", del: "Удалить", confirmDel: "Точно?",
       emptyTasks: "В этом списке пусто",
-      queue: "Очередь заявок", catalog: "Каталог", manualGrant: "Ручной доступ",
+      queue: "Очередь", catalog: "Каталог", manualGrant: "Ручной доступ",
       approve1: "Подтвердить $1", approveCustom: "Подтвердить", amountPh: "Сумма ($)", decline: "Отклонить",
       reasonPh: "Причина отказа (необязательно)", userIdPh: "Telegram User ID", grantBtn: "Выдать", revokeBtn: "Отозвать",
       emptyQueue: "Заявок в очереди нет",
-      searchIdPh: "Поиск по ID юзера или чата", assignBadge: "Назначить бейдж", allHolders: "Все", users: "Юзеры", chats: "Чаты",
+      searchIdPh: "Поиск по ID юзера или чата", assignBadge: "Назначить", allHolders: "Все", users: "Юзеры", chats: "Чаты",
       notePh: "Заметка (необязательно)", remove: "Снять", emptyHolders: "Владельцы не найдены",
       notesTitle: "Сохранённые #заметки", noteNamePh: "имя_тега (без #)", noteTextPh: "Текст заметки…",
-      saveTextNote: "Сохранить текст", captureChat: "Захватить медиа в чате", pendingCapture: "Ждём в чате",
+      saveTextNote: "Сохранить текст", captureChat: "Захватить в чате", pendingCapture: "Ждём в чате",
       emptyNotes: "Заметок пока нет",
       drafts: "Черновики", published: "Каталог", emptyPlugins: "Пока пусто",
       pSubmit: "Загрузить", pMine: "Мои", pDropTitle: "Выбери файл .inu.js", pDropHint: "Нажми или перетащи плагин .inu.js (до 3 МБ)",
       pChangeFile: "Другой файл", pNotesPh: "Что делает плагин / изменения в версии (необязательно)", pLinkPh: "Ссылка на GitHub / исходники (необязательно)",
       pTagsLabel: "Теги (до 3)", pGrantsLabel: "Запрашиваемые разрешения", pSubmitBtn: "Отправить на проверку", pSubmitting: "Загрузка…",
-      pSubmittedOk: "Плагин отправлен на модерацию!", pBigHint: "Файлы больше 3 МБ можно отправить прямо в чат бота (до 15 МБ).",
-      pStatusQueued: "В очереди", pStatusPending: "На проверке", pStatusOwn: "Черновик", pStatusPublished: "Опубликовано", pStatusChanges: "Нужны правки", pStatusRejected: "Отклонён",
+      pSubmittedOk: "Плагин отправлен на модерацию", pBigHint: "Файлы больше 3 МБ можно отправить прямо в чат бота (до 15 МБ).",
+      pStatusQueued: "В очереди", pStatusPending: "На проверке", pStatusOwn: "Черновик", pStatusPublished: "Опубликовано", pStatusChanges: "Правки", pStatusRejected: "Отклонён",
       pErr: {
         only_inu_js: "Принимаются только файлы .inu.js.",
         no_manifest: "В файле нет блока // ==InuPlugin== с @id.",
-        invalid_plugin_id: "Некорректный @id: латиница, цифры, точка, дефис, подчёркивание (3-64).",
+        invalid_plugin_id: "Некорректный @id: латиница, цифры, точка, дефис, подчёркивание (3–64).",
         reserved_plugin_id: "Префикс entinygram. зарезервирован.",
         missing_version: "В манифесте не указан @version.",
         plugin_id_taken: "Этот @id уже принадлежит другому автору.",
@@ -526,15 +1119,6 @@ export const prerender = true;
       dbOff: "База бейджей Turso не подключена на этом сервере.",
       noRulesHint: "Без ссылок, @упоминаний, номеров карт и |",
     },
-  };
-
-  const ICONS = {
-    badge: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.4 4.3 1 6.1L12 16.4 6.4 19.3l1-6.1L3 8.9 9 8z"/></svg>',
-    tasks: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
-    admin: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
-    notes: '<svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>',
-    plugins: '<svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6"/></svg>',
-    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
   };
 
   const state = {
@@ -573,7 +1157,8 @@ export const prerender = true;
   function toast(msg, kind = "") {
     clearTimeout(toastTimer);
     const root = document.getElementById("toastRoot");
-    root.innerHTML = `<div class="toast ${kind}">${esc(msg)}</div>`;
+    const icon = kind === "ok" ? ICO.check("sm") : kind === "err" ? ICO.alert("sm") : "";
+    root.innerHTML = `<div class="toast ${kind}" role="status">${icon}<span>${esc(msg)}</span></div>`;
     if (kind === "ok") haptic("success");
     else if (kind === "err") haptic("error");
     toastTimer = setTimeout(() => { root.innerHTML = ""; }, 2600);
@@ -605,7 +1190,7 @@ export const prerender = true;
       } catch {}
       return;
     }
-    root.innerHTML = `<div class="sheet-backdrop" id="sheetBg"><div class="sheet"><div class="sheet-handle"></div>${html}</div></div>`;
+    root.innerHTML = `<div class="sheet-backdrop" id="sheetBg"><div class="sheet" role="dialog" aria-modal="true"><div class="sheet-handle"></div>${html}</div></div>`;
     document.getElementById("sheetBg").onclick = (e) => { if (e.target.id === "sheetBg") setModal(null); };
     try {
       tg?.BackButton?.offClick?.(closeModal);
@@ -627,16 +1212,17 @@ export const prerender = true;
 
   function renderTabs() {
     const nav = document.getElementById("tabbar");
+    const inner = document.getElementById("tabbarInner");
     const tabs = visibleTabs();
     nav.hidden = false;
-    nav.innerHTML = tabs.map(tab => `
-      <button class="tab ${state.tab === tab.id ? "active" : ""}" data-tab="${tab.id}">
-        ${ICONS[tab.id]}
-        <span>${esc(t().tabs[tab.id])}</span>
+    inner.innerHTML = tabs.map(tab => `
+      <button class="tab ${state.tab === tab.id ? "active" : ""}" data-tab="${tab.id}" aria-label="${esc(t().tabs[tab.id])}">
+        ${ICO[tab.id]("lg")}
+        <span class="tab-lbl">${esc(t().tabs[tab.id])}</span>
         ${tab.count > 0 ? `<span class="tab-dot">${tab.count > 99 ? "99+" : tab.count}</span>` : ""}
       </button>
     `).join("");
-    nav.querySelectorAll("[data-tab]").forEach(btn => {
+    inner.querySelectorAll("[data-tab]").forEach(btn => {
       btn.onclick = () => switchTab(btn.dataset.tab);
     });
   }
@@ -774,44 +1360,45 @@ export const prerender = true;
           : `<span class="pill">${esc(L.statusInactive)}</span>`;
 
     const initials = (u.first_name || "U").slice(0, 1).toUpperCase();
+    const fullName = `${u.first_name}${u.last_name ? " " + u.last_name : ""}`;
     const previewTitle = canCustom && state.draftTitle.trim()
       ? `${L.supporter}: ${state.draftTitle.trim()}`
       : (st?.title || L.supporter);
-    const previewDesc = canCustom && state.draftDesc.trim()
-      ? state.draftDesc.trim()
-      : (st?.description || L.aboutBody);
+    const customDesc = canCustom ? state.draftDesc.trim() : (st?.description || "").trim();
     const pct = cents == null ? (active ? 100 : 0) : Math.min(100, Math.round((cents / 100) * 100));
 
     return `
-      <div class="profile-preview">
-        <div class="card-head" style="margin-bottom:12px">
+      <section class="card">
+        <div class="profile-top">
           <div class="profile-row">
             <div class="avatar">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" />` : esc(initials)}</div>
-            <div>
-              <div class="profile-name">
-                <span>${esc(u.first_name)}${u.last_name ? " " + esc(u.last_name) : ""}</span>
-                <span class="badge-chip" id="liveBadgeTitle">✦ ${esc(previewTitle)}</span>
+            <div class="profile-info">
+              <div class="profile-name">${esc(fullName)}</div>
+              <div class="profile-handle">
+                <span class="subtle">${u.username ? "@" + esc(u.username) : "ID " + u.id}</span>
+                <span class="badge-tag" id="liveBadgeTitle">${ICO.spark("sm")}<span>${esc(previewTitle)}</span></span>
               </div>
-              <div class="muted">${u.username ? "@" + esc(u.username) : "ID " + u.id}</div>
             </div>
           </div>
           ${statusPill}
         </div>
-        <div class="preview-desc" id="liveBadgeDesc">${esc(previewDesc)}</div>
-        <div class="progress-wrap">
+
+        ${customDesc ? `<div class="preview-quote" id="liveBadgeDesc">${esc(customDesc)}</div>` : `<div id="liveBadgeDesc" hidden></div>`}
+
+        <div class="progress-block">
           <div class="progress-meta">
-            <span>${esc(L.progressLabel)}: <b class="mono">${cents == null ? (active ? L.unlimited : "$0.00") : fmtCents(cents)}</b></span>
-            <span>${st?.expires ? esc(L.expires) + " " + fmtDate(st.expires) : (active ? esc(L.unlimited) : "$1.00 = ✦")}</span>
+            <span>${esc(L.progressLabel)}: <span class="progress-val mono">${cents == null ? (active ? L.unlimited : "$0.00") : fmtCents(cents)}</span></span>
+            <span class="progress-goal">${st?.expires ? esc(L.expires) + " " + fmtDate(st.expires) : (active ? esc(L.unlimited) : ICO.spark("sm") + "<span>" + esc(L.customGoal) + "</span>")}</span>
           </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
         </div>
-      </div>
+      </section>
 
       ${canCustom ? `
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3 class="card-title">${esc(L.customUnlocked)}</h3>
-          <span class="pill accent">✦ 50y</span>
+          <h2 class="card-title">${esc(L.customUnlocked)}</h2>
+          <span class="pill accent">50y</span>
         </div>
         <label class="field">
           <div class="field-head"><span>${esc(L.titleLabel)}</span><span class="mono" id="cntTitle">${[...state.draftTitle].length}/32</span></div>
@@ -821,44 +1408,44 @@ export const prerender = true;
           <div class="field-head"><span>${esc(L.descLabel)}</span><span class="mono" id="cntDesc">${[...state.draftDesc].length}/160</span></div>
           <textarea id="inBadgeDesc" maxlength="160" placeholder="${esc(L.descPh)}">${esc(state.draftDesc)}</textarea>
         </label>
-        <div class="muted" style="margin:-4px 0 10px;font-size:12px">${esc(L.noRulesHint)}</div>
+        <div class="subtle" style="margin:-6px 0 12px">${esc(L.noRulesHint)}</div>
         ${(b.icons || []).length ? `
           <div class="field-head"><span>${esc(L.iconLabel)}</span></div>
           <div class="icon-grid">
-            <button type="button" class="icon-opt ${!state.draftIcon ? "active" : ""}" data-icon="">✦ ${esc(L.iconDefault)}</button>
-            ${b.icons.map((id, i) => `<button type="button" class="icon-opt ${state.draftIcon === id ? "active" : ""}" data-icon="${esc(id)}">#${i + 1} · ${esc(id.slice(-4))}</button>`).join("")}
+            <button type="button" class="icon-opt ${!state.draftIcon ? "active" : ""}" data-icon="">${ICO.spark("sm")}<span>${esc(L.iconDefault)}</span></button>
+            ${b.icons.map((id, i) => `<button type="button" class="icon-opt ${state.draftIcon === id ? "active" : ""}" data-icon="${esc(id)}"><span class="mono">#${i + 1} · ${esc(id.slice(-4))}</span></button>`).join("")}
           </div>
         ` : ""}
         <div class="row">
-          <button class="btn primary grow" id="btnPublishCustom">${esc(L.publish)}</button>
-          ${st?.visible ? `<button class="btn danger" id="btnHideBadge">${esc(L.hide)}</button>` : ""}
+          <button class="btn primary has-ico grow" id="btnPublishCustom">${ICO.check("sm")}<span>${esc(L.publish)}</span></button>
+          ${st?.visible ? `<button class="btn danger has-ico" id="btnHideBadge">${ICO.eyeOff("sm")}<span>${esc(L.hide)}</span></button>` : ""}
         </div>
-      </div>` : ""}
+      </section>` : ""}
 
       ${isBasicOnly ? `
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3 class="card-title">${esc(L.basicTier)}</h3>
-          <span class="pill accent">♡ ${fmtCents(cents)}</span>
+          <h2 class="card-title">${esc(L.basicTier)}</h2>
+          <span class="pill accent mono">${fmtCents(cents)}</span>
         </div>
         <div class="row">
-          ${!st?.visible ? `<button class="btn primary grow" id="btnPublishBasic">${esc(L.publishBasic)}</button>` : ""}
-          ${st?.visible ? `<button class="btn danger grow" id="btnHideBadge">${esc(L.hide)}</button>` : ""}
+          ${!st?.visible ? `<button class="btn primary has-ico grow" id="btnPublishBasic">${ICO.check("sm")}<span>${esc(L.publishBasic)}</span></button>` : ""}
+          ${st?.visible ? `<button class="btn danger has-ico grow" id="btnHideBadge">${ICO.eyeOff("sm")}<span>${esc(L.hide)}</span></button>` : ""}
         </div>
-      </div>` : ""}
+      </section>` : ""}
 
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3 class="card-title">${esc(L.aboutTitle)}</h3>
+          <h2 class="card-title">${esc(L.aboutTitle)}</h2>
         </div>
-        <p class="muted" style="margin:0 0 12px">${esc(L.aboutBody)}</p>
+        <p class="muted" style="margin-bottom:14px">${esc(L.aboutBody)}</p>
         <div class="grid2">
-          <button class="btn primary" id="btnDonate">♡ ${esc(L.donate)}</button>
-          <button class="btn ${isPending ? "" : "success"}" id="btnApply" ${!b.canApply || isPending ? "disabled" : ""}>
-            ${esc(isPending ? L.statusPending : (active ? L.addMore : L.apply))}
+          <button class="btn primary has-ico" id="btnDonate">${ICO.heart("sm")}<span>${esc(L.donate)}</span></button>
+          <button class="btn has-ico" id="btnApply" ${!b.canApply || isPending ? "disabled" : ""}>
+            ${ICO.send("sm")}<span>${esc(isPending ? L.statusPending : (active ? L.addMore : L.apply))}</span>
           </button>
         </div>
-      </div>
+      </section>
     `;
   }
 
@@ -870,14 +1457,23 @@ export const prerender = true;
       inT.oninput = () => {
         state.draftTitle = inT.value;
         document.getElementById("cntTitle").textContent = `${[...inT.value].length}/32`;
-        document.getElementById("liveBadgeTitle").textContent = `✦ ${L.supporter}${inT.value.trim() ? ": " + inT.value.trim() : ""}`;
+        const el = document.getElementById("liveBadgeTitle");
+        el.innerHTML = `${ICO.spark("sm")}<span>${esc(L.supporter + (inT.value.trim() ? ": " + inT.value.trim() : ""))}</span>`;
       };
     }
     if (inD) {
       inD.oninput = () => {
         state.draftDesc = inD.value;
         document.getElementById("cntDesc").textContent = `${[...inD.value].length}/160`;
-        document.getElementById("liveBadgeDesc").textContent = inD.value.trim() || L.aboutBody;
+        const el = document.getElementById("liveBadgeDesc");
+        if (inD.value.trim()) {
+          el.hidden = false;
+          el.className = "preview-quote";
+          el.textContent = inD.value.trim();
+        } else {
+          el.hidden = true;
+          el.textContent = "";
+        }
       };
     }
     document.querySelectorAll("[data-icon]").forEach(btn => {
@@ -941,7 +1537,7 @@ export const prerender = true;
       applyBtn.onclick = () => {
         haptic("light");
         setModal(`
-          <h3 class="card-title" style="margin-bottom:10px">${esc(L.applyTitle)}</h3>
+          <h3 class="card-title" style="margin-bottom:12px">${esc(L.applyTitle)}</h3>
           <label class="field">
             <textarea id="applyMsg" maxlength="1000" placeholder="${esc(L.applyPh)}"></textarea>
           </label>
@@ -951,7 +1547,7 @@ export const prerender = true;
           </label>
           <div class="grid2">
             <button class="btn" id="applyCancel">${esc(L.cancel)}</button>
-            <button class="btn primary" id="applySend" disabled>${esc(L.send)}</button>
+            <button class="btn primary has-ico" id="applySend" disabled>${ICO.send("sm")}<span>${esc(L.send)}</span></button>
           </div>
         `, () => {
           const msgEl = document.getElementById("applyMsg");
@@ -979,70 +1575,70 @@ export const prerender = true;
     const L = t();
     const c = state.tasks.counts;
     const filters = [
-      ["all", L.tasksAll, c.all],
-      ["bug", "🐞 " + L.tasksBug, c.bug],
-      ["idea", "💡 " + L.tasksIdea, c.idea],
-      ["todo", "✓ " + L.tasksTodo, c.todo],
-      ["done", L.tasksDone, c.done],
-      ["archive", L.tasksArchive, c.archive],
+      ["all", "", L.tasksAll, c.all],
+      ["bug", ICO.bug("sm"), L.tasksBug, c.bug],
+      ["idea", ICO.idea("sm"), L.tasksIdea, c.idea],
+      ["todo", ICO.check("sm"), L.tasksTodo, c.todo],
+      ["done", "", L.tasksDone, c.done],
+      ["archive", "", L.tasksArchive, c.archive],
     ];
-    const catMeta = { bug: ["🐞", "danger"], idea: ["💡", "warn"], todo: ["✓", "accent"] };
+    const catMeta = { bug: [ICO.bug("sm"), "danger"], idea: [ICO.idea("sm"), "warn"], todo: [ICO.check("sm"), "accent"] };
     return `
-      <div class="card">
-        <div class="chips" style="margin-bottom:8px">
-          ${[["bug", "🐞 " + L.tasksBug], ["idea", "💡 " + L.tasksIdea], ["todo", "✓ " + L.tasksTodo]].map(([k, lbl]) => `
-            <button type="button" class="chip ${state.taskCat === k ? "active" : ""}" data-new-cat="${k}">${esc(lbl)}</button>
+      <section class="card">
+        <div class="chips" style="margin-bottom:10px">
+          ${[["bug", ICO.bug("sm"), L.tasksBug], ["idea", ICO.idea("sm"), L.tasksIdea], ["todo", ICO.check("sm"), L.tasksTodo]].map(([k, ico, lbl]) => `
+            <button type="button" class="chip ${state.taskCat === k ? "active" : ""}" data-new-cat="${k}">${ico}<span>${esc(lbl)}</span></button>
           `).join("")}
         </div>
         <div class="row">
           <input type="text" class="grow" id="inTaskText" maxlength="500" placeholder="${esc(L.taskPh)}" />
-          <button class="btn primary" id="btnAddTask">+ ${esc(L.add)}</button>
+          <button class="btn primary has-ico" id="btnAddTask">${ICO.plus("sm")}<span>${esc(L.add)}</span></button>
         </div>
-        <input type="text" id="inTaskLink" style="margin-top:8px;font-size:13px;padding:8px 10px" placeholder="${esc(L.taskLinkPh)}" />
-      </div>
+        <input type="text" id="inTaskLink" style="margin-top:8px" placeholder="${esc(L.taskLinkPh)}" />
+      </section>
 
       <div class="chips">
-        ${filters.map(([k, lbl, n]) => `
+        ${filters.map(([k, ico, lbl, n]) => `
           <button class="chip ${state.tasks.filter === k ? "active" : ""}" data-tfilter="${k}">
-            ${esc(lbl)} <span class="cnt">${n}</span>
+            ${ico}<span>${esc(lbl)}</span><span class="cnt">${n}</span>
           </button>
         `).join("")}
       </div>
 
-      <div class="card">
+      <section class="card">
         ${!state.tasks.items.length ? `<div class="empty">${esc(L.emptyTasks)}</div>` : state.tasks.items.map(item => {
           const [ico, cls] = catMeta[item.category] || catMeta.todo;
           const isDelConfirm = state.confirmDelId === item.id;
           return `
             <div class="item">
               <div class="item-top">
-                <span class="pill ${cls}">${ico} ${esc(item.category)}</span>
-                <span class="muted mono">#${item.id}</span>
+                <span class="pill ${cls}">${ico}<span>${esc(item.category)}</span></span>
+                <span class="subtle mono">#${item.id}</span>
               </div>
               <div class="item-text">${esc(item.text)}</div>
               ${item.quote ? `<div class="item-quote">${esc(item.quote)}</div>` : ""}
               <div class="item-actions">
-                <button class="btn sm ${item.status === "done" ? "" : "success"}" data-tstatus="${item.id}:${item.status === "done" ? "pending" : "done"}">
-                  ${esc(item.status === "done" ? L.reopen : L.done)}
+                <button class="btn sm ${item.status === "done" ? "" : "primary"} has-ico" data-tstatus="${item.id}:${item.status === "done" ? "pending" : "done"}">
+                  ${ICO.check("sm")}<span>${esc(item.status === "done" ? L.reopen : L.done)}</span>
                 </button>
-                <button class="btn sm" data-tstatus="${item.id}:${item.status === "archive" ? "pending" : "archive"}">
-                  ${esc(item.status === "archive" ? L.reopen : L.archive)}
+                <button class="btn sm has-ico" data-tstatus="${item.id}:${item.status === "archive" ? "pending" : "archive"}">
+                  ${ICO.archive("sm")}<span>${esc(item.status === "archive" ? L.reopen : L.archive)}</span>
                 </button>
-                <button class="btn sm" data-tcat="${item.id}:${item.category === "bug" ? "idea" : item.category === "idea" ? "todo" : "bug"}">⇄</button>
-                ${item.source_url ? `<button class="btn sm" data-openurl="${esc(item.source_url)}">↗ ${esc(item.source_label || "link")}</button>` : ""}
-                <button class="btn sm danger" data-tdel="${item.id}">${esc(isDelConfirm ? L.confirmDel : L.del)}</button>
+                <button class="btn sm icon-only" data-tcat="${item.id}:${item.category === "bug" ? "idea" : item.category === "idea" ? "todo" : "bug"}" aria-label="Switch category">${ICO.swap("sm")}</button>
+                ${item.source_url ? `<button class="btn sm has-ico" data-openurl="${esc(item.source_url)}">${ICO.ext("sm")}<span>${esc(item.source_label || "link")}</span></button>` : ""}
+                <button class="btn sm danger has-ico" data-tdel="${item.id}">${ICO.trash("sm")}<span>${esc(isDelConfirm ? L.confirmDel : L.del)}</span></button>
               </div>
             </div>
           `;
         }).join("")}
         ${state.tasks.pages > 1 ? `
-          <div class="row" style="justify-content:space-between;margin-top:10px">
-            <button class="btn sm" id="tPrev" ${state.tasks.page <= 0 ? "disabled" : ""}>‹</button>
-            <span class="muted mono">${state.tasks.page + 1} / ${state.tasks.pages}</span>
-            <button class="btn sm" id="tNext" ${state.tasks.page + 1 >= state.tasks.pages ? "disabled" : ""}>›</button>
+          <div class="row" style="justify-content:space-between;margin-top:12px">
+            <button class="btn sm icon-only" id="tPrev" aria-label="Previous" ${state.tasks.page <= 0 ? "disabled" : ""}>${ICO.chevL("sm")}</button>
+            <span class="subtle mono">${state.tasks.page + 1} / ${state.tasks.pages}</span>
+            <button class="btn sm icon-only" id="tNext" aria-label="Next" ${state.tasks.page + 1 >= state.tasks.pages ? "disabled" : ""}>${ICO.chevR("sm")}</button>
           </div>
         ` : ""}
-      </div>
+      </section>
     `;
   }
 
@@ -1144,49 +1740,49 @@ export const prerender = true;
       </div>` : ""}
 
       ${state.adminSub === "queue" && r.review ? `
-        <div class="card">
+        <section class="card">
           <div class="card-head">
-            <h3 class="card-title">${esc(L.queue)}</h3>
-            <button class="btn sm" id="btnRefreshAdmin">${esc(L.refresh)}</button>
+            <h2 class="card-title">${esc(L.queue)}</h2>
+            <button class="btn sm has-ico" id="btnRefreshAdmin">${ICO.refresh("sm")}<span>${esc(L.refresh)}</span></button>
           </div>
           ${!state.pending.length ? `<div class="empty">${esc(L.emptyQueue)}</div>` : state.pending.map(rev => `
             <div class="item">
               <div class="item-top">
-                <span class="mono" style="font-weight:700">${rev.userId}</span>
+                <span class="mono item-title">${rev.userId}</span>
                 <span class="pill warn">${esc(rev.delivery)} · ${esc(rev.locale)}</span>
               </div>
-              <div class="muted mono" style="margin:4px 0 10px">${esc(rev.id)} · ${fmtDate(rev.createdAt)}</div>
+              <div class="subtle mono" style="margin:4px 0 10px">${esc(rev.id)} · ${fmtDate(rev.createdAt)}</div>
               <div class="row" style="margin-bottom:8px">
-                <button class="btn sm success" data-app1="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approve1)}</button>
-                <input type="text" class="grow" id="amt_${esc(rev.id)}" placeholder="${esc(L.amountPh)}" style="padding:6px 10px;font-size:13px" />
-                <button class="btn sm primary" data-appc="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approveCustom)}</button>
+                <button class="btn sm primary" data-app1="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approve1)}</button>
+                <input type="text" class="grow" id="amt_${esc(rev.id)}" placeholder="${esc(L.amountPh)}" />
+                <button class="btn sm" data-appc="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approveCustom)}</button>
               </div>
               <div class="row">
-                <input type="text" class="grow" id="rsn_${esc(rev.id)}" placeholder="${esc(L.reasonPh)}" style="padding:6px 10px;font-size:13px" />
+                <input type="text" class="grow" id="rsn_${esc(rev.id)}" placeholder="${esc(L.reasonPh)}" />
                 <button class="btn sm danger" data-dec="${esc(rev.id)}" ${!rev.canDecline ? "disabled" : ""}>${esc(L.decline)}</button>
               </div>
             </div>
           `).join("")}
-        </div>
-        <div class="card">
-          <div class="card-head"><h3 class="card-title">${esc(L.manualGrant)}</h3></div>
+        </section>
+        <section class="card">
+          <div class="card-head"><h2 class="card-title">${esc(L.manualGrant)}</h2></div>
           <div class="row">
             <input type="number" class="grow" id="manualUid" placeholder="${esc(L.userIdPh)}" />
-            <button class="btn sm success" id="btnManualApprove">${esc(L.grantBtn)}</button>
+            <button class="btn sm primary" id="btnManualApprove">${esc(L.grantBtn)}</button>
             <button class="btn sm danger" id="btnManualRevoke">${esc(L.revokeBtn)}</button>
           </div>
-        </div>
+        </section>
       ` : ""}
 
       ${state.adminSub === "catalog" && r.catalog ? `
-        <div class="card">
+        <section class="card">
           <div class="card-head">
-            <h3 class="card-title">${esc(L.catalog)}</h3>
-            <button class="btn sm primary" id="btnOpenAssign">+ ${esc(L.assignBadge)}</button>
+            <h2 class="card-title">${esc(L.catalog)}</h2>
+            <button class="btn sm primary has-ico" id="btnOpenAssign">${ICO.plus("sm")}<span>${esc(L.assignBadge)}</span></button>
           </div>
           <div class="row" style="margin-bottom:10px">
             <input type="text" class="grow" id="inHolderId" value="${esc(state.holderFilter.id)}" placeholder="${esc(L.searchIdPh)}" />
-            <button class="btn sm" id="btnSearchHolder">⌕</button>
+            <button class="btn sm icon-only" id="btnSearchHolder" aria-label="Search">${ICO.search("sm")}</button>
           </div>
           <div class="chips">
             <button class="chip ${!state.holderFilter.kind && !state.holderFilter.slug ? "active" : ""}" data-hkind="">${esc(L.allHolders)}</button>
@@ -1194,33 +1790,33 @@ export const prerender = true;
             <button class="chip ${state.holderFilter.kind === "chat" ? "active" : ""}" data-hkind="chat">${esc(L.chats)}</button>
             ${state.catalog.map(b => `
               <button class="chip ${state.holderFilter.slug === b.slug ? "active" : ""}" data-hslug="${esc(b.slug)}">
-                ${esc(b.title)} <span class="cnt">${b.count}</span>
+                <span>${esc(b.title)}</span><span class="cnt">${b.count}</span>
               </button>
             `).join("")}
           </div>
           ${!state.holders.length ? `<div class="empty">${esc(L.emptyHolders)}</div>` : state.holders.map(h => `
             <div class="item">
               <div class="item-top">
-                <div>
-                  <span class="mono" style="font-weight:700">${h.entity_id}</span>
-                  <span class="pill" style="margin-left:6px">${esc(h.kind)}</span>
+                <div class="row" style="gap:6px">
+                  <span class="mono item-title">${h.entity_id}</span>
+                  <span class="pill">${esc(h.kind)}</span>
                 </div>
                 <span class="pill accent">${esc(h.title)}</span>
               </div>
-              <div class="muted" style="margin:6px 0">${h.expires == null ? esc(L.unlimited) : esc(L.expires) + " " + fmtDate(h.expires)}${h.note ? " · " + esc(h.note) : ""}</div>
+              <div class="subtle" style="margin:6px 0">${h.expires == null ? esc(L.unlimited) : esc(L.expires) + " " + fmtDate(h.expires)}${h.note ? " · " + esc(h.note) : ""}</div>
               ${!(h.badge_slug === "supporter" || h.badge_slug.startsWith("supporter-")) ? `
-                <button class="btn sm danger" data-rmholder="${h.entity_id}:${esc(h.kind)}">${esc(L.remove)}</button>
+                <button class="btn sm danger has-ico" data-rmholder="${h.entity_id}:${esc(h.kind)}">${ICO.trash("sm")}<span>${esc(L.remove)}</span></button>
               ` : ""}
             </div>
           `).join("")}
           ${(state.holderFilter.page > 0 || state.holderFilter.hasMore) ? `
-            <div class="row" style="justify-content:space-between;margin-top:10px">
-              <button class="btn sm" id="hPrev" ${state.holderFilter.page <= 0 ? "disabled" : ""}>‹</button>
-              <span class="muted mono">${state.holderFilter.page + 1}</span>
-              <button class="btn sm" id="hNext" ${!state.holderFilter.hasMore ? "disabled" : ""}>›</button>
+            <div class="row" style="justify-content:space-between;margin-top:12px">
+              <button class="btn sm icon-only" id="hPrev" aria-label="Previous" ${state.holderFilter.page <= 0 ? "disabled" : ""}>${ICO.chevL("sm")}</button>
+              <span class="subtle mono">${state.holderFilter.page + 1}</span>
+              <button class="btn sm icon-only" id="hNext" aria-label="Next" ${!state.holderFilter.hasMore ? "disabled" : ""}>${ICO.chevR("sm")}</button>
             </div>
           ` : ""}
-        </div>
+        </section>
       ` : ""}
     `;
   }
@@ -1335,7 +1931,7 @@ export const prerender = true;
         setModal(`
           <h3 class="card-title" style="margin-bottom:12px">${esc(L.assignBadge)}</h3>
           <label class="field"><input type="number" id="asEntityId" placeholder="${esc(L.searchIdPh)}" /></label>
-          <div class="grid2" style="margin-bottom:10px">
+          <div class="grid2" style="margin-bottom:12px">
             <select id="asKind"><option value="user">user</option><option value="chat">chat</option></select>
             <select id="asSlug">${assignable.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join("")}</select>
           </div>
@@ -1371,39 +1967,39 @@ export const prerender = true;
     const L = t();
     return `
       ${state.notes.pending ? `
-      <div class="card" style="border-color:rgba(245,166,35,0.45)">
+      <section class="card" style="border-color:var(--warn-border)">
         <div class="row" style="justify-content:space-between">
-          <div><b>${esc(L.pendingCapture)}:</b> <span class="mono">#${esc(state.notes.pending.name)}</span> (${esc(state.notes.pending.action)})</div>
+          <div><b>${esc(L.pendingCapture)}:</b> <span class="mono">#${esc(state.notes.pending.name)}</span> <span class="subtle">(${esc(state.notes.pending.action)})</span></div>
           <button class="btn sm danger" id="btnCancelPending">${esc(L.cancel)}</button>
         </div>
-      </div>` : ""}
+      </section>` : ""}
 
-      <div class="card">
+      <section class="card">
         <label class="field"><input type="text" id="inNoteName" maxlength="32" placeholder="${esc(L.noteNamePh)}" /></label>
         <label class="field"><textarea id="inNoteText" maxlength="4000" placeholder="${esc(L.noteTextPh)}"></textarea></label>
         <div class="grid2">
           <button class="btn primary" id="btnSaveTextNote">${esc(L.saveTextNote)}</button>
           <button class="btn" id="btnCaptureChat">${esc(L.captureChat)}</button>
         </div>
-      </div>
+      </section>
 
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3 class="card-title">${esc(L.notesTitle)}</h3>
-          <span class="pill">${state.notes.items.length}</span>
+          <h2 class="card-title">${esc(L.notesTitle)}</h2>
+          <span class="pill num">${state.notes.items.length}</span>
         </div>
         ${!state.notes.items.length ? `<div class="empty">${esc(L.emptyNotes)}</div>` : `
           <div class="note-grid">
             ${state.notes.items.map(n => `
               <span class="note-pill">
                 <span class="mono">#${esc(n)}</span>
-                <button data-picknote="${esc(n)}" title="edit">✎</button>
-                <button data-delnote="${esc(n)}" title="delete">✕</button>
+                <button data-picknote="${esc(n)}" aria-label="Edit ${esc(n)}">${ICO.edit("sm")}</button>
+                <button class="del" data-delnote="${esc(n)}" aria-label="Delete ${esc(n)}">${ICO.close("sm")}</button>
               </span>
             `).join("")}
           </div>
         `}
-      </div>
+      </section>
     `;
   }
 
@@ -1466,46 +2062,51 @@ export const prerender = true;
       return `<span class="pill warn">${esc(L.pStatusPending)}</span>`;
     };
     const subTabs = [
-      ["submit", "+ " + L.pSubmit],
-      ["mine", `${L.pMine} (${p.mySubmissions.length})`],
-      ["posts", `${L.published} (${p.posts.length})`],
-      ...(isStaff ? [["drafts", `${L.drafts} (${p.drafts.length})`]] : []),
+      ["submit", ICO.upload("sm"), L.pSubmit, null],
+      ["mine", "", L.pMine, p.mySubmissions.length],
+      ["posts", "", L.published, p.posts.length],
+      ...(isStaff ? [["drafts", "", L.drafts, p.drafts.length]] : []),
     ];
 
     return `
       <div class="chips">
-        ${subTabs.map(([k, lbl]) => `
-          <button class="chip ${p.sub === k ? "active" : ""}" data-psub="${k}">${esc(lbl)}</button>
+        ${subTabs.map(([k, ico, lbl, cnt]) => `
+          <button class="chip ${p.sub === k ? "active" : ""}" data-psub="${k}">
+            ${ico}<span>${esc(lbl)}</span>${cnt !== null ? `<span class="cnt">${cnt}</span>` : ""}
+          </button>
         `).join("")}
       </div>
 
       ${p.sub === "submit" ? `
-        <div class="card">
+        <section class="card">
           <input type="file" id="inPluginFile" accept=".js,.inu.js,text/javascript,application/javascript" hidden />
-          <div class="dropzone" id="pluginDrop">
-            <div class="dropzone-ico">📦</div>
+          <div class="dropzone" id="pluginDrop" role="button" tabindex="0">
+            <div class="dropzone-ico">${ICO.upload("lg")}</div>
             <div class="dropzone-title">${esc(u.fileName ? u.fileName : L.pDropTitle)}</div>
-            <div class="muted">${esc(u.fileName ? `${fmtSize(u.size)} · ${L.pChangeFile}` : L.pDropHint)}</div>
+            <div class="subtle">${esc(u.fileName ? `${fmtSize(u.size)} · ${L.pChangeFile}` : L.pDropHint)}</div>
           </div>
 
-          ${u.error ? `<div class="plugin-preview bad"><div style="color:var(--danger);font-weight:600;font-size:13.5px">⚠ ${esc(u.error)}</div></div>` : ""}
+          ${u.error ? `<div class="plugin-preview bad"><div class="err-inline">${ICO.alert("sm")}<span>${esc(u.error)}</span></div></div>` : ""}
 
           ${u.meta ? `
             <div class="plugin-preview">
               <div class="item-top">
-                <div><b>${esc(u.meta.name)}</b> ${u.meta.version ? `<span class="pill accent mono">v${esc(u.meta.version)}</span>` : ""}</div>
+                <div class="row" style="gap:6px">
+                  <span class="item-title">${esc(u.meta.name)}</span>
+                  ${u.meta.version ? `<span class="pill accent mono">v${esc(u.meta.version)}</span>` : ""}
+                </div>
                 ${u.meta.api ? `<span class="pill mono">API ${esc(u.meta.api)}</span>` : ""}
               </div>
-              <div class="muted mono" style="margin:4px 0 6px">${esc(u.meta.id)}${u.meta.author ? " · " + esc(u.meta.author) : ""}</div>
+              <div class="subtle mono" style="margin:4px 0 6px">${esc(u.meta.id)}${u.meta.author ? " · " + esc(u.meta.author) : ""}</div>
               ${u.meta.description ? `<div class="item-text" style="margin:6px 0">${esc(u.meta.description)}</div>` : ""}
               ${u.meta.grants.length ? `
-                <div class="field-head" style="margin-top:8px"><span>${esc(L.pGrantsLabel)}</span></div>
+                <div class="field-head" style="margin-top:10px"><span>${esc(L.pGrantsLabel)}</span></div>
                 <div class="row">${u.meta.grants.map(g => `<span class="pill ${isRiskyGrant(g) ? "warn" : ""}">${esc(g)}</span>`).join("")}</div>
               ` : ""}
-              ${u.meta.requires.length ? `<div class="muted" style="margin-top:8px">requires: <span class="mono">${esc(u.meta.requires.join(", "))}</span></div>` : ""}
+              ${u.meta.requires.length ? `<div class="subtle" style="margin-top:8px">requires: <span class="mono">${esc(u.meta.requires.join(", "))}</span></div>` : ""}
             </div>
 
-            <div style="margin-top:12px">
+            <div style="margin-top:14px">
               <label class="field">
                 <textarea id="inPluginNotes" maxlength="2000" placeholder="${esc(L.pNotesPh)}">${esc(u.notes)}</textarea>
               </label>
@@ -1520,59 +2121,61 @@ export const prerender = true;
                   </button>
                 `).join("")}
               </div>
-              <button class="btn primary block" id="btnSubmitPlugin" ${u.busy || Boolean(u.error) ? "disabled" : ""}>
-                ${esc(u.busy ? L.pSubmitting : L.pSubmitBtn)}
+              <button class="btn primary has-ico block" id="btnSubmitPlugin" ${u.busy || Boolean(u.error) ? "disabled" : ""}>
+                ${ICO.send("sm")}<span>${esc(u.busy ? L.pSubmitting : L.pSubmitBtn)}</span>
               </button>
             </div>
-          ` : `<div class="muted" style="margin-top:10px;font-size:12.5px;text-align:center">${esc(L.pBigHint)}</div>`}
-        </div>
+          ` : `<p class="subtle" style="margin-top:12px;text-align:center">${esc(L.pBigHint)}</p>`}
+        </section>
       ` : ""}
 
       ${p.sub === "mine" ? `
-        <div class="card">
+        <section class="card">
           ${!p.mySubmissions.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.mySubmissions.map(s => `
             <div class="item">
               <div class="item-top">
-                <div><b>${esc(s.name || s.plugin_id)}</b> <span class="muted mono">v${esc(s.version)}</span></div>
+                <div class="item-title">${esc(s.name || s.plugin_id)} <span class="subtle mono">v${esc(s.version)}</span></div>
                 ${statusBadge(s.status)}
               </div>
-              <div class="muted mono" style="margin:4px 0">${esc(s.plugin_id)} · ${fmtSize(s.size)} · ${esc((s.sha256 || "").slice(0, 10))}</div>
+              <div class="subtle mono" style="margin:4px 0">${esc(s.plugin_id)} · ${fmtSize(s.size)} · ${esc((s.sha256 || "").slice(0, 10))}</div>
               ${s.description ? `<div class="item-text">${esc(s.description.slice(0, 200))}</div>` : ""}
               ${s.tags?.length ? `<div class="row">${s.tags.map(tg => `<span class="pill">#${esc(L.pTagNames?.[tg] || tg)}</span>`).join("")}</div>` : ""}
             </div>
           `).join("")}
-        </div>
+        </section>
       ` : ""}
 
       ${p.sub === "posts" ? `
-        <div class="card">
+        <section class="card">
           ${!p.posts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.posts.map(post => `
             <div class="item">
               <div class="item-top">
-                <div><b>${esc(post.name || post.plugin_id)}</b> <span class="muted mono">v${esc(post.version)}</span></div>
-                ${post.post_link ? `<button class="btn sm" data-openurl="${esc(post.post_link)}">↗</button>` : ""}
+                <div>
+                  <div class="item-title">${esc(post.name || post.plugin_id)} <span class="subtle mono">v${esc(post.version)}</span></div>
+                  <div class="subtle mono" style="margin-top:3px">${esc(post.plugin_id)}${post.published_at ? " · " + esc(post.published_at.slice(0, 10)) : ""}</div>
+                </div>
+                ${post.post_link ? `<button class="btn sm icon-only" data-openurl="${esc(post.post_link)}" aria-label="Open post">${ICO.ext("sm")}</button>` : ""}
               </div>
-              <div class="muted mono">${esc(post.plugin_id)}${post.published_at ? " · " + esc(post.published_at.slice(0, 10)) : ""}</div>
             </div>
           `).join("")}
-        </div>
+        </section>
       ` : ""}
 
       ${p.sub === "drafts" && isStaff ? `
-        <div class="card">
+        <section class="card">
           ${!p.drafts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.drafts.map(d => `
             <div class="item">
               <div class="item-top">
-                <div><b>${esc(d.name || d.plugin_id)}</b> <span class="muted mono">v${esc(d.version)}</span></div>
+                <div class="item-title">${esc(d.name || d.plugin_id)} <span class="subtle mono">v${esc(d.version)}</span></div>
                 ${d.ai_risk ? `<span class="pill ${riskCls(d.ai_risk)}">${esc(d.ai_risk)}</span>` : statusBadge(d.status || "own")}
               </div>
-              <div class="muted" style="margin:4px 0">${esc(d.author || "—")} · ${fmtSize(d.size)} · <span class="mono">${esc((d.sha256 || "").slice(0, 10))}</span></div>
+              <div class="subtle" style="margin:4px 0">${esc(d.author || "—")} · ${fmtSize(d.size)} · <span class="mono">${esc((d.sha256 || "").slice(0, 10))}</span></div>
               ${d.description ? `<div class="item-text">${esc(d.description.slice(0, 220))}</div>` : ""}
               ${d.grants?.length ? `<div class="row" style="margin-bottom:8px">${d.grants.slice(0, 6).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>` : ""}
-              ${state.me.roles.pluginOwner ? `<button class="btn sm danger" data-deldraft="${d.id}">${esc(L.del)}</button>` : ""}
+              ${state.me.roles.pluginOwner ? `<button class="btn sm danger has-ico" data-deldraft="${d.id}">${ICO.trash("sm")}<span>${esc(L.del)}</span></button>` : ""}
             </div>
           `).join("")}
-        </div>
+        </section>
       ` : ""}
     `;
   }
@@ -1645,6 +2248,7 @@ export const prerender = true;
     const fileInput = document.getElementById("inPluginFile");
     if (drop && fileInput) {
       drop.onclick = () => fileInput.click();
+      drop.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fileInput.click(); } };
       fileInput.onchange = () => pickFile(fileInput.files?.[0]);
       drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("drag"); };
       drop.ondragleave = () => drop.classList.remove("drag");
@@ -1706,33 +2310,33 @@ export const prerender = true;
     const r = state.me.roles;
     const roleList = Object.entries(r).filter(([, v]) => v).map(([k]) => k);
     return `
-      <div class="card">
-        <div class="card-head"><h3 class="card-title">${esc(L.language)}</h3></div>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">${esc(L.language)}</h2></div>
         <div class="segmented" style="margin-bottom:0">
           ${[["uk", "Українська"], ["en", "English"], ["ru", "Русский"]].map(([k, lbl]) => `
             <button class="${state.lang === k ? "active" : ""}" data-lang="${k}">${lbl}</button>
           `).join("")}
         </div>
-      </div>
+      </section>
 
       ${r.models ? `
-      <div class="card">
-        <div class="card-head"><h3 class="card-title">${esc(L.models)}</h3></div>
-        <p class="muted" style="margin:0 0 10px">${esc(L.modelsHint)}</p>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">${esc(L.models)}</h2></div>
+        <p class="muted" style="margin-bottom:10px">${esc(L.modelsHint)}</p>
         <label class="field"><textarea id="inModels">${esc(state.models.join(", "))}</textarea></label>
         <button class="btn primary block" id="btnSaveModels">${esc(L.save)}</button>
-      </div>` : ""}
+      </section>` : ""}
 
-      <div class="card">
+      <section class="card">
         <div class="card-head">
-          <h3 class="card-title">${esc(L.account)}</h3>
-          <button class="btn sm mono" id="btnCopyId">ID ${state.me.user.id}</button>
+          <h2 class="card-title">${esc(L.account)}</h2>
+          <button class="btn sm has-ico mono" id="btnCopyId">${ICO.copy("sm")}<span>ID ${state.me.user.id}</span></button>
         </div>
         <div class="row">
           ${roleList.length ? roleList.map(k => `<span class="pill accent">${esc(k)}</span>`).join("") : `<span class="pill">user</span>`}
           ${state.me.dev ? `<span class="pill warn">dev</span>` : ""}
         </div>
-      </div>
+      </section>
     `;
   }
 
@@ -1746,6 +2350,7 @@ export const prerender = true;
         try {
           await api("/api/settings/lang", { method: "PUT", body: { lang } });
           state.lang = lang;
+          document.documentElement.lang = lang;
           toast(I18N[lang].saved, "ok");
           renderTabs();
           renderView();
@@ -1789,9 +2394,12 @@ export const prerender = true;
       const me = await api("/api/me");
       state.me = me;
       state.lang = me.lang || "en";
+      document.documentElement.lang = state.lang;
       document.getElementById("userSub").textContent = me.user.username ? "@" + me.user.username : me.user.first_name;
       const roleLabel = me.roles.review || me.roles.notes ? "Owner" : me.roles.catalog ? "Admin" : me.roles.team ? "Team" : "entinyGram";
-      document.getElementById("roleBadge").textContent = roleLabel;
+      const badgeEl = document.getElementById("roleBadge");
+      badgeEl.textContent = roleLabel;
+      badgeEl.className = "pill" + (roleLabel !== "entinyGram" ? " accent" : "");
 
       const jobs = [loadBadge()];
       if (me.roles.team) jobs.push(loadTasks().catch(() => {}));
@@ -1801,7 +2409,7 @@ export const prerender = true;
       renderView();
     } catch (e) {
       document.getElementById("userSub").textContent = "Offline";
-      document.getElementById("view").innerHTML = `<div class="card"><div class="empty">${esc(t().authErr)}<div class="muted mono" style="margin-top:8px">${esc(e.message)}</div></div></div>`;
+      document.getElementById("view").innerHTML = `<div class="card"><div class="empty">${esc(t().authErr)}<div class="subtle mono" style="margin-top:8px">${esc(e.message)}</div></div></div>`;
     }
   }
 
