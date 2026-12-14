@@ -639,7 +639,7 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
       const body = await readJson(req, MAX_PLUGIN_BYTES + 512 * 1024);
       if (!body) return err("payload_too_large_or_invalid", 413);
       const rawFileName = typeof body.fileName === "string" ? body.fileName.trim() : "";
-      const fileName = rawFileName.replace(/^.*[\\/]/, "").replace(/[^\w.\-() ]/g, "").slice(0, 120);
+      const fileName = rawFileName.replace(/^.*[\\/]/, "").replace(/[^\p{L}\p{N}._\-() ]/gu, "").slice(0, 120);
       if (!fileName || !fileName.toLowerCase().endsWith(".inu.js")) return err("only_inu_js", 400);
 
       const content = typeof body.content === "string" ? body.content : "";

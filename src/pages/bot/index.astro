@@ -2079,7 +2079,7 @@ export const prerender = true;
 
       ${p.sub === "submit" ? `
         <section class="card">
-          <input type="file" id="inPluginFile" accept=".js,.inu.js,text/javascript,application/javascript" hidden />
+          <input type="file" id="inPluginFile" hidden />
           <div class="dropzone" id="pluginDrop" role="button" tabindex="0">
             <div class="dropzone-ico">${ICO.upload("lg")}</div>
             <div class="dropzone-title">${esc(u.fileName ? u.fileName : L.pDropTitle)}</div>
