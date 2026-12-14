@@ -29,6 +29,9 @@ function browserLanguage(header: string | null): Language {
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { request, url, cookies, locals } = context;
+  if (url.pathname === "/bot" || url.pathname.startsWith("/bot/") || url.pathname.startsWith("/api/bot/")) {
+    return next();
+  }
   locals.language = parsePreference(cookies.get("lang")?.value) ?? browserLanguage(request.headers.get("Accept-Language"));
 
   if (request.method === "GET" && !url.pathname.startsWith("/api/") && url.searchParams.has("lang")) {

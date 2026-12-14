@@ -1,0 +1,1496 @@
+---
+export const prerender = true;
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<title>entinyBot</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<script is:inline src="https://telegram.org/js/telegram-web-app.js"></script>
+<style is:inline>
+  :root {
+    --bg: var(--tg-theme-bg-color, #0e1116);
+    --bg2: var(--tg-theme-secondary-bg-color, #161b22);
+    --text: var(--tg-theme-text-color, #f0f4f8);
+    --hint: var(--tg-theme-hint-color, #8b949e);
+    --accent: var(--tg-theme-button-color, #4ea4f5);
+    --accent-text: var(--tg-theme-button-text-color, #ffffff);
+    --link: var(--tg-theme-link-color, #58a6ff);
+    --danger: #ef5350;
+    --success: #34c759;
+    --warn: #f5a623;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-strong: rgba(255, 255, 255, 0.10);
+    --border: rgba(255, 255, 255, 0.10);
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :root[data-theme="light"] {
+    --bg: var(--tg-theme-bg-color, #f2f4f8);
+    --bg2: var(--tg-theme-secondary-bg-color, #ffffff);
+    --text: var(--tg-theme-text-color, #12161c);
+    --hint: var(--tg-theme-hint-color, #667085);
+    --glass: rgba(255, 255, 255, 0.72);
+    --glass-strong: rgba(255, 255, 255, 0.90);
+    --border: rgba(18, 22, 28, 0.08);
+    --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: var(--bg); color: var(--text);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  body::before {
+    content: ""; position: fixed; inset: -40% -20% auto -20%; height: 340px; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at 50% 25%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%);
+    filter: blur(28px);
+  }
+  .app {
+    position: relative; z-index: 1; max-width: 600px; margin: 0 auto;
+    padding: 14px 14px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 14px; padding: 4px 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 25%, var(--bg2)), var(--bg2));
+    border: 1px solid var(--border); display: grid; place-items: center; overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.16);
+  }
+  .brand-logo img { width: 24px; height: 24px; display: block; }
+  .brand-title { font-weight: 700; font-size: 17px; letter-spacing: -0.02em; line-height: 1.15; }
+  .brand-sub { font-size: 12px; color: var(--hint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    background: var(--glass-strong); border: 1px solid var(--border); color: var(--text);
+    white-space: nowrap;
+  }
+  .pill.accent { background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
+  .pill.success { background: rgba(52,199,89,0.16); border-color: rgba(52,199,89,0.34); color: var(--success); }
+  .pill.warn { background: rgba(245,166,35,0.16); border-color: rgba(245,166,35,0.34); color: var(--warn); }
+  .pill.danger { background: rgba(239,83,80,0.16); border-color: rgba(239,83,80,0.34); color: var(--danger); }
+
+  .card {
+    background: var(--glass); border: 1px solid var(--border); border-radius: var(--radius);
+    backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+    padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow);
+    animation: fadeUp 240ms var(--ease) both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .card-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .muted { color: var(--hint); font-size: 13px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+  .profile-preview {
+    background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 18%, var(--bg2)), color-mix(in srgb, var(--bg2) 92%, transparent));
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-radius: 20px; padding: 16px; position: relative; overflow: hidden; margin-bottom: 12px;
+  }
+  .profile-row { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+    background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #a855f7));
+    display: grid; place-items: center; font-weight: 700; font-size: 20px; color: #fff;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-name { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge-chip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 700;
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent);
+  }
+  .preview-desc {
+    margin-top: 12px; padding: 10px 12px; border-radius: 13px;
+    background: rgba(0, 0, 0, 0.16); border: 1px solid var(--border);
+    font-size: 13px; line-height: 1.45; color: var(--text); word-break: break-word;
+  }
+  :root[data-theme="light"] .preview-desc { background: rgba(255,255,255,0.65); }
+
+  .progress-wrap { margin-top: 12px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--hint); margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+  .progress-bar { height: 7px; border-radius: 999px; background: var(--glass-strong); overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #7c5cff);
+    transition: width 360ms var(--ease);
+  }
+
+  label.field { display: block; margin-bottom: 10px; }
+  .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 12.5px; color: var(--hint); font-weight: 600; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; background: var(--glass-strong); color: var(--text);
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; font: inherit; font-size: 14.5px; outline: none;
+    transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  }
+  textarea { min-height: 76px; resize: vertical; }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > .grow { flex: 1; min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--border); background: var(--glass-strong); color: var(--text);
+    border-radius: var(--radius-sm); padding: 10px 14px; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: transform 140ms var(--ease), opacity 140ms, background 160ms;
+    user-select: none;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-text); }
+  .btn.success { background: var(--success); border-color: transparent; color: #fff; }
+  .btn.danger { background: rgba(239,83,80,0.16); border-color: rgba(239,83,80,0.34); color: var(--danger); }
+  .btn.sm { padding: 6px 10px; font-size: 12.5px; border-radius: 10px; }
+  .btn.block { width: 100%; }
+
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; margin-bottom: 10px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex-shrink: 0; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: var(--glass); border: 1px solid var(--border); color: var(--hint);
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: all 160ms var(--ease);
+  }
+  .chip.active {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+    color: var(--accent);
+  }
+  .chip .cnt { font-size: 11px; opacity: 0.8; font-variant-numeric: tabular-nums; }
+
+  .segmented {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+    padding: 4px; border-radius: 14px; background: var(--glass); border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .segmented button {
+    border: 0; background: transparent; color: var(--hint); font: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: all 180ms var(--ease);
+  }
+  .segmented button.active { background: var(--accent); color: var(--accent-text); box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+  .item {
+    padding: 12px; border-radius: 14px; background: var(--glass); border: 1px solid var(--border);
+    margin-bottom: 8px; transition: border-color 160ms;
+  }
+  .item:last-child { margin-bottom: 0; }
+  .item-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .item-text { font-size: 14.5px; line-height: 1.42; word-break: break-word; margin: 4px 0 8px; }
+  .item-quote {
+    border-left: 2.5px solid var(--accent); padding: 4px 10px; margin: 6px 0 8px;
+    font-size: 12.5px; color: var(--hint); background: var(--glass); border-radius: 0 8px 8px 0;
+  }
+  .item-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .icon-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .icon-opt {
+    padding: 6px 10px; border-radius: 10px; font-size: 12px; font-weight: 600;
+    background: var(--glass-strong); border: 1px solid var(--border); color: var(--text); cursor: pointer;
+  }
+  .icon-opt.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, transparent); color: var(--accent); }
+
+  .tabbar {
+    position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%); z-index: 50;
+    display: flex; gap: 4px; padding: 6px; border-radius: 22px;
+    max-width: calc(100vw - 20px); overflow-x: auto; scrollbar-width: none;
+    background: color-mix(in srgb, var(--bg2) 78%, transparent);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%);
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+  }
+  .tabbar::-webkit-scrollbar { display: none; }
+  .tab {
+    border: 0; background: transparent; color: var(--hint); font: inherit; font-size: 11.5px; font-weight: 600;
+    padding: 7px 12px; border-radius: 16px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+    min-width: 60px; flex-shrink: 0; transition: all 180ms var(--ease);
+  }
+  .tab svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tab.active {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    color: var(--accent);
+  }
+  .tab-dot {
+    position: absolute; top: 4px; right: 10px; min-width: 16px; height: 16px; padding: 0 4px;
+    border-radius: 999px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 700;
+    display: grid; place-items: center;
+  }
+
+  .sheet-backdrop {
+    position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center;
+    animation: fadeIn 160ms ease both;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .sheet {
+    width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto;
+    background: var(--bg2); border: 1px solid var(--border); border-bottom: 0;
+    border-radius: 24px 24px 0 0; padding: 16px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+    animation: slideUp 240ms var(--ease) both;
+  }
+  @keyframes slideUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: var(--border); margin: 0 auto 14px; }
+
+  .toast {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 100;
+    padding: 10px 16px; border-radius: 14px; font-size: 13.5px; font-weight: 600;
+    background: color-mix(in srgb, var(--bg2) 92%, transparent); color: var(--text);
+    border: 1px solid var(--border); backdrop-filter: blur(20px);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.34); max-width: calc(100vw - 28px);
+    animation: fadeUp 180ms var(--ease) both;
+  }
+  .toast.ok { border-color: rgba(52,199,89,0.45); color: var(--success); }
+  .toast.err { border-color: rgba(239,83,80,0.45); color: var(--danger); }
+
+  .empty { text-align: center; padding: 28px 12px; color: var(--hint); font-size: 14px; }
+  .skeleton {
+    height: 92px; border-radius: var(--radius); margin-bottom: 12px;
+    background: linear-gradient(90deg, var(--glass) 25%, var(--glass-strong) 50%, var(--glass) 75%);
+    background-size: 200% 100%; animation: shimmer 1.2s infinite;
+  }
+  @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+  .checkbox-row { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--hint); margin: 10px 0 14px; cursor: pointer; }
+  .checkbox-row input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+  .note-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+  .note-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 12px;
+    background: var(--glass); border: 1px solid var(--border); font-size: 13.5px; font-weight: 600;
+  }
+  .note-pill button { border: 0; background: transparent; color: var(--hint); cursor: pointer; padding: 0 2px; font-size: 13px; }
+  .note-pill button:hover { color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo"><img src="/favicon.svg" alt="entinyGram" /></div>
+      <div style="min-width:0">
+        <div class="brand-title">entinyBot</div>
+        <div class="brand-sub" id="userSub">Connecting…</div>
+      </div>
+    </div>
+    <span class="pill accent" id="roleBadge">entinyGram</span>
+  </header>
+  <main id="view">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </main>
+</div>
+<nav class="tabbar" id="tabbar" hidden></nav>
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script is:inline>
+(() => {
+  const API_PREFIX = "/api/bot";
+  const tg = window.Telegram?.WebApp;
+  if (tg) {
+    try { tg.ready(); tg.expand(); } catch {}
+    const syncTheme = () => {
+      const scheme = tg.colorScheme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = scheme;
+      try {
+        if (tg.themeParams?.bg_color) tg.setBackgroundColor(tg.themeParams.bg_color);
+        if (tg.themeParams?.secondary_bg_color) tg.setHeaderColor(tg.themeParams.secondary_bg_color);
+      } catch {}
+    };
+    syncTheme();
+    tg.onEvent?.("themeChanged", syncTheme);
+  } else if (window.matchMedia?.("(prefers-color-scheme: light)").matches) {
+    document.documentElement.dataset.theme = "light";
+  }
+
+  const haptic = (kind = "light") => {
+    try {
+      if (kind === "select") tg?.HapticFeedback?.selectionChanged?.();
+      else if (kind === "success" || kind === "error") tg?.HapticFeedback?.notificationOccurred?.(kind);
+      else tg?.HapticFeedback?.impactOccurred?.(kind);
+    } catch {}
+  };
+
+  const openUrl = (url) => {
+    if (!url) return;
+    if (tg?.openTelegramLink && /^https?:\/\/t\.me\//i.test(url)) tg.openTelegramLink(url);
+    else if (tg?.openLink) tg.openLink(url);
+    else window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const esc = (s) => String(s ?? "")
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+
+  const fmtCents = (c) => "$" + ((Number(c) || 0) / 100).toFixed(2);
+  const fmtDate = (ms) => ms ? new Date(ms).toISOString().slice(0, 10) : "∞";
+  const fmtSize = (b) => b < 1024 ? b + " B" : b < 1048576 ? (b / 1024).toFixed(1) + " KB" : (b / 1048576).toFixed(2) + " MB";
+
+  const I18N = {
+    en: {
+      tabs: { badge: "Badge", tasks: "Tasks", admin: "Admin", notes: "Notes", plugins: "Plugins", settings: "Settings" },
+      statusActive: "Active", statusHidden: "Hidden", statusPending: "In review", statusInactive: "Inactive",
+      supporter: "Supporter", customUnlocked: "Custom badge unlocked", basicTier: "Basic supporter tier",
+      progressLabel: "Confirmed support", expires: "Valid until", unlimited: "∞ unlimited",
+      titleLabel: "Badge title", descLabel: "Description", iconLabel: "Badge icon", iconDefault: "Default",
+      titlePh: "e.g. Early Supporter", descPh: "Shown in your entinyGram profile card (no links or @mentions)",
+      publish: "Publish badge", publishBasic: "Show Supporter badge", hide: "Hide badge",
+      donate: "Support project", apply: "Send request", addMore: "Add contribution",
+      aboutTitle: "How supporter badges work",
+      aboutBody: "entinyGram is free. Support is voluntary and unlocks no hidden features — a badge is our thank-you. Any confirmed donation unlocks Supporter; $1+ total unlocks custom title, description and icon for 50 years.",
+      applyTitle: "Submit support proof",
+      applyConsent: "I agree to send my Telegram ID and this redacted message privately to the owner. No personal details, bank accounts, card numbers or links.",
+      applyPh: "Short redacted note (e.g. amount, date, service — without private data)",
+      send: "Send", cancel: "Cancel", close: "Close", save: "Save", refresh: "Refresh",
+      tasksAll: "All", tasksBug: "Bugs", tasksIdea: "Ideas", tasksTodo: "Todo", tasksDone: "Done", tasksArchive: "Archive",
+      taskPh: "New bug, idea or task…", taskLinkPh: "Optional link (https://…)", add: "Add",
+      done: "Done", reopen: "Reopen", archive: "Archive", del: "Delete", confirmDel: "Tap again",
+      emptyTasks: "No items in this view",
+      queue: "Pending queue", catalog: "Catalog", manualGrant: "Manual access",
+      approve1: "Approve $1", approveCustom: "Approve", amountPh: "Amount ($)", decline: "Decline",
+      reasonPh: "Optional decline reason", userIdPh: "Telegram User ID", grantBtn: "Grant", revokeBtn: "Revoke",
+      emptyQueue: "No pending requests",
+      searchIdPh: "Lookup user or chat ID", assignBadge: "Assign badge", allHolders: "All", users: "Users", chats: "Chats",
+      notePh: "Optional admin note", remove: "Remove", emptyHolders: "No holders found",
+      notesTitle: "Saved #notes", noteNamePh: "tag_name (no #)", noteTextPh: "Note text…",
+      saveTextNote: "Save text note", captureChat: "Capture media in chat", pendingCapture: "Waiting in chat for",
+      emptyNotes: "No saved notes yet",
+      drafts: "Drafts", published: "Published", emptyPlugins: "Nothing here yet",
+      language: "Language", models: "AI Models", modelsHint: "Comma-separated model IDs used by /ai and plugin review.",
+      account: "Account", copied: "Copied", saved: "Saved", updated: "Updated", sent: "Sent to owner",
+      authErr: "Open this app from Telegram (@entinyapp) to authenticate.",
+      dbOff: "Turso badge database is not configured on this instance.",
+      noRulesHint: "No links, @mentions, card numbers or |",
+    },
+    uk: {
+      tabs: { badge: "Бейдж", tasks: "Задачі", admin: "Адмін", notes: "Нотатки", plugins: "Плагіни", settings: "Налашт." },
+      statusActive: "Активний", statusHidden: "Прихований", statusPending: "На розгляді", statusInactive: "Неактивний",
+      supporter: "Supporter", customUnlocked: "Власний бейдж відкрито", basicTier: "Базовий рівень",
+      progressLabel: "Підтверджено внесків", expires: "Діє до", unlimited: "∞ безстроково",
+      titleLabel: "Назва бейджа", descLabel: "Опис", iconLabel: "Іконка бейджа", iconDefault: "Звичайна",
+      titlePh: "напр. Early Supporter", descPh: "Показується в картці профілю entinyGram (без посилань і @)",
+      publish: "Опублікувати бейдж", publishBasic: "Показати Supporter", hide: "Приховати бейдж",
+      donate: "Підтримати проєкт", apply: "Подати заявку", addMore: "Додати внесок",
+      aboutTitle: "Як працюють бейджі підтримки",
+      aboutBody: "entinyGram безплатний. Підтримка добровільна й не відкриває прихованих функцій — бейдж є нашою подякою. Будь-який внесок дає Supporter; від $1 сумарно — власна назва, опис та іконка на 50 років.",
+      applyTitle: "Надіслати підтвердження",
+      applyConsent: "Погоджуюсь надіслати свій Telegram ID і це заретушоване повідомлення лише власнику. Без особистих даних, реквізитів, номерів карток і посилань.",
+      applyPh: "Коротка заретушована примітка (сума, дата, сервіс — без приватних даних)",
+      send: "Надіслати", cancel: "Скасувати", close: "Закрити", save: "Зберегти", refresh: "Оновити",
+      tasksAll: "Усі", tasksBug: "Баги", tasksIdea: "Ідеї", tasksTodo: "Задачі", tasksDone: "Готово", tasksArchive: "Архів",
+      taskPh: "Новий баг, ідея або задача…", taskLinkPh: "Посилання (https://…)", add: "Додати",
+      done: "Готово", reopen: "Повернути", archive: "Архів", del: "Видалити", confirmDel: "Ще раз",
+      emptyTasks: "У цьому розділі порожньо",
+      queue: "Черга заявок", catalog: "Каталог", manualGrant: "Ручний доступ",
+      approve1: "Схвалити $1", approveCustom: "Схвалити", amountPh: "Сума ($)", decline: "Відхилити",
+      reasonPh: "Причина відхилення (необов’язково)", userIdPh: "Telegram User ID", grantBtn: "Видати", revokeBtn: "Відкликати",
+      emptyQueue: "Немає заявок у черзі",
+      searchIdPh: "Пошук за ID юзера чи чату", assignBadge: "Призначити бейдж", allHolders: "Усі", users: "Юзери", chats: "Чати",
+      notePh: "Примітка (необов’язково)", remove: "Зняти", emptyHolders: "Власників не знайдено",
+      notesTitle: "Збережені #нотатки", noteNamePh: "назва_тега (без #)", noteTextPh: "Текст нотатки…",
+      saveTextNote: "Зберегти текст", captureChat: "Захопити медіа в чаті", pendingCapture: "Очікується в чаті",
+      emptyNotes: "Нотаток поки немає",
+      drafts: "Чернетки", published: "Опубліковані", emptyPlugins: "Поки порожньо",
+      language: "Мова", models: "Моделі ШІ", modelsHint: "Список моделей через кому для /ai та перевірки плагінів.",
+      account: "Акаунт", copied: "Скопійовано", saved: "Збережено", updated: "Оновлено", sent: "Надіслано власнику",
+      authErr: "Відкрий застосунок через Telegram (@entinyapp) для авторизації.",
+      dbOff: "База бейджів Turso не налаштована на цьому сервері.",
+      noRulesHint: "Без посилань, @згадок, номерів карток і |",
+    },
+    ru: {
+      tabs: { badge: "Бейдж", tasks: "Задачи", admin: "Админ", notes: "Заметки", plugins: "Плагины", settings: "Настр." },
+      statusActive: "Активен", statusHidden: "Скрыт", statusPending: "На проверке", statusInactive: "Неактивен",
+      supporter: "Supporter", customUnlocked: "Свой бейдж открыт", basicTier: "Базовый уровень",
+      progressLabel: "Подтверждено взносов", expires: "Действует до", unlimited: "∞ бессрочно",
+      titleLabel: "Название бейджа", descLabel: "Описание", iconLabel: "Иконка бейджа", iconDefault: "Обычная",
+      titlePh: "напр. Early Supporter", descPh: "Показывается в карточке профиля entinyGram (без ссылок и @)",
+      publish: "Опубликовать бейдж", publishBasic: "Показать Supporter", hide: "Скрыть бейдж",
+      donate: "Поддержать проект", apply: "Отправить заявку", addMore: "Добавить взнос",
+      aboutTitle: "Как работают бейджи поддержки",
+      aboutBody: "entinyGram бесплатен. Поддержка добровольна и не открывает скрытых функций — бейдж это наша благодарность. Любой взнос даёт Supporter; от $1 суммарно — своё имя, описание и иконка на 50 лет.",
+      applyTitle: "Отправить подтверждение",
+      applyConsent: "Согласен отправить свой Telegram ID и это сообщение без личных данных владельцу. Без имён, реквизитов, номеров карт и ссылок.",
+      applyPh: "Краткое сообщение без личных данных (сумма, дата, сервис)",
+      send: "Отправить", cancel: "Отмена", close: "Закрыть", save: "Сохранить", refresh: "Обновить",
+      tasksAll: "Все", tasksBug: "Баги", tasksIdea: "Идеи", tasksTodo: "Задачи", tasksDone: "Готово", tasksArchive: "Архив",
+      taskPh: "Новый баг, идея или задача…", taskLinkPh: "Ссылка (https://…)", add: "Добавить",
+      done: "Готово", reopen: "Вернуть", archive: "Архив", del: "Удалить", confirmDel: "Точно?",
+      emptyTasks: "В этом списке пусто",
+      queue: "Очередь заявок", catalog: "Каталог", manualGrant: "Ручной доступ",
+      approve1: "Подтвердить $1", approveCustom: "Подтвердить", amountPh: "Сумма ($)", decline: "Отклонить",
+      reasonPh: "Причина отказа (необязательно)", userIdPh: "Telegram User ID", grantBtn: "Выдать", revokeBtn: "Отозвать",
+      emptyQueue: "Заявок в очереди нет",
+      searchIdPh: "Поиск по ID юзера или чата", assignBadge: "Назначить бейдж", allHolders: "Все", users: "Юзеры", chats: "Чаты",
+      notePh: "Заметка (необязательно)", remove: "Снять", emptyHolders: "Владельцы не найдены",
+      notesTitle: "Сохранённые #заметки", noteNamePh: "имя_тега (без #)", noteTextPh: "Текст заметки…",
+      saveTextNote: "Сохранить текст", captureChat: "Захватить медиа в чате", pendingCapture: "Ждём в чате",
+      emptyNotes: "Заметок пока нет",
+      drafts: "Черновики", published: "Опубликовано", emptyPlugins: "Пока пусто",
+      language: "Язык", models: "Модели ИИ", modelsHint: "Список моделей через запятую для /ai и проверки плагинов.",
+      account: "Аккаунт", copied: "Скопировано", saved: "Сохранено", updated: "Обновлено", sent: "Отправлено владельцу",
+      authErr: "Открой приложение из Telegram (@entinyapp) для авторизации.",
+      dbOff: "База бейджей Turso не подключена на этом сервере.",
+      noRulesHint: "Без ссылок, @упоминаний, номеров карт и |",
+    },
+  };
+
+  const ICONS = {
+    badge: '<svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.4 4.3 1 6.1L12 16.4 6.4 19.3l1-6.1L3 8.9 9 8z"/></svg>',
+    tasks: '<svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+    admin: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    notes: '<svg viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/></svg>',
+    plugins: '<svg viewBox="0 0 24 24"><path d="M12 2v6M12 16v6M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M2 12h6M16 12h6"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  };
+
+  const state = {
+    me: null,
+    lang: "en",
+    tab: "badge",
+    badge: null,
+    draftTitle: "",
+    draftDesc: "",
+    draftIcon: "",
+    tasks: { items: [], counts: { all: 0, bug: 0, idea: 0, todo: 0, done: 0, archive: 0 }, filter: "all", page: 0, pages: 1 },
+    taskCat: "bug",
+    confirmDelId: null,
+    adminSub: "queue",
+    pending: [],
+    catalog: [],
+    holders: [],
+    holderFilter: { slug: "", kind: "", id: "", page: 0, hasMore: false },
+    notes: { items: [], pending: null },
+    plugins: { drafts: [], posts: [], sub: "drafts" },
+    models: [],
+    modal: null,
+  };
+
+  const t = () => I18N[state.lang] || I18N.en;
+
+  let toastTimer = null;
+  function toast(msg, kind = "") {
+    clearTimeout(toastTimer);
+    const root = document.getElementById("toastRoot");
+    root.innerHTML = `<div class="toast ${kind}">${esc(msg)}</div>`;
+    if (kind === "ok") haptic("success");
+    else if (kind === "err") haptic("error");
+    toastTimer = setTimeout(() => { root.innerHTML = ""; }, 2600);
+  }
+
+  async function api(path, opts = {}) {
+    const url = path.replace(/^\/api(?=\/|$)/, API_PREFIX);
+    const headers = { "x-telegram-init-data": tg?.initData || "", ...(opts.headers || {}) };
+    if (opts.body !== undefined) headers["content-type"] = "application/json";
+    const res = await fetch(url, {
+      method: opts.method || "GET",
+      headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+    const data = await res.json().catch(() => ({ ok: false, error: "bad_response" }));
+    if (!res.ok || data.ok === false) throw new Error(data.error || "request_failed");
+    return data;
+  }
+
+  const closeModal = () => setModal(null);
+  function setModal(html, onBind) {
+    state.modal = html ? { html, onBind } : null;
+    const root = document.getElementById("modalRoot");
+    if (!html) {
+      root.innerHTML = "";
+      try {
+        tg?.BackButton?.offClick?.(closeModal);
+        tg?.BackButton?.hide?.();
+      } catch {}
+      return;
+    }
+    root.innerHTML = `<div class="sheet-backdrop" id="sheetBg"><div class="sheet"><div class="sheet-handle"></div>${html}</div></div>`;
+    document.getElementById("sheetBg").onclick = (e) => { if (e.target.id === "sheetBg") setModal(null); };
+    try {
+      tg?.BackButton?.offClick?.(closeModal);
+      tg?.BackButton?.onClick?.(closeModal);
+      tg?.BackButton?.show?.();
+    } catch {}
+    onBind?.(root);
+  }
+
+  function visibleTabs() {
+    const r = state.me?.roles || {};
+    const list = [{ id: "badge" }];
+    if (r.team) list.push({ id: "tasks", count: state.tasks.counts.all });
+    if (r.review || r.catalog) list.push({ id: "admin", count: state.pending.length });
+    if (r.notes) list.push({ id: "notes" });
+    if (r.plugins) list.push({ id: "plugins" });
+    list.push({ id: "settings" });
+    return list;
+  }
+
+  function renderTabs() {
+    const nav = document.getElementById("tabbar");
+    const tabs = visibleTabs();
+    nav.hidden = false;
+    nav.innerHTML = tabs.map(tab => `
+      <button class="tab ${state.tab === tab.id ? "active" : ""}" data-tab="${tab.id}">
+        ${ICONS[tab.id]}
+        <span>${esc(t().tabs[tab.id])}</span>
+        ${tab.count > 0 ? `<span class="tab-dot">${tab.count > 99 ? "99+" : tab.count}</span>` : ""}
+      </button>
+    `).join("");
+    nav.querySelectorAll("[data-tab]").forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+  }
+
+  async function switchTab(id) {
+    haptic("select");
+    state.tab = id;
+    renderTabs();
+    renderView();
+    try {
+      if (id === "badge") await loadBadge();
+      else if (id === "tasks") await loadTasks();
+      else if (id === "admin") await loadAdmin();
+      else if (id === "notes") await loadNotes();
+      else if (id === "plugins") await loadPlugins();
+      else if (id === "settings" && state.me?.roles?.models) await loadModels();
+    } catch (e) {
+      toast(e.message, "err");
+    }
+    renderTabs();
+    renderView();
+  }
+
+  async function loadBadge() {
+    const data = await api("/api/badge/me");
+    state.badge = data;
+    if (data.state) {
+      const cleanTitle = (data.state.title || "").replace(/^[^:]{1,24}:\s*/, "");
+      if (!state.draftTitle) state.draftTitle = cleanTitle;
+      if (!state.draftDesc) state.draftDesc = data.state.description || "";
+      if (!state.draftIcon && data.state.emoji) state.draftIcon = data.state.emoji;
+    }
+  }
+
+  async function loadTasks() {
+    const q = new URLSearchParams({ filter: state.tasks.filter, page: String(state.tasks.page) });
+    const data = await api("/api/tasks?" + q);
+    state.tasks = { ...state.tasks, ...data };
+  }
+
+  async function loadAdmin() {
+    const r = state.me?.roles || {};
+    if (!r.review && r.catalog) state.adminSub = "catalog";
+    const jobs = [];
+    if (r.review) jobs.push(api("/api/badges/pending").then(d => { state.pending = d.items || []; }).catch(() => {}));
+    if (r.catalog) {
+      jobs.push(api("/api/badges/catalog").then(d => { state.catalog = d.items || []; }).catch(() => {}));
+      jobs.push(loadHolders());
+    }
+    await Promise.all(jobs);
+  }
+
+  async function loadHolders() {
+    const f = state.holderFilter;
+    const q = new URLSearchParams({ page: String(f.page) });
+    if (f.slug) q.set("slug", f.slug);
+    if (f.kind) q.set("kind", f.kind);
+    if (f.id) q.set("id", f.id);
+    const data = await api("/api/badges/holders?" + q);
+    state.holders = data.items || [];
+    state.holderFilter.hasMore = Boolean(data.hasMore);
+  }
+
+  async function loadNotes() {
+    state.notes = await api("/api/notes");
+  }
+
+  async function loadPlugins() {
+    const data = await api("/api/plugins");
+    state.plugins = { ...state.plugins, drafts: data.drafts || [], posts: data.posts || [] };
+  }
+
+  async function loadModels() {
+    const data = await api("/api/settings/models");
+    state.models = data.models || [];
+  }
+
+  function renderBadgeTab() {
+    const L = t();
+    const u = state.me.user;
+    const b = state.badge;
+    if (!b) return `<div class="skeleton"></div><div class="skeleton"></div>`;
+    if (!b.configured) return `<div class="card"><div class="empty">${esc(L.dbOff)}</div></div>`;
+
+    const st = b.state;
+    const rev = b.review;
+    const cents = st?.cents;
+    const active = Boolean(st?.clear && st?.ready);
+    const canCustom = active && (cents == null || cents >= 100);
+    const isBasicOnly = active && cents != null && cents >= 1 && cents < 100;
+    const isPending = rev?.status === "pending" && rev?.delivery !== "failed";
+
+    const statusPill = st?.visible
+      ? `<span class="pill success">${esc(L.statusActive)}</span>`
+      : isPending
+        ? `<span class="pill warn">${esc(L.statusPending)}</span>`
+        : active
+          ? `<span class="pill accent">${esc(L.statusHidden)}</span>`
+          : `<span class="pill">${esc(L.statusInactive)}</span>`;
+
+    const initials = (u.first_name || "U").slice(0, 1).toUpperCase();
+    const previewTitle = canCustom && state.draftTitle.trim()
+      ? `${L.supporter}: ${state.draftTitle.trim()}`
+      : (st?.title || L.supporter);
+    const previewDesc = canCustom && state.draftDesc.trim()
+      ? state.draftDesc.trim()
+      : (st?.description || L.aboutBody);
+    const pct = cents == null ? (active ? 100 : 0) : Math.min(100, Math.round((cents / 100) * 100));
+
+    return `
+      <div class="profile-preview">
+        <div class="card-head" style="margin-bottom:12px">
+          <div class="profile-row">
+            <div class="avatar">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" />` : esc(initials)}</div>
+            <div>
+              <div class="profile-name">
+                <span>${esc(u.first_name)}${u.last_name ? " " + esc(u.last_name) : ""}</span>
+                <span class="badge-chip" id="liveBadgeTitle">✦ ${esc(previewTitle)}</span>
+              </div>
+              <div class="muted">${u.username ? "@" + esc(u.username) : "ID " + u.id}</div>
+            </div>
+          </div>
+          ${statusPill}
+        </div>
+        <div class="preview-desc" id="liveBadgeDesc">${esc(previewDesc)}</div>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span>${esc(L.progressLabel)}: <b class="mono">${cents == null ? (active ? L.unlimited : "$0.00") : fmtCents(cents)}</b></span>
+            <span>${st?.expires ? esc(L.expires) + " " + fmtDate(st.expires) : (active ? esc(L.unlimited) : "$1.00 = ✦")}</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        </div>
+      </div>
+
+      ${canCustom ? `
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">${esc(L.customUnlocked)}</h3>
+          <span class="pill accent">✦ 50y</span>
+        </div>
+        <label class="field">
+          <div class="field-head"><span>${esc(L.titleLabel)}</span><span class="mono" id="cntTitle">${[...state.draftTitle].length}/32</span></div>
+          <input type="text" id="inBadgeTitle" maxlength="32" value="${esc(state.draftTitle)}" placeholder="${esc(L.titlePh)}" />
+        </label>
+        <label class="field">
+          <div class="field-head"><span>${esc(L.descLabel)}</span><span class="mono" id="cntDesc">${[...state.draftDesc].length}/160</span></div>
+          <textarea id="inBadgeDesc" maxlength="160" placeholder="${esc(L.descPh)}">${esc(state.draftDesc)}</textarea>
+        </label>
+        <div class="muted" style="margin:-4px 0 10px;font-size:12px">${esc(L.noRulesHint)}</div>
+        ${(b.icons || []).length ? `
+          <div class="field-head"><span>${esc(L.iconLabel)}</span></div>
+          <div class="icon-grid">
+            <button type="button" class="icon-opt ${!state.draftIcon ? "active" : ""}" data-icon="">✦ ${esc(L.iconDefault)}</button>
+            ${b.icons.map((id, i) => `<button type="button" class="icon-opt ${state.draftIcon === id ? "active" : ""}" data-icon="${esc(id)}">#${i + 1} · ${esc(id.slice(-4))}</button>`).join("")}
+          </div>
+        ` : ""}
+        <div class="row">
+          <button class="btn primary grow" id="btnPublishCustom">${esc(L.publish)}</button>
+          ${st?.visible ? `<button class="btn danger" id="btnHideBadge">${esc(L.hide)}</button>` : ""}
+        </div>
+      </div>` : ""}
+
+      ${isBasicOnly ? `
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">${esc(L.basicTier)}</h3>
+          <span class="pill accent">♡ ${fmtCents(cents)}</span>
+        </div>
+        <div class="row">
+          ${!st?.visible ? `<button class="btn primary grow" id="btnPublishBasic">${esc(L.publishBasic)}</button>` : ""}
+          ${st?.visible ? `<button class="btn danger grow" id="btnHideBadge">${esc(L.hide)}</button>` : ""}
+        </div>
+      </div>` : ""}
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">${esc(L.aboutTitle)}</h3>
+        </div>
+        <p class="muted" style="margin:0 0 12px">${esc(L.aboutBody)}</p>
+        <div class="grid2">
+          <button class="btn primary" id="btnDonate">♡ ${esc(L.donate)}</button>
+          <button class="btn ${isPending ? "" : "success"}" id="btnApply" ${!b.canApply || isPending ? "disabled" : ""}>
+            ${esc(isPending ? L.statusPending : (active ? L.addMore : L.apply))}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindBadgeTab() {
+    const L = t();
+    const inT = document.getElementById("inBadgeTitle");
+    const inD = document.getElementById("inBadgeDesc");
+    if (inT) {
+      inT.oninput = () => {
+        state.draftTitle = inT.value;
+        document.getElementById("cntTitle").textContent = `${[...inT.value].length}/32`;
+        document.getElementById("liveBadgeTitle").textContent = `✦ ${L.supporter}${inT.value.trim() ? ": " + inT.value.trim() : ""}`;
+      };
+    }
+    if (inD) {
+      inD.oninput = () => {
+        state.draftDesc = inD.value;
+        document.getElementById("cntDesc").textContent = `${[...inD.value].length}/160`;
+        document.getElementById("liveBadgeDesc").textContent = inD.value.trim() || L.aboutBody;
+      };
+    }
+    document.querySelectorAll("[data-icon]").forEach(btn => {
+      btn.onclick = () => {
+        haptic("select");
+        state.draftIcon = btn.dataset.icon || "";
+        renderView();
+      };
+    });
+    const pubCustom = document.getElementById("btnPublishCustom");
+    if (pubCustom) {
+      pubCustom.onclick = async () => {
+        pubCustom.disabled = true;
+        try {
+          await api("/api/badge/publish", {
+            method: "POST",
+            body: {
+              revision: state.badge.state.revision,
+              title: state.draftTitle,
+              description: state.draftDesc,
+              icon: state.draftIcon || undefined,
+            },
+          });
+          toast(L.saved, "ok");
+          await loadBadge();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+        finally { pubCustom.disabled = false; }
+      };
+    }
+    const pubBasic = document.getElementById("btnPublishBasic");
+    if (pubBasic) {
+      pubBasic.onclick = async () => {
+        pubBasic.disabled = true;
+        try {
+          await api("/api/badge/publish-basic", { method: "POST", body: { revision: state.badge.state.revision } });
+          toast(L.saved, "ok");
+          await loadBadge();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+        finally { pubBasic.disabled = false; }
+      };
+    }
+    const hideBtn = document.getElementById("btnHideBadge");
+    if (hideBtn) {
+      hideBtn.onclick = async () => {
+        hideBtn.disabled = true;
+        try {
+          await api("/api/badge/hide", { method: "POST", body: { revision: state.badge.state.revision } });
+          toast(L.updated, "ok");
+          await loadBadge();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+        finally { hideBtn.disabled = false; }
+      };
+    }
+    const donateBtn = document.getElementById("btnDonate");
+    if (donateBtn) donateBtn.onclick = () => { haptic("light"); openUrl(state.badge.donateUrl); };
+    const applyBtn = document.getElementById("btnApply");
+    if (applyBtn) {
+      applyBtn.onclick = () => {
+        haptic("light");
+        setModal(`
+          <h3 class="card-title" style="margin-bottom:10px">${esc(L.applyTitle)}</h3>
+          <label class="field">
+            <textarea id="applyMsg" maxlength="1000" placeholder="${esc(L.applyPh)}"></textarea>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="applyConsent" />
+            <span>${esc(L.applyConsent)}</span>
+          </label>
+          <div class="grid2">
+            <button class="btn" id="applyCancel">${esc(L.cancel)}</button>
+            <button class="btn primary" id="applySend" disabled>${esc(L.send)}</button>
+          </div>
+        `, () => {
+          const msgEl = document.getElementById("applyMsg");
+          const cEl = document.getElementById("applyConsent");
+          const sendEl = document.getElementById("applySend");
+          const sync = () => { sendEl.disabled = !(cEl.checked && msgEl.value.trim()); };
+          msgEl.oninput = sync; cEl.onchange = sync;
+          document.getElementById("applyCancel").onclick = () => setModal(null);
+          sendEl.onclick = async () => {
+            sendEl.disabled = true;
+            try {
+              await api("/api/badge/apply", { method: "POST", body: { consent: true, message: msgEl.value.trim() } });
+              setModal(null);
+              toast(L.sent, "ok");
+              await loadBadge();
+              renderView();
+            } catch (e) { toast(e.message, "err"); sendEl.disabled = false; }
+          };
+        });
+      };
+    }
+  }
+
+  function renderTasksTab() {
+    const L = t();
+    const c = state.tasks.counts;
+    const filters = [
+      ["all", L.tasksAll, c.all],
+      ["bug", "🐞 " + L.tasksBug, c.bug],
+      ["idea", "💡 " + L.tasksIdea, c.idea],
+      ["todo", "✓ " + L.tasksTodo, c.todo],
+      ["done", L.tasksDone, c.done],
+      ["archive", L.tasksArchive, c.archive],
+    ];
+    const catMeta = { bug: ["🐞", "danger"], idea: ["💡", "warn"], todo: ["✓", "accent"] };
+    return `
+      <div class="card">
+        <div class="chips" style="margin-bottom:8px">
+          ${[["bug", "🐞 " + L.tasksBug], ["idea", "💡 " + L.tasksIdea], ["todo", "✓ " + L.tasksTodo]].map(([k, lbl]) => `
+            <button type="button" class="chip ${state.taskCat === k ? "active" : ""}" data-new-cat="${k}">${esc(lbl)}</button>
+          `).join("")}
+        </div>
+        <div class="row">
+          <input type="text" class="grow" id="inTaskText" maxlength="500" placeholder="${esc(L.taskPh)}" />
+          <button class="btn primary" id="btnAddTask">+ ${esc(L.add)}</button>
+        </div>
+        <input type="text" id="inTaskLink" style="margin-top:8px;font-size:13px;padding:8px 10px" placeholder="${esc(L.taskLinkPh)}" />
+      </div>
+
+      <div class="chips">
+        ${filters.map(([k, lbl, n]) => `
+          <button class="chip ${state.tasks.filter === k ? "active" : ""}" data-tfilter="${k}">
+            ${esc(lbl)} <span class="cnt">${n}</span>
+          </button>
+        `).join("")}
+      </div>
+
+      <div class="card">
+        ${!state.tasks.items.length ? `<div class="empty">${esc(L.emptyTasks)}</div>` : state.tasks.items.map(item => {
+          const [ico, cls] = catMeta[item.category] || catMeta.todo;
+          const isDelConfirm = state.confirmDelId === item.id;
+          return `
+            <div class="item">
+              <div class="item-top">
+                <span class="pill ${cls}">${ico} ${esc(item.category)}</span>
+                <span class="muted mono">#${item.id}</span>
+              </div>
+              <div class="item-text">${esc(item.text)}</div>
+              ${item.quote ? `<div class="item-quote">${esc(item.quote)}</div>` : ""}
+              <div class="item-actions">
+                <button class="btn sm ${item.status === "done" ? "" : "success"}" data-tstatus="${item.id}:${item.status === "done" ? "pending" : "done"}">
+                  ${esc(item.status === "done" ? L.reopen : L.done)}
+                </button>
+                <button class="btn sm" data-tstatus="${item.id}:${item.status === "archive" ? "pending" : "archive"}">
+                  ${esc(item.status === "archive" ? L.reopen : L.archive)}
+                </button>
+                <button class="btn sm" data-tcat="${item.id}:${item.category === "bug" ? "idea" : item.category === "idea" ? "todo" : "bug"}">⇄</button>
+                ${item.source_url ? `<button class="btn sm" data-openurl="${esc(item.source_url)}">↗ ${esc(item.source_label || "link")}</button>` : ""}
+                <button class="btn sm danger" data-tdel="${item.id}">${esc(isDelConfirm ? L.confirmDel : L.del)}</button>
+              </div>
+            </div>
+          `;
+        }).join("")}
+        ${state.tasks.pages > 1 ? `
+          <div class="row" style="justify-content:space-between;margin-top:10px">
+            <button class="btn sm" id="tPrev" ${state.tasks.page <= 0 ? "disabled" : ""}>‹</button>
+            <span class="muted mono">${state.tasks.page + 1} / ${state.tasks.pages}</span>
+            <button class="btn sm" id="tNext" ${state.tasks.page + 1 >= state.tasks.pages ? "disabled" : ""}>›</button>
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
+  function bindTasksTab() {
+    const L = t();
+    document.querySelectorAll("[data-new-cat]").forEach(b => {
+      b.onclick = () => { haptic("select"); state.taskCat = b.dataset.newCat; renderView(); };
+    });
+    const addTask = async () => {
+      const inp = document.getElementById("inTaskText");
+      const linkInp = document.getElementById("inTaskLink");
+      const text = inp.value.trim();
+      if (!text) return;
+      try {
+        await api("/api/tasks", {
+          method: "POST",
+          body: { text, category: state.taskCat, sourceUrl: linkInp.value.trim() || undefined },
+        });
+        inp.value = ""; linkInp.value = "";
+        toast(L.saved, "ok");
+        state.tasks.page = 0;
+        await loadTasks();
+        renderTabs();
+        renderView();
+      } catch (e) { toast(e.message, "err"); }
+    };
+    document.getElementById("btnAddTask").onclick = addTask;
+    document.getElementById("inTaskText").onkeydown = (e) => { if (e.key === "Enter") addTask(); };
+    document.querySelectorAll("[data-tfilter]").forEach(b => {
+      b.onclick = async () => {
+        haptic("select");
+        state.tasks.filter = b.dataset.tfilter;
+        state.tasks.page = 0;
+        state.confirmDelId = null;
+        await loadTasks();
+        renderView();
+      };
+    });
+    document.querySelectorAll("[data-tstatus]").forEach(b => {
+      b.onclick = async () => {
+        const [id, status] = b.dataset.tstatus.split(":");
+        try {
+          await api("/api/tasks/" + id, { method: "PATCH", body: { status } });
+          toast(L.updated, "ok");
+          await loadTasks();
+          renderTabs();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    document.querySelectorAll("[data-tcat]").forEach(b => {
+      b.onclick = async () => {
+        const [id, category] = b.dataset.tcat.split(":");
+        try {
+          await api("/api/tasks/" + id, { method: "PATCH", body: { category } });
+          haptic("light");
+          await loadTasks();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    document.querySelectorAll("[data-openurl]").forEach(b => {
+      b.onclick = () => openUrl(b.dataset.openurl);
+    });
+    document.querySelectorAll("[data-tdel]").forEach(b => {
+      b.onclick = async () => {
+        const id = Number(b.dataset.tdel);
+        if (state.confirmDelId !== id) {
+          haptic("light");
+          state.confirmDelId = id;
+          renderView();
+          return;
+        }
+        state.confirmDelId = null;
+        try {
+          await api("/api/tasks/" + id, { method: "DELETE" });
+          toast(L.updated, "ok");
+          await loadTasks();
+          renderTabs();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    const prev = document.getElementById("tPrev");
+    const next = document.getElementById("tNext");
+    if (prev) prev.onclick = async () => { state.tasks.page--; await loadTasks(); renderView(); };
+    if (next) next.onclick = async () => { state.tasks.page++; await loadTasks(); renderView(); };
+  }
+
+  function renderAdminTab() {
+    const L = t();
+    const r = state.me.roles;
+    if (!state.me.badgeConfigured) return `<div class="card"><div class="empty">${esc(L.dbOff)}</div></div>`;
+    return `
+      ${r.review && r.catalog ? `
+      <div class="segmented">
+        <button class="${state.adminSub === "queue" ? "active" : ""}" data-asub="queue">${esc(L.queue)} (${state.pending.length})</button>
+        <button class="${state.adminSub === "catalog" ? "active" : ""}" data-asub="catalog">${esc(L.catalog)}</button>
+      </div>` : ""}
+
+      ${state.adminSub === "queue" && r.review ? `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(L.queue)}</h3>
+            <button class="btn sm" id="btnRefreshAdmin">${esc(L.refresh)}</button>
+          </div>
+          ${!state.pending.length ? `<div class="empty">${esc(L.emptyQueue)}</div>` : state.pending.map(rev => `
+            <div class="item">
+              <div class="item-top">
+                <span class="mono" style="font-weight:700">${rev.userId}</span>
+                <span class="pill warn">${esc(rev.delivery)} · ${esc(rev.locale)}</span>
+              </div>
+              <div class="muted mono" style="margin:4px 0 10px">${esc(rev.id)} · ${fmtDate(rev.createdAt)}</div>
+              <div class="row" style="margin-bottom:8px">
+                <button class="btn sm success" data-app1="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approve1)}</button>
+                <input type="text" class="grow" id="amt_${esc(rev.id)}" placeholder="${esc(L.amountPh)}" style="padding:6px 10px;font-size:13px" />
+                <button class="btn sm primary" data-appc="${esc(rev.id)}" ${rev.delivery !== "delivered" ? "disabled" : ""}>${esc(L.approveCustom)}</button>
+              </div>
+              <div class="row">
+                <input type="text" class="grow" id="rsn_${esc(rev.id)}" placeholder="${esc(L.reasonPh)}" style="padding:6px 10px;font-size:13px" />
+                <button class="btn sm danger" data-dec="${esc(rev.id)}" ${!rev.canDecline ? "disabled" : ""}>${esc(L.decline)}</button>
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 class="card-title">${esc(L.manualGrant)}</h3></div>
+          <div class="row">
+            <input type="number" class="grow" id="manualUid" placeholder="${esc(L.userIdPh)}" />
+            <button class="btn sm success" id="btnManualApprove">${esc(L.grantBtn)}</button>
+            <button class="btn sm danger" id="btnManualRevoke">${esc(L.revokeBtn)}</button>
+          </div>
+        </div>
+      ` : ""}
+
+      ${state.adminSub === "catalog" && r.catalog ? `
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">${esc(L.catalog)}</h3>
+            <button class="btn sm primary" id="btnOpenAssign">+ ${esc(L.assignBadge)}</button>
+          </div>
+          <div class="row" style="margin-bottom:10px">
+            <input type="text" class="grow" id="inHolderId" value="${esc(state.holderFilter.id)}" placeholder="${esc(L.searchIdPh)}" />
+            <button class="btn sm" id="btnSearchHolder">⌕</button>
+          </div>
+          <div class="chips">
+            <button class="chip ${!state.holderFilter.kind && !state.holderFilter.slug ? "active" : ""}" data-hkind="">${esc(L.allHolders)}</button>
+            <button class="chip ${state.holderFilter.kind === "user" ? "active" : ""}" data-hkind="user">${esc(L.users)}</button>
+            <button class="chip ${state.holderFilter.kind === "chat" ? "active" : ""}" data-hkind="chat">${esc(L.chats)}</button>
+            ${state.catalog.map(b => `
+              <button class="chip ${state.holderFilter.slug === b.slug ? "active" : ""}" data-hslug="${esc(b.slug)}">
+                ${esc(b.title)} <span class="cnt">${b.count}</span>
+              </button>
+            `).join("")}
+          </div>
+          ${!state.holders.length ? `<div class="empty">${esc(L.emptyHolders)}</div>` : state.holders.map(h => `
+            <div class="item">
+              <div class="item-top">
+                <div>
+                  <span class="mono" style="font-weight:700">${h.entity_id}</span>
+                  <span class="pill" style="margin-left:6px">${esc(h.kind)}</span>
+                </div>
+                <span class="pill accent">${esc(h.title)}</span>
+              </div>
+              <div class="muted" style="margin:6px 0">${h.expires == null ? esc(L.unlimited) : esc(L.expires) + " " + fmtDate(h.expires)}${h.note ? " · " + esc(h.note) : ""}</div>
+              ${!(h.badge_slug === "supporter" || h.badge_slug.startsWith("supporter-")) ? `
+                <button class="btn sm danger" data-rmholder="${h.entity_id}:${esc(h.kind)}">${esc(L.remove)}</button>
+              ` : ""}
+            </div>
+          `).join("")}
+          ${(state.holderFilter.page > 0 || state.holderFilter.hasMore) ? `
+            <div class="row" style="justify-content:space-between;margin-top:10px">
+              <button class="btn sm" id="hPrev" ${state.holderFilter.page <= 0 ? "disabled" : ""}>‹</button>
+              <span class="muted mono">${state.holderFilter.page + 1}</span>
+              <button class="btn sm" id="hNext" ${!state.holderFilter.hasMore ? "disabled" : ""}>›</button>
+            </div>
+          ` : ""}
+        </div>
+      ` : ""}
+    `;
+  }
+
+  function bindAdminTab() {
+    const L = t();
+    document.querySelectorAll("[data-asub]").forEach(b => {
+      b.onclick = () => { haptic("select"); state.adminSub = b.dataset.asub; renderView(); };
+    });
+    const refBtn = document.getElementById("btnRefreshAdmin");
+    if (refBtn) refBtn.onclick = async () => { await loadAdmin(); renderTabs(); renderView(); };
+
+    document.querySelectorAll("[data-app1]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api(`/api/badges/pending/${b.dataset.app1}/approve`, { method: "POST", body: { cents: 100 } });
+          toast(L.saved, "ok");
+          await loadAdmin(); renderTabs(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    document.querySelectorAll("[data-appc]").forEach(b => {
+      b.onclick = async () => {
+        const id = b.dataset.appc;
+        const amount = document.getElementById("amt_" + id)?.value?.trim() || "";
+        if (!amount) return;
+        try {
+          await api(`/api/badges/pending/${id}/approve`, { method: "POST", body: { amount } });
+          toast(L.saved, "ok");
+          await loadAdmin(); renderTabs(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    document.querySelectorAll("[data-dec]").forEach(b => {
+      b.onclick = async () => {
+        const id = b.dataset.dec;
+        const reason = document.getElementById("rsn_" + id)?.value?.trim() || "";
+        try {
+          await api(`/api/badges/pending/${id}/decline`, { method: "POST", body: { reason } });
+          toast(L.updated, "ok");
+          await loadAdmin(); renderTabs(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    const mApp = document.getElementById("btnManualApprove");
+    if (mApp) mApp.onclick = async () => {
+      const userId = Number(document.getElementById("manualUid").value);
+      try {
+        await api("/api/badges/manual-approve", { method: "POST", body: { userId } });
+        toast(L.saved, "ok");
+        document.getElementById("manualUid").value = "";
+        await loadAdmin(); renderView();
+      } catch (e) { toast(e.message, "err"); }
+    };
+    const mRev = document.getElementById("btnManualRevoke");
+    if (mRev) mRev.onclick = async () => {
+      const userId = Number(document.getElementById("manualUid").value);
+      try {
+        await api("/api/badges/manual-revoke", { method: "POST", body: { userId } });
+        toast(L.updated, "ok");
+        document.getElementById("manualUid").value = "";
+        await loadAdmin(); renderView();
+      } catch (e) { toast(e.message, "err"); }
+    };
+
+    const searchFn = async () => {
+      state.holderFilter.id = document.getElementById("inHolderId").value.trim();
+      state.holderFilter.page = 0;
+      try { await loadHolders(); renderView(); } catch (e) { toast(e.message, "err"); }
+    };
+    const sb = document.getElementById("btnSearchHolder");
+    if (sb) {
+      sb.onclick = searchFn;
+      document.getElementById("inHolderId").onkeydown = (e) => { if (e.key === "Enter") searchFn(); };
+    }
+    document.querySelectorAll("[data-hkind]").forEach(b => {
+      b.onclick = async () => {
+        haptic("select");
+        state.holderFilter.kind = b.dataset.hkind;
+        if (!b.dataset.hkind) state.holderFilter.slug = "";
+        state.holderFilter.page = 0;
+        await loadHolders(); renderView();
+      };
+    });
+    document.querySelectorAll("[data-hslug]").forEach(b => {
+      b.onclick = async () => {
+        haptic("select");
+        state.holderFilter.slug = state.holderFilter.slug === b.dataset.hslug ? "" : b.dataset.hslug;
+        state.holderFilter.page = 0;
+        await loadHolders(); renderView();
+      };
+    });
+    document.querySelectorAll("[data-rmholder]").forEach(b => {
+      b.onclick = async () => {
+        const [entityId, kind] = b.dataset.rmholder.split(":");
+        try {
+          await api("/api/badges/assign", { method: "DELETE", body: { entityId: Number(entityId), kind } });
+          toast(L.updated, "ok");
+          await loadAdmin(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    const hPrev = document.getElementById("hPrev");
+    const hNext = document.getElementById("hNext");
+    if (hPrev) hPrev.onclick = async () => { state.holderFilter.page--; await loadHolders(); renderView(); };
+    if (hNext) hNext.onclick = async () => { state.holderFilter.page++; await loadHolders(); renderView(); };
+
+    const openAssign = document.getElementById("btnOpenAssign");
+    if (openAssign) {
+      openAssign.onclick = () => {
+        const assignable = state.catalog.filter(b => b.enabled && b.slug !== "supporter" && !b.slug.startsWith("supporter-"));
+        setModal(`
+          <h3 class="card-title" style="margin-bottom:12px">${esc(L.assignBadge)}</h3>
+          <label class="field"><input type="number" id="asEntityId" placeholder="${esc(L.searchIdPh)}" /></label>
+          <div class="grid2" style="margin-bottom:10px">
+            <select id="asKind"><option value="user">user</option><option value="chat">chat</option></select>
+            <select id="asSlug">${assignable.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join("")}</select>
+          </div>
+          <label class="field"><input type="text" id="asNote" maxlength="200" placeholder="${esc(L.notePh)}" /></label>
+          <div class="grid2">
+            <button class="btn" id="asCancel">${esc(L.cancel)}</button>
+            <button class="btn primary" id="asSubmit">${esc(L.save)}</button>
+          </div>
+        `, () => {
+          document.getElementById("asCancel").onclick = () => setModal(null);
+          document.getElementById("asSubmit").onclick = async () => {
+            try {
+              await api("/api/badges/assign", {
+                method: "POST",
+                body: {
+                  entityId: Number(document.getElementById("asEntityId").value),
+                  kind: document.getElementById("asKind").value,
+                  slug: document.getElementById("asSlug").value,
+                  note: document.getElementById("asNote").value.trim() || undefined,
+                },
+              });
+              setModal(null);
+              toast(L.saved, "ok");
+              await loadAdmin(); renderView();
+            } catch (e) { toast(e.message, "err"); }
+          };
+        });
+      };
+    }
+  }
+
+  function renderNotesTab() {
+    const L = t();
+    return `
+      ${state.notes.pending ? `
+      <div class="card" style="border-color:rgba(245,166,35,0.45)">
+        <div class="row" style="justify-content:space-between">
+          <div><b>${esc(L.pendingCapture)}:</b> <span class="mono">#${esc(state.notes.pending.name)}</span> (${esc(state.notes.pending.action)})</div>
+          <button class="btn sm danger" id="btnCancelPending">${esc(L.cancel)}</button>
+        </div>
+      </div>` : ""}
+
+      <div class="card">
+        <label class="field"><input type="text" id="inNoteName" maxlength="32" placeholder="${esc(L.noteNamePh)}" /></label>
+        <label class="field"><textarea id="inNoteText" maxlength="4000" placeholder="${esc(L.noteTextPh)}"></textarea></label>
+        <div class="grid2">
+          <button class="btn primary" id="btnSaveTextNote">${esc(L.saveTextNote)}</button>
+          <button class="btn" id="btnCaptureChat">${esc(L.captureChat)}</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">${esc(L.notesTitle)}</h3>
+          <span class="pill">${state.notes.items.length}</span>
+        </div>
+        ${!state.notes.items.length ? `<div class="empty">${esc(L.emptyNotes)}</div>` : `
+          <div class="note-grid">
+            ${state.notes.items.map(n => `
+              <span class="note-pill">
+                <span class="mono">#${esc(n)}</span>
+                <button data-picknote="${esc(n)}" title="edit">✎</button>
+                <button data-delnote="${esc(n)}" title="delete">✕</button>
+              </span>
+            `).join("")}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function bindNotesTab() {
+    const L = t();
+    const cancelP = document.getElementById("btnCancelPending");
+    if (cancelP) cancelP.onclick = async () => { await api("/api/notes/pending", { method: "DELETE" }); await loadNotes(); renderView(); };
+    document.getElementById("btnSaveTextNote").onclick = async () => {
+      const name = document.getElementById("inNoteName").value.trim().replace(/^#/, "");
+      const text = document.getElementById("inNoteText").value.trim();
+      try {
+        await api("/api/notes/text", { method: "POST", body: { name, text } });
+        document.getElementById("inNoteName").value = "";
+        document.getElementById("inNoteText").value = "";
+        toast(L.saved, "ok");
+        await loadNotes(); renderView();
+      } catch (e) { toast(e.message, "err"); }
+    };
+    document.getElementById("btnCaptureChat").onclick = async () => {
+      const name = document.getElementById("inNoteName").value.trim().replace(/^#/, "");
+      const exists = state.notes.items.includes(name.toLowerCase());
+      try {
+        await api("/api/notes/prepare", { method: "POST", body: { name, action: exists ? "edit" : "create" } });
+        toast(L.pendingCapture + " #" + name, "ok");
+        await loadNotes(); renderView();
+        tg?.close?.();
+      } catch (e) { toast(e.message, "err"); }
+    };
+    document.querySelectorAll("[data-picknote]").forEach(b => {
+      b.onclick = () => {
+        haptic("select");
+        document.getElementById("inNoteName").value = b.dataset.picknote;
+        document.getElementById("inNoteText").focus();
+      };
+    });
+    document.querySelectorAll("[data-delnote]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/notes/" + encodeURIComponent(b.dataset.delnote), { method: "DELETE" });
+          toast(L.updated, "ok");
+          await loadNotes(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+  }
+
+  function renderPluginsTab() {
+    const L = t();
+    const riskCls = (r) => r === "high" || r === "critical" ? "danger" : r === "medium" ? "warn" : "success";
+    return `
+      <div class="segmented">
+        <button class="${state.plugins.sub === "drafts" ? "active" : ""}" data-psub="drafts">${esc(L.drafts)} (${state.plugins.drafts.length})</button>
+        <button class="${state.plugins.sub === "posts" ? "active" : ""}" data-psub="posts">${esc(L.published)} (${state.plugins.posts.length})</button>
+      </div>
+      <div class="card">
+        ${state.plugins.sub === "drafts"
+          ? (!state.plugins.drafts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : state.plugins.drafts.map(d => `
+              <div class="item">
+                <div class="item-top">
+                  <div><b>${esc(d.name || d.plugin_id)}</b> <span class="muted mono">v${esc(d.version)}</span></div>
+                  ${d.ai_risk ? `<span class="pill ${riskCls(d.ai_risk)}">${esc(d.ai_risk)}</span>` : `<span class="pill">${esc(d.status || "draft")}</span>`}
+                </div>
+                <div class="muted" style="margin:4px 0">${esc(d.author || "—")} · ${fmtSize(d.size)} · <span class="mono">${esc((d.sha256 || "").slice(0, 10))}</span></div>
+                ${d.description ? `<div class="item-text">${esc(d.description.slice(0, 220))}</div>` : ""}
+                ${d.grants?.length ? `<div class="row" style="margin-bottom:8px">${d.grants.slice(0, 6).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>` : ""}
+                ${state.me.roles.pluginOwner ? `<button class="btn sm danger" data-deldraft="${d.id}">${esc(L.del)}</button>` : ""}
+              </div>
+            `).join(""))
+          : (!state.plugins.posts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : state.plugins.posts.map(p => `
+              <div class="item">
+                <div class="item-top">
+                  <div><b>${esc(p.name || p.plugin_id)}</b> <span class="muted mono">v${esc(p.version)}</span></div>
+                  <button class="btn sm" data-openurl="${esc(p.post_link)}">↗</button>
+                </div>
+                <div class="muted mono">${esc(p.plugin_id)}${p.published_at ? " · " + esc(p.published_at.slice(0, 10)) : ""}</div>
+              </div>
+            `).join(""))
+        }
+      </div>
+    `;
+  }
+
+  function bindPluginsTab() {
+    const L = t();
+    document.querySelectorAll("[data-psub]").forEach(b => {
+      b.onclick = () => { haptic("select"); state.plugins.sub = b.dataset.psub; renderView(); };
+    });
+    document.querySelectorAll("[data-openurl]").forEach(b => { b.onclick = () => openUrl(b.dataset.openurl); });
+    document.querySelectorAll("[data-deldraft]").forEach(b => {
+      b.onclick = async () => {
+        try {
+          await api("/api/plugins/" + b.dataset.deldraft, { method: "DELETE" });
+          toast(L.updated, "ok");
+          await loadPlugins(); renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+  }
+
+  function renderSettingsTab() {
+    const L = t();
+    const r = state.me.roles;
+    const roleList = Object.entries(r).filter(([, v]) => v).map(([k]) => k);
+    return `
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">${esc(L.language)}</h3></div>
+        <div class="segmented" style="margin-bottom:0">
+          ${[["uk", "Українська"], ["en", "English"], ["ru", "Русский"]].map(([k, lbl]) => `
+            <button class="${state.lang === k ? "active" : ""}" data-lang="${k}">${lbl}</button>
+          `).join("")}
+        </div>
+      </div>
+
+      ${r.models ? `
+      <div class="card">
+        <div class="card-head"><h3 class="card-title">${esc(L.models)}</h3></div>
+        <p class="muted" style="margin:0 0 10px">${esc(L.modelsHint)}</p>
+        <label class="field"><textarea id="inModels">${esc(state.models.join(", "))}</textarea></label>
+        <button class="btn primary block" id="btnSaveModels">${esc(L.save)}</button>
+      </div>` : ""}
+
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">${esc(L.account)}</h3>
+          <button class="btn sm mono" id="btnCopyId">ID ${state.me.user.id}</button>
+        </div>
+        <div class="row">
+          ${roleList.length ? roleList.map(k => `<span class="pill accent">${esc(k)}</span>`).join("") : `<span class="pill">user</span>`}
+          ${state.me.dev ? `<span class="pill warn">dev</span>` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindSettingsTab() {
+    const L = t();
+    document.querySelectorAll("[data-lang]").forEach(b => {
+      b.onclick = async () => {
+        const lang = b.dataset.lang;
+        if (lang === state.lang) return;
+        haptic("select");
+        try {
+          await api("/api/settings/lang", { method: "PUT", body: { lang } });
+          state.lang = lang;
+          toast(I18N[lang].saved, "ok");
+          renderTabs();
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    });
+    const saveModels = document.getElementById("btnSaveModels");
+    if (saveModels) {
+      saveModels.onclick = async () => {
+        try {
+          const data = await api("/api/settings/models", {
+            method: "PUT",
+            body: { models: document.getElementById("inModels").value },
+          });
+          state.models = data.models;
+          toast(L.saved, "ok");
+          renderView();
+        } catch (e) { toast(e.message, "err"); }
+      };
+    }
+    const copyBtn = document.getElementById("btnCopyId");
+    if (copyBtn) copyBtn.onclick = () => {
+      navigator.clipboard?.writeText(String(state.me.user.id)).catch(() => {});
+      toast(L.copied, "ok");
+    };
+  }
+
+  function renderView() {
+    const el = document.getElementById("view");
+    if (!state.me) return;
+    if (state.tab === "badge") { el.innerHTML = renderBadgeTab(); bindBadgeTab(); }
+    else if (state.tab === "tasks") { el.innerHTML = renderTasksTab(); bindTasksTab(); }
+    else if (state.tab === "admin") { el.innerHTML = renderAdminTab(); bindAdminTab(); }
+    else if (state.tab === "notes") { el.innerHTML = renderNotesTab(); bindNotesTab(); }
+    else if (state.tab === "plugins") { el.innerHTML = renderPluginsTab(); bindPluginsTab(); }
+    else if (state.tab === "settings") { el.innerHTML = renderSettingsTab(); bindSettingsTab(); }
+  }
+
+  async function boot() {
+    try {
+      const me = await api("/api/me");
+      state.me = me;
+      state.lang = me.lang || "en";
+      document.getElementById("userSub").textContent = me.user.username ? "@" + me.user.username : me.user.first_name;
+      const roleLabel = me.roles.review || me.roles.notes ? "Owner" : me.roles.catalog ? "Admin" : me.roles.team ? "Team" : "entinyGram";
+      document.getElementById("roleBadge").textContent = roleLabel;
+
+      const jobs = [loadBadge()];
+      if (me.roles.team) jobs.push(loadTasks().catch(() => {}));
+      if (me.roles.review) jobs.push(api("/api/badges/pending").then(d => { state.pending = d.items || []; }).catch(() => {}));
+      await Promise.all(jobs);
+      renderTabs();
+      renderView();
+    } catch (e) {
+      document.getElementById("userSub").textContent = "Offline";
+      document.getElementById("view").innerHTML = `<div class="card"><div class="empty">${esc(t().authErr)}<div class="muted mono" style="margin-top:8px">${esc(e.message)}</div></div></div>`;
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
