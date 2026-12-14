@@ -40,7 +40,7 @@ export function readBotConfig(env: BotEnv = readBotEnv()) {
     .slice(0, 48);
 
   const devRaw = env.WEBAPP_DEV_USER_ID?.trim();
-  const webAppDevUserId = devRaw && /^\d+$/.test(devRaw) ? Number(devRaw) : undefined;
+  const webAppDevUserId = !env.VERCEL && devRaw && /^\d+$/.test(devRaw) ? Number(devRaw) : undefined;
 
   return {
     token: env.TG_BOT_TOKEN?.trim(),

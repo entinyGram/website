@@ -1,7 +1,17 @@
+import { createHash } from "node:crypto";
 import { isLocalRequest, validUserId, verifyInitData, type WebAppUser } from "./auth";
 import { readBotConfig, readBotEnv } from "./config";
 import { createTursoDb, type SqlValue, type TursoDb } from "./turso";
 import { canDeclineReview, createSupporterApi, parseCents, parseCopy, reservedBadge } from "./supporter";
+import {
+  cleanPluginTags,
+  compareVersion,
+  MAX_PLUGIN_BYTES,
+  parsePluginManifest,
+  PLUGIN_ID_RE,
+  PLUGIN_TAGS,
+  RESERVED_PLUGIN_PREFIX,
+} from "./plugin";
 
 type BotLanguage = "en" | "uk" | "ru";
 type TaskType = "todo" | "idea" | "bug";
@@ -23,16 +33,16 @@ const err = (error: string, status = 400) => json({ ok: false, error }, status);
 const escHtml = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const normalizeEntityId = (raw: number) => (Math.abs(raw) > 1e12 ? Math.abs(raw) - 1e12 : Math.abs(raw));
 
-async function readJson(req: Request): Promise<Record<string, unknown> | null> {
+async function readJson(req: Request, maxBytes = MAX_BODY_BYTES): Promise<Record<string, unknown> | null> {
   const len = Number(req.headers.get("content-length") ?? "0");
-  if (len > MAX_BODY_BYTES) return null;
+  if (len > maxBytes) return null;
   let text: string;
   try {
     text = await req.text();
   } catch {
     return null;
   }
-  if (text.length > MAX_BODY_BYTES) return null;
+  if (Buffer.byteLength(text, "utf8") > maxBytes) return null;
   if (!text.trim()) return {};
   try {
     const parsed: unknown = JSON.parse(text);
@@ -595,22 +605,123 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
       return json({ ok: true, items });
     }
 
-    // --- Plugins (Turso bot_plugin_drafts / bot_plugin_posts) ---
+    // --- Plugins (public submission + published catalog + owner drafts) ---
     if (method === "GET" && path === "/plugins") {
-      if (!roles.plugins) return err("forbidden", 403);
-      const [dRes, pRes] = await Promise.all([
+      const [pRes, myRes, dRes] = await Promise.all([
+        db("SELECT plugin_id,version,name,post_link,published_at FROM bot_plugin_posts ORDER BY id DESC LIMIT 30"),
         db<{
           id: number; plugin_id: string; name: string; version: string; author: string; description: string;
-          grants: string | null; size: number; sha256: string; ai_risk: string | null; ai_review: string | null;
-          status: string | null; submitter_name: string | null; file_name: string | null; tags: string | null;
-        }>("SELECT id,plugin_id,name,version,author,description,grants,size,sha256,ai_risk,ai_review,status,submitter_name,file_name,tags FROM bot_plugin_drafts ORDER BY id DESC LIMIT 40"),
-        db("SELECT plugin_id,version,name,post_link,published_at FROM bot_plugin_posts ORDER BY id DESC LIMIT 30"),
+          grants: string | null; tags: string | null; size: number; sha256: string; status: string;
+          draft_id: number | null; created_at: string;
+        }>(
+          "SELECT id,plugin_id,name,version,author,description,grants,tags,size,sha256,status,draft_id,created_at FROM bot_plugin_submissions WHERE submitter_id=? ORDER BY id DESC LIMIT 20",
+          [user.id],
+        ).catch(() => ({ rows: [], changes: 0 })),
+        roles.plugins
+          ? db<{
+              id: number; plugin_id: string; name: string; version: string; author: string; description: string;
+              grants: string | null; size: number; sha256: string; ai_risk: string | null; ai_review: string | null;
+              status: string | null; submitter_name: string | null; file_name: string | null; tags: string | null;
+            }>("SELECT id,plugin_id,name,version,author,description,grants,size,sha256,ai_risk,ai_review,status,submitter_name,file_name,tags FROM bot_plugin_drafts ORDER BY id DESC LIMIT 40")
+          : Promise.resolve({ rows: [], changes: 0 }),
       ]);
       return json({
         ok: true,
+        maxBytes: MAX_PLUGIN_BYTES,
+        tags: [...PLUGIN_TAGS],
         drafts: dRes.rows.map(d => ({ ...d, grants: listValue(d.grants), tags: listValue(d.tags) })),
         posts: pRes.rows,
+        mySubmissions: myRes.rows.map(s => ({ ...s, grants: listValue(s.grants), tags: listValue(s.tags) })),
       });
+    }
+
+    if (method === "POST" && path === "/plugins/submit") {
+      const body = await readJson(req, MAX_PLUGIN_BYTES + 512 * 1024);
+      if (!body) return err("payload_too_large_or_invalid", 413);
+      const rawFileName = typeof body.fileName === "string" ? body.fileName.trim() : "";
+      const fileName = rawFileName.replace(/^.*[\\/]/, "").replace(/[^\w.\-() ]/g, "").slice(0, 120);
+      if (!fileName || !fileName.toLowerCase().endsWith(".inu.js")) return err("only_inu_js", 400);
+
+      const content = typeof body.content === "string" ? body.content : "";
+      if (!content.trim() || content.includes("\0")) return err("invalid_plugin_file", 400);
+      const size = Buffer.byteLength(content, "utf8");
+      if (size > MAX_PLUGIN_BYTES) return err("file_too_large", 413);
+
+      const data = parsePluginManifest(content);
+      if (!data) return err("no_manifest", 400);
+      const first = (key: string) => (data.get(key)?.[0] ?? "").trim();
+      const pluginId = first("id");
+      const version = first("version");
+      const name = (first("name") || pluginId).slice(0, 120);
+      const own = roles.plugins;
+
+      if (!own) {
+        if (!PLUGIN_ID_RE.test(pluginId)) return err("invalid_plugin_id", 400);
+        if (pluginId.startsWith(RESERVED_PLUGIN_PREFIX)) return err("reserved_plugin_id", 400);
+        if (!version || version.length > 48) return err("missing_version", 400);
+
+        const [ownerRes, verRes, rateRes] = await Promise.all([
+          db<{ owner_id: number }>("SELECT owner_id FROM bot_plugin_owners WHERE plugin_id=?", [pluginId]),
+          db<{ version: string }>("SELECT DISTINCT version FROM bot_plugin_posts WHERE plugin_id=?", [pluginId]),
+          db<{ n: number }>(
+            "SELECT COUNT(*) AS n FROM bot_plugin_submissions WHERE submitter_id=? AND is_owner=0 AND created_at>=strftime('%Y-%m-%dT%H:%M:%fZ','now','-1 hour')",
+            [user.id],
+          ),
+        ]);
+        const latest = verRes.rows.map(r => r.version).sort(compareVersion).at(-1);
+        const assigned = ownerRes.rows[0]?.owner_id ?? (latest ? config.pluginOwner : undefined);
+        if (assigned !== undefined && assigned !== user.id) return err("plugin_id_taken", 409);
+        if (latest && compareVersion(version, latest) <= 0) return err("version_not_newer", 409);
+        if (Number(rateRes.rows[0]?.n ?? 0) >= 5) return err("rate_limited", 429);
+      }
+
+      const rawNotes = typeof body.notes === "string" ? body.notes.trim().slice(0, 2000) : "";
+      const rawLink = typeof body.link === "string" ? body.link.trim() : "";
+      const link = rawLink && /^https?:\/\/\S+$/i.test(rawLink) ? rawLink.slice(0, 300) : "";
+      const bodyTags = Array.isArray(body.tags) ? body.tags.filter((x): x is string => typeof x === "string") : [];
+      const manifestTags = first("entiny-tags").split(/\s+/).filter(Boolean);
+      const tags = cleanPluginTags(bodyTags.length ? bodyTags : manifestTags);
+      const grants = (data.get("grant") ?? []).map(g => g.trim()).filter(Boolean).slice(0, 32);
+      const requires = (data.get("requires") ?? []).map(r => r.trim()).filter(Boolean).slice(0, 16);
+      const who = (user.username || [user.first_name, user.last_name].filter(Boolean).join(" ") || String(user.id)).slice(0, 80);
+      const author = (own ? first("author") || "entinyGram" : who).slice(0, 80);
+      const description = first("description").slice(0, 1000);
+      const descriptionUk = first("description:uk").slice(0, 1000);
+      const pluginApi = first("plugin-api").slice(0, 32);
+      const sha256 = createHash("sha256").update(content, "utf8").digest("hex");
+      const lang = await getUserLang(db, user.id, user.language_code);
+
+      const inserted = await db<{
+        id: number; plugin_id: string; name: string; version: string; status: string; sha256: string; size: number; created_at: string;
+      }>(
+        "INSERT INTO bot_plugin_submissions(submitter_id,submitter_name,submitter_lang,is_owner,plugin_id,name,version,author,description,description_uk,notes,link,requires,grants,plugin_api,tags,file_name,sha256,size,content_text,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'queued') RETURNING id,plugin_id,name,version,status,sha256,size,created_at",
+        [
+          user.id,
+          who,
+          lang,
+          own ? 1 : 0,
+          pluginId,
+          name,
+          version,
+          author,
+          description,
+          descriptionUk,
+          rawNotes,
+          link,
+          JSON.stringify(requires),
+          JSON.stringify(grants),
+          pluginApi,
+          JSON.stringify(tags),
+          fileName,
+          sha256,
+          size,
+          content,
+        ],
+      );
+      return json({
+        ok: true,
+        submission: { ...(inserted.rows[0] ?? {}), grants, tags },
+      }, 201);
     }
 
     const pluginDel = /^\/plugins\/(\d+)$/.exec(path);

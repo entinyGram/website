@@ -279,6 +279,27 @@ export const prerender = true;
   }
   .note-pill button { border: 0; background: transparent; color: var(--hint); cursor: pointer; padding: 0 2px; font-size: 13px; }
   .note-pill button:hover { color: var(--danger); }
+
+  .dropzone {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 22px 14px; border-radius: 16px; text-align: center; cursor: pointer;
+    border: 1.5px dashed color-mix(in srgb, var(--accent) 48%, var(--border));
+    background: color-mix(in srgb, var(--accent) 8%, var(--glass));
+    transition: all 180ms var(--ease);
+  }
+  .dropzone.drag {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 18%, var(--glass));
+    transform: scale(0.99);
+  }
+  .dropzone-ico { font-size: 26px; line-height: 1; }
+  .dropzone-title { font-weight: 700; font-size: 14.5px; }
+  .plugin-preview {
+    margin-top: 12px; padding: 12px; border-radius: 14px;
+    background: var(--glass-strong); border: 1px solid var(--border);
+  }
+  .plugin-preview.bad { border-color: rgba(239,83,80,0.45); background: rgba(239,83,80,0.08); }
+  .tag-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 </style>
 </head>
 <body>
@@ -331,7 +352,7 @@ export const prerender = true;
   };
 
   const openUrl = (url) => {
-    if (!url) return;
+    if (!url || !/^https?:\/\//i.test(url)) return;
     if (tg?.openTelegramLink && /^https?:\/\/t\.me\//i.test(url)) tg.openTelegramLink(url);
     else if (tg?.openLink) tg.openLink(url);
     else window.open(url, "_blank", "noopener,noreferrer");
@@ -374,7 +395,25 @@ export const prerender = true;
       notesTitle: "Saved #notes", noteNamePh: "tag_name (no #)", noteTextPh: "Note text…",
       saveTextNote: "Save text note", captureChat: "Capture media in chat", pendingCapture: "Waiting in chat for",
       emptyNotes: "No saved notes yet",
-      drafts: "Drafts", published: "Published", emptyPlugins: "Nothing here yet",
+      drafts: "Drafts", published: "Catalog", emptyPlugins: "Nothing here yet",
+      pSubmit: "Upload", pMine: "Mine", pDropTitle: "Choose .inu.js plugin file", pDropHint: "Tap to pick or drop a .inu.js bundle (up to 3 MB)",
+      pChangeFile: "Change file", pNotesPh: "Release notes / what this plugin does (optional)", pLinkPh: "GitHub / source link (optional, https://…)",
+      pTagsLabel: "Tags (up to 3)", pGrantsLabel: "Requested permissions", pSubmitBtn: "Submit for review", pSubmitting: "Uploading…",
+      pSubmittedOk: "Plugin sent to moderation!", pBigHint: "Files larger than 3 MB can be sent directly in bot chat (up to 15 MB).",
+      pStatusQueued: "Queued", pStatusPending: "In review", pStatusOwn: "Draft", pStatusPublished: "Published", pStatusChanges: "Changes needed", pStatusRejected: "Rejected",
+      pErr: {
+        only_inu_js: "Only .inu.js plugin files are accepted.",
+        no_manifest: "Missing // ==InuPlugin== manifest header with @id.",
+        invalid_plugin_id: "Invalid @id: use 3-64 latin letters, digits, dot, dash or underscore.",
+        reserved_plugin_id: "The entinygram. prefix is reserved.",
+        missing_version: "Manifest is missing @version.",
+        plugin_id_taken: "This @id belongs to another author.",
+        version_not_newer: "Version must be newer than the published one.",
+        rate_limited: "Too many submissions this hour. Try again later.",
+        file_too_large: "File exceeds 3 MB. Send larger files directly to bot chat.",
+        invalid_plugin_file: "File must be valid UTF-8 JavaScript.",
+      },
+      pTagNames: { privacy: "Privacy", chat: "Chats", media: "Media", ui: "Look", calls: "Calls", ai: "AI", tools: "Tools", integrations: "Integrations", fun: "Fun", dev: "Dev" },
       language: "Language", models: "AI Models", modelsHint: "Comma-separated model IDs used by /ai and plugin review.",
       account: "Account", copied: "Copied", saved: "Saved", updated: "Updated", sent: "Sent to owner",
       authErr: "Open this app from Telegram (@entinyapp) to authenticate.",
@@ -409,7 +448,25 @@ export const prerender = true;
       notesTitle: "Збережені #нотатки", noteNamePh: "назва_тега (без #)", noteTextPh: "Текст нотатки…",
       saveTextNote: "Зберегти текст", captureChat: "Захопити медіа в чаті", pendingCapture: "Очікується в чаті",
       emptyNotes: "Нотаток поки немає",
-      drafts: "Чернетки", published: "Опубліковані", emptyPlugins: "Поки порожньо",
+      drafts: "Чернетки", published: "Каталог", emptyPlugins: "Поки порожньо",
+      pSubmit: "Завантажити", pMine: "Мої", pDropTitle: "Обери файл .inu.js", pDropHint: "Натисни або перетягни плагін .inu.js (до 3 МБ)",
+      pChangeFile: "Змінити файл", pNotesPh: "Нотатки до релізу / що робить плагін (необов’язково)", pLinkPh: "Посилання на GitHub / вихідний код (необов’язково)",
+      pTagsLabel: "Теги (до 3)", pGrantsLabel: "Запитувані дозволи", pSubmitBtn: "Надіслати на перевірку", pSubmitting: "Завантаження…",
+      pSubmittedOk: "Плагін надіслано на модерацію!", pBigHint: "Файли понад 3 МБ можна надіслати прямо в чат бота (до 15 МБ).",
+      pStatusQueued: "У черзі", pStatusPending: "На перевірці", pStatusOwn: "Чернетка", pStatusPublished: "Опубліковано", pStatusChanges: "Потрібні правки", pStatusRejected: "Відхилено",
+      pErr: {
+        only_inu_js: "Приймаються лише файли .inu.js.",
+        no_manifest: "У файлі немає блоку // ==InuPlugin== з @id.",
+        invalid_plugin_id: "Некоректний @id: латиниця, цифри, крапка, дефіс, підкреслення (3-64).",
+        reserved_plugin_id: "Префікс entinygram. зарезервований.",
+        missing_version: "У маніфесті немає @version.",
+        plugin_id_taken: "Цей @id уже належить іншому автору.",
+        version_not_newer: "Версія має бути новішою за вже опубліковану.",
+        rate_limited: "Забагато відправок за годину. Спробуй пізніше.",
+        file_too_large: "Файл більший за 3 МБ. Надішли його прямо в чат бота.",
+        invalid_plugin_file: "Файл має бути валідним UTF-8 JavaScript.",
+      },
+      pTagNames: { privacy: "Приватність", chat: "Чати", media: "Медіа", ui: "Вигляд", calls: "Дзвінки", ai: "ШІ", tools: "Інструменти", integrations: "Інтеграції", fun: "Розваги", dev: "Розробка" },
       language: "Мова", models: "Моделі ШІ", modelsHint: "Список моделей через кому для /ai та перевірки плагінів.",
       account: "Акаунт", copied: "Скопійовано", saved: "Збережено", updated: "Оновлено", sent: "Надіслано власнику",
       authErr: "Відкрий застосунок через Telegram (@entinyapp) для авторизації.",
@@ -444,7 +501,25 @@ export const prerender = true;
       notesTitle: "Сохранённые #заметки", noteNamePh: "имя_тега (без #)", noteTextPh: "Текст заметки…",
       saveTextNote: "Сохранить текст", captureChat: "Захватить медиа в чате", pendingCapture: "Ждём в чате",
       emptyNotes: "Заметок пока нет",
-      drafts: "Черновики", published: "Опубликовано", emptyPlugins: "Пока пусто",
+      drafts: "Черновики", published: "Каталог", emptyPlugins: "Пока пусто",
+      pSubmit: "Загрузить", pMine: "Мои", pDropTitle: "Выбери файл .inu.js", pDropHint: "Нажми или перетащи плагин .inu.js (до 3 МБ)",
+      pChangeFile: "Другой файл", pNotesPh: "Что делает плагин / изменения в версии (необязательно)", pLinkPh: "Ссылка на GitHub / исходники (необязательно)",
+      pTagsLabel: "Теги (до 3)", pGrantsLabel: "Запрашиваемые разрешения", pSubmitBtn: "Отправить на проверку", pSubmitting: "Загрузка…",
+      pSubmittedOk: "Плагин отправлен на модерацию!", pBigHint: "Файлы больше 3 МБ можно отправить прямо в чат бота (до 15 МБ).",
+      pStatusQueued: "В очереди", pStatusPending: "На проверке", pStatusOwn: "Черновик", pStatusPublished: "Опубликовано", pStatusChanges: "Нужны правки", pStatusRejected: "Отклонён",
+      pErr: {
+        only_inu_js: "Принимаются только файлы .inu.js.",
+        no_manifest: "В файле нет блока // ==InuPlugin== с @id.",
+        invalid_plugin_id: "Некорректный @id: латиница, цифры, точка, дефис, подчёркивание (3-64).",
+        reserved_plugin_id: "Префикс entinygram. зарезервирован.",
+        missing_version: "В манифесте не указан @version.",
+        plugin_id_taken: "Этот @id уже принадлежит другому автору.",
+        version_not_newer: "Версия должна быть новее уже опубликованной.",
+        rate_limited: "Слишком много отправок за час. Попробуй позже.",
+        file_too_large: "Файл больше 3 МБ. Отправь его прямо в чат бота.",
+        invalid_plugin_file: "Файл должен быть валидным UTF-8 JavaScript.",
+      },
+      pTagNames: { privacy: "Приватность", chat: "Чаты", media: "Медиа", ui: "Вид", calls: "Звонки", ai: "ИИ", tools: "Инструменты", integrations: "Интеграции", fun: "Развлечения", dev: "Разработка" },
       language: "Язык", models: "Модели ИИ", modelsHint: "Список моделей через запятую для /ai и проверки плагинов.",
       account: "Аккаунт", copied: "Скопировано", saved: "Сохранено", updated: "Обновлено", sent: "Отправлено владельцу",
       authErr: "Открой приложение из Telegram (@entinyapp) для авторизации.",
@@ -479,7 +554,15 @@ export const prerender = true;
     holders: [],
     holderFilter: { slug: "", kind: "", id: "", page: 0, hasMore: false },
     notes: { items: [], pending: null },
-    plugins: { drafts: [], posts: [], sub: "drafts" },
+    plugins: {
+      drafts: [],
+      posts: [],
+      mySubmissions: [],
+      tags: ["privacy", "chat", "media", "ui", "calls", "ai", "tools", "integrations", "fun", "dev"],
+      maxBytes: 3 * 1024 * 1024,
+      sub: "submit",
+      upload: { fileName: "", content: "", size: 0, meta: null, error: "", notes: "", link: "", tags: [], busy: false },
+    },
     models: [],
     modal: null,
   };
@@ -534,11 +617,10 @@ export const prerender = true;
 
   function visibleTabs() {
     const r = state.me?.roles || {};
-    const list = [{ id: "badge" }];
+    const list = [{ id: "badge" }, { id: "plugins" }];
     if (r.team) list.push({ id: "tasks", count: state.tasks.counts.all });
     if (r.review || r.catalog) list.push({ id: "admin", count: state.pending.length });
     if (r.notes) list.push({ id: "notes" });
-    if (r.plugins) list.push({ id: "plugins" });
     list.push({ id: "settings" });
     return list;
   }
@@ -624,7 +706,43 @@ export const prerender = true;
 
   async function loadPlugins() {
     const data = await api("/api/plugins");
-    state.plugins = { ...state.plugins, drafts: data.drafts || [], posts: data.posts || [] };
+    state.plugins = {
+      ...state.plugins,
+      drafts: data.drafts || [],
+      posts: data.posts || [],
+      mySubmissions: data.mySubmissions || [],
+      tags: data.tags?.length ? data.tags : state.plugins.tags,
+      maxBytes: data.maxBytes || state.plugins.maxBytes,
+    };
+  }
+
+  function parseManifestClient(source) {
+    const fields = {};
+    let inside = false;
+    const lines = source.split("\n", 400);
+    for (const line of lines) {
+      const clean = line.trim().replace(/^\/\/\s?/, "");
+      if (clean === "==InuPlugin==") { inside = true; continue; }
+      if (clean === "==/InuPlugin==") break;
+      if (!inside) continue;
+      const m = /^@(\S+)\s*(.*)$/.exec(clean);
+      if (!m) continue;
+      const k = m[1].toLowerCase();
+      (fields[k] = fields[k] || []).push(m[2].trim());
+    }
+    const id = fields.id?.[0] || "";
+    if (!id) return null;
+    return {
+      id,
+      name: fields.name?.[0] || id,
+      version: fields.version?.[0] || "",
+      author: fields.author?.[0] || "",
+      description: fields.description?.[0] || "",
+      api: fields["plugin-api"]?.[0] || "",
+      grants: fields.grant || [],
+      requires: fields.requires || [],
+      tags: (fields["entiny-tags"]?.[0] || "").split(/\s+/).map(s => s.toLowerCase().replace(/^#+/, "")).filter(Boolean),
+    };
   }
 
   async function loadModels() {
@@ -1334,42 +1452,136 @@ export const prerender = true;
 
   function renderPluginsTab() {
     const L = t();
+    const p = state.plugins;
+    const u = p.upload;
+    const isStaff = Boolean(state.me.roles.plugins);
     const riskCls = (r) => r === "high" || r === "critical" ? "danger" : r === "medium" ? "warn" : "success";
+    const isRiskyGrant = (g) => /(net|http|fetch|socket|eval|exec|shell|fs|file|tg|mtproto|session|storage)/i.test(g);
+    const statusBadge = (s) => {
+      if (s === "published") return `<span class="pill success">${esc(L.pStatusPublished)}</span>`;
+      if (s === "rejected") return `<span class="pill danger">${esc(L.pStatusRejected)}</span>`;
+      if (s === "changes") return `<span class="pill warn">${esc(L.pStatusChanges)}</span>`;
+      if (s === "queued") return `<span class="pill accent">${esc(L.pStatusQueued)}</span>`;
+      if (s === "own") return `<span class="pill accent">${esc(L.pStatusOwn)}</span>`;
+      return `<span class="pill warn">${esc(L.pStatusPending)}</span>`;
+    };
+    const subTabs = [
+      ["submit", "+ " + L.pSubmit],
+      ["mine", `${L.pMine} (${p.mySubmissions.length})`],
+      ["posts", `${L.published} (${p.posts.length})`],
+      ...(isStaff ? [["drafts", `${L.drafts} (${p.drafts.length})`]] : []),
+    ];
+
     return `
-      <div class="segmented">
-        <button class="${state.plugins.sub === "drafts" ? "active" : ""}" data-psub="drafts">${esc(L.drafts)} (${state.plugins.drafts.length})</button>
-        <button class="${state.plugins.sub === "posts" ? "active" : ""}" data-psub="posts">${esc(L.published)} (${state.plugins.posts.length})</button>
+      <div class="chips">
+        ${subTabs.map(([k, lbl]) => `
+          <button class="chip ${p.sub === k ? "active" : ""}" data-psub="${k}">${esc(lbl)}</button>
+        `).join("")}
       </div>
-      <div class="card">
-        ${state.plugins.sub === "drafts"
-          ? (!state.plugins.drafts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : state.plugins.drafts.map(d => `
-              <div class="item">
-                <div class="item-top">
-                  <div><b>${esc(d.name || d.plugin_id)}</b> <span class="muted mono">v${esc(d.version)}</span></div>
-                  ${d.ai_risk ? `<span class="pill ${riskCls(d.ai_risk)}">${esc(d.ai_risk)}</span>` : `<span class="pill">${esc(d.status || "draft")}</span>`}
-                </div>
-                <div class="muted" style="margin:4px 0">${esc(d.author || "—")} · ${fmtSize(d.size)} · <span class="mono">${esc((d.sha256 || "").slice(0, 10))}</span></div>
-                ${d.description ? `<div class="item-text">${esc(d.description.slice(0, 220))}</div>` : ""}
-                ${d.grants?.length ? `<div class="row" style="margin-bottom:8px">${d.grants.slice(0, 6).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>` : ""}
-                ${state.me.roles.pluginOwner ? `<button class="btn sm danger" data-deldraft="${d.id}">${esc(L.del)}</button>` : ""}
+
+      ${p.sub === "submit" ? `
+        <div class="card">
+          <input type="file" id="inPluginFile" accept=".js,.inu.js,text/javascript,application/javascript" hidden />
+          <div class="dropzone" id="pluginDrop">
+            <div class="dropzone-ico">📦</div>
+            <div class="dropzone-title">${esc(u.fileName ? u.fileName : L.pDropTitle)}</div>
+            <div class="muted">${esc(u.fileName ? `${fmtSize(u.size)} · ${L.pChangeFile}` : L.pDropHint)}</div>
+          </div>
+
+          ${u.error ? `<div class="plugin-preview bad"><div style="color:var(--danger);font-weight:600;font-size:13.5px">⚠ ${esc(u.error)}</div></div>` : ""}
+
+          ${u.meta ? `
+            <div class="plugin-preview">
+              <div class="item-top">
+                <div><b>${esc(u.meta.name)}</b> ${u.meta.version ? `<span class="pill accent mono">v${esc(u.meta.version)}</span>` : ""}</div>
+                ${u.meta.api ? `<span class="pill mono">API ${esc(u.meta.api)}</span>` : ""}
               </div>
-            `).join(""))
-          : (!state.plugins.posts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : state.plugins.posts.map(p => `
-              <div class="item">
-                <div class="item-top">
-                  <div><b>${esc(p.name || p.plugin_id)}</b> <span class="muted mono">v${esc(p.version)}</span></div>
-                  <button class="btn sm" data-openurl="${esc(p.post_link)}">↗</button>
-                </div>
-                <div class="muted mono">${esc(p.plugin_id)}${p.published_at ? " · " + esc(p.published_at.slice(0, 10)) : ""}</div>
+              <div class="muted mono" style="margin:4px 0 6px">${esc(u.meta.id)}${u.meta.author ? " · " + esc(u.meta.author) : ""}</div>
+              ${u.meta.description ? `<div class="item-text" style="margin:6px 0">${esc(u.meta.description)}</div>` : ""}
+              ${u.meta.grants.length ? `
+                <div class="field-head" style="margin-top:8px"><span>${esc(L.pGrantsLabel)}</span></div>
+                <div class="row">${u.meta.grants.map(g => `<span class="pill ${isRiskyGrant(g) ? "warn" : ""}">${esc(g)}</span>`).join("")}</div>
+              ` : ""}
+              ${u.meta.requires.length ? `<div class="muted" style="margin-top:8px">requires: <span class="mono">${esc(u.meta.requires.join(", "))}</span></div>` : ""}
+            </div>
+
+            <div style="margin-top:12px">
+              <label class="field">
+                <textarea id="inPluginNotes" maxlength="2000" placeholder="${esc(L.pNotesPh)}">${esc(u.notes)}</textarea>
+              </label>
+              <label class="field">
+                <input type="text" id="inPluginLink" maxlength="300" value="${esc(u.link)}" placeholder="${esc(L.pLinkPh)}" />
+              </label>
+              <div class="field-head"><span>${esc(L.pTagsLabel)}</span><span class="mono">${u.tags.length}/3</span></div>
+              <div class="tag-grid">
+                ${p.tags.map(tag => `
+                  <button type="button" class="chip ${u.tags.includes(tag) ? "active" : ""}" data-ptag="${esc(tag)}">
+                    #${esc(L.pTagNames?.[tag] || tag)}
+                  </button>
+                `).join("")}
               </div>
-            `).join(""))
-        }
-      </div>
+              <button class="btn primary block" id="btnSubmitPlugin" ${u.busy || Boolean(u.error) ? "disabled" : ""}>
+                ${esc(u.busy ? L.pSubmitting : L.pSubmitBtn)}
+              </button>
+            </div>
+          ` : `<div class="muted" style="margin-top:10px;font-size:12.5px;text-align:center">${esc(L.pBigHint)}</div>`}
+        </div>
+      ` : ""}
+
+      ${p.sub === "mine" ? `
+        <div class="card">
+          ${!p.mySubmissions.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.mySubmissions.map(s => `
+            <div class="item">
+              <div class="item-top">
+                <div><b>${esc(s.name || s.plugin_id)}</b> <span class="muted mono">v${esc(s.version)}</span></div>
+                ${statusBadge(s.status)}
+              </div>
+              <div class="muted mono" style="margin:4px 0">${esc(s.plugin_id)} · ${fmtSize(s.size)} · ${esc((s.sha256 || "").slice(0, 10))}</div>
+              ${s.description ? `<div class="item-text">${esc(s.description.slice(0, 200))}</div>` : ""}
+              ${s.tags?.length ? `<div class="row">${s.tags.map(tg => `<span class="pill">#${esc(L.pTagNames?.[tg] || tg)}</span>`).join("")}</div>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      ${p.sub === "posts" ? `
+        <div class="card">
+          ${!p.posts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.posts.map(post => `
+            <div class="item">
+              <div class="item-top">
+                <div><b>${esc(post.name || post.plugin_id)}</b> <span class="muted mono">v${esc(post.version)}</span></div>
+                ${post.post_link ? `<button class="btn sm" data-openurl="${esc(post.post_link)}">↗</button>` : ""}
+              </div>
+              <div class="muted mono">${esc(post.plugin_id)}${post.published_at ? " · " + esc(post.published_at.slice(0, 10)) : ""}</div>
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
+
+      ${p.sub === "drafts" && isStaff ? `
+        <div class="card">
+          ${!p.drafts.length ? `<div class="empty">${esc(L.emptyPlugins)}</div>` : p.drafts.map(d => `
+            <div class="item">
+              <div class="item-top">
+                <div><b>${esc(d.name || d.plugin_id)}</b> <span class="muted mono">v${esc(d.version)}</span></div>
+                ${d.ai_risk ? `<span class="pill ${riskCls(d.ai_risk)}">${esc(d.ai_risk)}</span>` : statusBadge(d.status || "own")}
+              </div>
+              <div class="muted" style="margin:4px 0">${esc(d.author || "—")} · ${fmtSize(d.size)} · <span class="mono">${esc((d.sha256 || "").slice(0, 10))}</span></div>
+              ${d.description ? `<div class="item-text">${esc(d.description.slice(0, 220))}</div>` : ""}
+              ${d.grants?.length ? `<div class="row" style="margin-bottom:8px">${d.grants.slice(0, 6).map(g => `<span class="pill">${esc(g)}</span>`).join("")}</div>` : ""}
+              ${state.me.roles.pluginOwner ? `<button class="btn sm danger" data-deldraft="${d.id}">${esc(L.del)}</button>` : ""}
+            </div>
+          `).join("")}
+        </div>
+      ` : ""}
     `;
   }
 
   function bindPluginsTab() {
     const L = t();
+    const u = state.plugins.upload;
+    const isStaff = Boolean(state.me.roles.plugins);
+
     document.querySelectorAll("[data-psub]").forEach(b => {
       b.onclick = () => { haptic("select"); state.plugins.sub = b.dataset.psub; renderView(); };
     });
@@ -1383,6 +1595,110 @@ export const prerender = true;
         } catch (e) { toast(e.message, "err"); }
       };
     });
+
+    const pickFile = async (file) => {
+      if (!file) return;
+      haptic("light");
+      u.fileName = file.name || "";
+      u.size = file.size || 0;
+      u.content = "";
+      u.meta = null;
+      u.error = "";
+      if (!u.fileName.toLowerCase().endsWith(".inu.js")) {
+        u.error = L.pErr.only_inu_js;
+        renderView();
+        return;
+      }
+      if (u.size > state.plugins.maxBytes) {
+        u.error = L.pErr.file_too_large;
+        renderView();
+        return;
+      }
+      try {
+        const text = await file.text();
+        if (!text.trim() || text.includes("\0")) {
+          u.error = L.pErr.invalid_plugin_file;
+          renderView();
+          return;
+        }
+        const meta = parseManifestClient(text);
+        if (!meta) {
+          u.error = L.pErr.no_manifest;
+          renderView();
+          return;
+        }
+        u.content = text;
+        u.meta = meta;
+        u.tags = meta.tags.filter(tg => state.plugins.tags.includes(tg)).slice(0, 3);
+        if (!isStaff) {
+          if (!/^[a-z0-9][a-z0-9._-]{2,63}$/.test(meta.id)) u.error = L.pErr.invalid_plugin_id;
+          else if (meta.id.startsWith("entinygram.")) u.error = L.pErr.reserved_plugin_id;
+          else if (!meta.version) u.error = L.pErr.missing_version;
+        }
+      } catch {
+        u.error = L.pErr.invalid_plugin_file;
+      }
+      renderView();
+    };
+
+    const drop = document.getElementById("pluginDrop");
+    const fileInput = document.getElementById("inPluginFile");
+    if (drop && fileInput) {
+      drop.onclick = () => fileInput.click();
+      fileInput.onchange = () => pickFile(fileInput.files?.[0]);
+      drop.ondragover = (e) => { e.preventDefault(); drop.classList.add("drag"); };
+      drop.ondragleave = () => drop.classList.remove("drag");
+      drop.ondrop = (e) => {
+        e.preventDefault();
+        drop.classList.remove("drag");
+        pickFile(e.dataTransfer?.files?.[0]);
+      };
+    }
+
+    const notesEl = document.getElementById("inPluginNotes");
+    if (notesEl) notesEl.oninput = () => { u.notes = notesEl.value; };
+    const linkEl = document.getElementById("inPluginLink");
+    if (linkEl) linkEl.oninput = () => { u.link = linkEl.value; };
+
+    document.querySelectorAll("[data-ptag]").forEach(b => {
+      b.onclick = () => {
+        haptic("select");
+        const tag = b.dataset.ptag;
+        if (u.tags.includes(tag)) u.tags = u.tags.filter(x => x !== tag);
+        else if (u.tags.length < 3) u.tags = [...u.tags, tag];
+        renderView();
+      };
+    });
+
+    const submitBtn = document.getElementById("btnSubmitPlugin");
+    if (submitBtn) {
+      submitBtn.onclick = async () => {
+        if (u.busy || !u.content || u.error) return;
+        u.busy = true;
+        renderView();
+        try {
+          await api("/api/plugins/submit", {
+            method: "POST",
+            body: {
+              fileName: u.fileName,
+              content: u.content,
+              notes: u.notes.trim() || undefined,
+              link: u.link.trim() || undefined,
+              tags: u.tags,
+            },
+          });
+          state.plugins.upload = { fileName: "", content: "", size: 0, meta: null, error: "", notes: "", link: "", tags: [], busy: false };
+          state.plugins.sub = "mine";
+          toast(L.pSubmittedOk, "ok");
+          await loadPlugins();
+          renderView();
+        } catch (e) {
+          u.busy = false;
+          toast(L.pErr?.[e.message] || e.message, "err");
+          renderView();
+        }
+      };
+    }
   }
 
   function renderSettingsTab() {
