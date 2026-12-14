@@ -620,16 +620,24 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
         roles.plugins
           ? db<{
               id: number; plugin_id: string; name: string; version: string; author: string; description: string;
-              grants: string | null; size: number; sha256: string; ai_risk: string | null; ai_review: string | null;
-              status: string | null; submitter_name: string | null; file_name: string | null; tags: string | null;
-            }>("SELECT id,plugin_id,name,version,author,description,grants,size,sha256,ai_risk,ai_review,status,submitter_name,file_name,tags FROM bot_plugin_drafts ORDER BY id DESC LIMIT 40")
+              notes: string | null; description_uk: string | null; notes_uk: string | null; link: string | null;
+              requires: string | null; grants: string | null; plugin_api: string | null; attach_file: number | null;
+              size: number; sha256: string; ai_risk: string | null; ai_review: string | null;
+              status: string | null; submitter_id: number | null; submitter_name: string | null; file_name: string | null; tags: string | null;
+            }>("SELECT id,plugin_id,name,version,author,description,notes,description_uk,notes_uk,link,requires,grants,plugin_api,attach_file,size,sha256,ai_risk,ai_review,status,submitter_id,submitter_name,file_name,tags FROM bot_plugin_drafts ORDER BY id DESC LIMIT 40")
           : Promise.resolve({ rows: [], changes: 0 }),
       ]);
       return json({
         ok: true,
         maxBytes: MAX_PLUGIN_BYTES,
         tags: [...PLUGIN_TAGS],
-        drafts: dRes.rows.map(d => ({ ...d, grants: listValue(d.grants), tags: listValue(d.tags) })),
+        drafts: dRes.rows.map(d => ({
+          ...d,
+          grants: listValue(d.grants),
+          requires: listValue(d.requires),
+          tags: listValue(d.tags),
+          attach_file: d.attach_file == null ? 1 : Number(d.attach_file),
+        })),
         posts: pRes.rows,
         mySubmissions: myRes.rows.map(s => ({ ...s, grants: listValue(s.grants), tags: listValue(s.tags) })),
       });
@@ -724,12 +732,145 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
       }, 201);
     }
 
-    const pluginDel = /^\/plugins\/(\d+)$/.exec(path);
-    if (pluginDel && method === "DELETE") {
-      if (!roles.pluginOwner) return err("forbidden", 403);
-      const r = await db("DELETE FROM bot_plugin_drafts WHERE id=?", [Number(pluginDel[1])]);
-      if (!r.changes) return err("not_found", 404);
-      return json({ ok: true });
+    const actionPoll = /^\/plugins\/actions\/(\d+)$/.exec(path);
+    if (actionPoll && method === "GET") {
+      if (!roles.plugins) return err("forbidden", 403);
+      const row = (
+        await db<{ id: number; draft_id: number; action: string; status: string; result: string; updated_at: string }>(
+          "SELECT id,draft_id,action,status,result,updated_at FROM bot_plugin_actions WHERE id=?",
+          [Number(actionPoll[1])],
+        )
+      ).rows[0];
+      if (!row) return err("not_found", 404);
+      return json({ ok: true, action: row });
+    }
+
+    const pluginAction = /^\/plugins\/(\d+)\/action$/.exec(path);
+    if (pluginAction && method === "POST") {
+      if (!roles.plugins) return err("forbidden", 403);
+      const draftId = Number(pluginAction[1]);
+      const body = await readJson(req);
+      const action = typeof body?.action === "string" ? body.action.trim() : "";
+      const allowed = new Set(["publish", "test", "aicheck", "llm", "changes", "reject"]);
+      if (!allowed.has(action)) return err("invalid_action", 400);
+      const exists = (await db<{ id: number; status: string | null }>("SELECT id,status FROM bot_plugin_drafts WHERE id=?", [draftId])).rows[0];
+      if (!exists) return err("not_found", 404);
+      if (action === "publish" && exists.status === "published") return err("already_published", 409);
+
+      const payload: Record<string, unknown> = {};
+      if (action === "changes" || action === "reject") {
+        const reason = typeof body?.reason === "string" ? body.reason.trim().slice(0, 500) : "";
+        if (!reason) return err("reason_required", 400);
+        payload.reason = reason;
+      }
+      const pendingSame = (
+        await db<{ id: number }>(
+          "SELECT id FROM bot_plugin_actions WHERE draft_id=? AND action=? AND status IN ('queued','running') LIMIT 1",
+          [draftId, action],
+        )
+      ).rows[0];
+      if (pendingSame) return err("action_already_running", 409);
+
+      const ins = await db<{ id: number }>(
+        "INSERT INTO bot_plugin_actions(draft_id,actor_id,action,payload,status) VALUES (?,?,?,?,'queued') RETURNING id",
+        [draftId, user.id, action, JSON.stringify(payload)],
+      );
+      return json({ ok: true, actionId: ins.rows[0]?.id ?? null, status: "queued" }, 202);
+    }
+
+    const pluginItem = /^\/plugins\/(\d+)$/.exec(path);
+    if (pluginItem) {
+      const draftId = Number(pluginItem[1]);
+      if (method === "PATCH") {
+        if (!roles.plugins) return err("forbidden", 403);
+        const body = await readJson(req);
+        if (!body) return err("invalid_body", 400);
+        const exists = (await db<{ id: number }>("SELECT id FROM bot_plugin_drafts WHERE id=?", [draftId])).rows[0];
+        if (!exists) return err("not_found", 404);
+
+        const sets: string[] = [];
+        const args: SqlValue[] = [];
+        const patch: Record<string, unknown> = {};
+        const textFields: [string, number][] = [
+          ["name", 120],
+          ["version", 48],
+          ["author", 80],
+          ["description", 1200],
+          ["description_uk", 1200],
+          ["notes", 2000],
+          ["notes_uk", 2000],
+        ];
+        for (const [key, maxLen] of textFields) {
+          if (typeof body[key] === "string") {
+            const val = body[key].trim().slice(0, maxLen);
+            sets.push(`${key}=?`);
+            args.push(val);
+            patch[key] = val;
+          }
+        }
+        if (typeof body.link === "string") {
+          const rawLink = body.link.trim();
+          if (rawLink && !/^https?:\/\/\S+$/i.test(rawLink)) return err("invalid_link", 400);
+          const val = rawLink.slice(0, 300);
+          sets.push("link=?");
+          args.push(val);
+          patch.link = val;
+        }
+        if (Array.isArray(body.tags)) {
+          const clean = cleanPluginTags(body.tags.filter((x): x is string => typeof x === "string"));
+          const serialized = JSON.stringify(clean);
+          sets.push("tags=?");
+          args.push(serialized);
+          patch.tags = serialized;
+        }
+        if (body.attach_file !== undefined) {
+          const val = body.attach_file ? 1 : 0;
+          sets.push("attach_file=?");
+          args.push(val);
+          patch.attach_file = val;
+        }
+        if (!sets.length) return err("nothing_to_update", 400);
+        sets.push("updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')");
+
+        await db.transaction([
+          { sql: `UPDATE bot_plugin_drafts SET ${sets.join(",")} WHERE id=?`, args: [...args, draftId] },
+          {
+            sql: "INSERT INTO bot_plugin_actions(draft_id,actor_id,action,payload,status) VALUES (?,?,'edit',?,'queued')",
+            args: [draftId, user.id, JSON.stringify(patch)],
+          },
+        ]);
+        const updated = (
+          await db<{
+            id: number; plugin_id: string; name: string; version: string; author: string; description: string;
+            notes: string | null; description_uk: string | null; notes_uk: string | null; link: string | null;
+            requires: string | null; grants: string | null; plugin_api: string | null; attach_file: number | null;
+            size: number; sha256: string; ai_risk: string | null; ai_review: string | null;
+            status: string | null; submitter_id: number | null; submitter_name: string | null; file_name: string | null; tags: string | null;
+          }>("SELECT id,plugin_id,name,version,author,description,notes,description_uk,notes_uk,link,requires,grants,plugin_api,attach_file,size,sha256,ai_risk,ai_review,status,submitter_id,submitter_name,file_name,tags FROM bot_plugin_drafts WHERE id=?", [draftId])
+        ).rows[0];
+        return json({
+          ok: true,
+          draft: updated
+            ? {
+                ...updated,
+                grants: listValue(updated.grants),
+                requires: listValue(updated.requires),
+                tags: listValue(updated.tags),
+                attach_file: updated.attach_file == null ? 1 : Number(updated.attach_file),
+              }
+            : null,
+        });
+      }
+      if (method === "DELETE") {
+        if (!roles.pluginOwner) return err("forbidden", 403);
+        const r = await db("DELETE FROM bot_plugin_drafts WHERE id=?", [draftId]);
+        if (!r.changes) return err("not_found", 404);
+        await db(
+          "INSERT INTO bot_plugin_actions(draft_id,actor_id,action,payload,status) VALUES (?,?,'delete','{}','queued')",
+          [draftId, user.id],
+        );
+        return json({ ok: true });
+      }
     }
 
     return err("not_found", 404);
