@@ -12,6 +12,7 @@ import {
   PLUGIN_TAGS,
   RESERVED_PLUGIN_PREFIX,
 } from "./plugin";
+import { baseEmoji, emojiImages, ownIcon, parseIconPng, sendIconForReview } from "./icons";
 
 type BotLanguage = "en" | "uk" | "ru";
 type TaskType = "todo" | "idea" | "bug";
@@ -244,13 +245,19 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
         supporter.getReview(user.id),
         supporter.entitlement(user.id),
       ]);
+      const [own, base] = await Promise.all([ownIcon(db, user.id), baseEmoji(db)]);
+      const icons = own ? [...config.icons, own] : config.icons;
       return json({
         ok: true,
         configured: true,
         state,
         review,
         entitlement,
-        icons: config.icons,
+        icons,
+        ownIcon: own ?? null,
+        baseEmoji: base ?? null,
+        iconImages: await emojiImages(config.token, [...new Set([...icons, ...(base ? [base] : [])])]),
+        canUpload: Boolean(config.badgeOwnerId && config.token),
         donateUrl: DONATE_URL,
         canApply: Boolean(config.badgeOwnerId && config.token),
       });
@@ -273,9 +280,22 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
       if (!revision) return err("missing_revision", 400);
       const copy = parseCopy(title, description);
       if (!copy) return err("invalid_badge_copy", 400);
-      if (icon !== undefined && !config.icons.includes(icon)) return err("invalid_icon", 400);
-      if (!(await supporter.publish(user.id, revision, copy, icon))) return err("stale_or_ineligible", 409);
+      const own = icon === undefined ? undefined : await ownIcon(db, user.id);
+      const allowed = own ? [...config.icons, own] : config.icons;
+      if (icon !== undefined && !allowed.includes(icon)) return err("invalid_icon", 400);
+      if (!(await createSupporterApi(db, allowed).publish(user.id, revision, copy, icon))) return err("stale_or_ineligible", 409);
       return json({ ok: true, state: await supporter.state(user.id) });
+    }
+
+    if (method === "POST" && path === "/badge/icon") {
+      if (!config.badgeOwnerId || !config.token) return err("review_unavailable", 503);
+      const png = parseIconPng((await readJson(req, 128 * 1024))?.image);
+      if (!png) return err("invalid_image", 400);
+      const state = await supporter.state(user.id);
+      if (!state?.clear || !state.ready || (state.cents != null && state.cents < 100)) return err("stale_or_ineligible", 409);
+      const lang = await getUserLang(db, config.badgeOwnerId);
+      if (!(await sendIconForReview(config.token, config.badgeOwnerId, user.id, lang, png))) return err("delivery_failed", 502);
+      return json({ ok: true });
     }
 
     if (method === "POST" && path === "/badge/hide") {

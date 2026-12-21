@@ -617,6 +617,21 @@ export const prerender = true;
     overflow-y: auto;
   }
 
+  .badge-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .badge-hero .preview-quote { margin-top: 0; }
+  .hero-name { display: flex; align-items: center; gap: 6px; font-size: 1.3rem; font-weight: 650; overflow-wrap: anywhere; }
+  .hero-icon { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--accent); }
+  .hero-icon img, .tile-img img { width: 100%; height: 100%; object-fit: contain; }
+  .hero-meta { font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 10px; }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 8px; border-radius: var(--r-md);
+    border: 1px solid var(--border); background: var(--elevated); color: var(--muted); font: inherit; font-size: 0.8rem; cursor: pointer; }
+  .tile.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .tile.add { border-style: dashed; }
+  .tile-img { display: grid; place-items: center; width: 40px; height: 40px; }
+  .icon-preview { display: flex; align-items: center; justify-content: center; gap: 24px; margin-bottom: 16px; }
+  .icon-preview > img { width: 100px; height: 100px; border: 1px dashed var(--border-strong); border-radius: var(--r-md); }
+  .steps { margin: 0 0 14px; padding-left: 20px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
   .icon-grid {
     display: flex;
     flex-wrap: wrap;
@@ -1229,7 +1244,7 @@ export const prerender = true;
     badge: null,
     draftTitle: "",
     draftDesc: "",
-    draftIcon: "",
+    draftIcon: null,
     tasks: { items: [], counts: { all: 0, bug: 0, idea: 0, todo: 0, done: 0, archive: 0 }, filter: "all", page: 0, pages: 1 },
     taskCat: "bug",
     confirmDelId: null,
@@ -1360,7 +1375,11 @@ export const prerender = true;
       const cleanTitle = (data.state.title || "").replace(/^[^:]{1,24}:\s*/, "");
       if (!state.draftTitle) state.draftTitle = cleanTitle;
       if (!state.draftDesc) state.draftDesc = data.state.description || "";
-      if (!state.draftIcon && data.state.emoji) state.draftIcon = data.state.emoji;
+    }
+    // null means not picked yet: keep the published icon, or offer the approved own one before the first publish
+    if (state.draftIcon === null) {
+      const current = data.state?.emoji;
+      state.draftIcon = current ? (data.icons?.includes(current) ? current : "") : (data.ownIcon || "");
     }
   }
 
@@ -1443,70 +1462,96 @@ export const prerender = true;
     state.models = data.models || [];
   }
 
+  const BADGE_TEXT = {
+    en: {
+      seen: "Everyone sees your badge", unseen: "Nobody sees your badge yet", waiting: "Your request is being reviewed",
+      locked: "You don't have a badge yet", after: "Changes reach the app within 15 minutes. Then fully close it and open it again.",
+      stepIcon: "1 · Icon", stepText: "2 · Name and description", own: "Yours", standard: "Default", add: "Upload",
+      iconHint: "Any picture works. It goes to the owner for review first.", publishHint: "Press Publish to apply your choice.",
+      basicText: "You have the standard badge. From $1 in total you get your own name, description and picture.",
+      how: ["Support the project with any amount", "Press “Submit proof” and say when and how much", "Wait for approval, the bot will message you"],
+      previewTitle: "Your new icon", upload: "Send for review", sentIcon: "Sent. The bot will message you once it's checked.",
+      badImage: "Could not read this picture", errors: { stale_or_ineligible: "Data changed, try again", invalid_badge_copy: "Check the name and description: no links, @ or |", invalid_icon: "Pick another icon" },
+    },
+    uk: {
+      seen: "Твій бейдж бачать усі", unseen: "Твій бейдж поки ніхто не бачить", waiting: "Заявку розглядають",
+      locked: "Бейджа ще немає", after: "Зміни зʼявляться в застосунку протягом 15 хвилин. Потім повністю закрий його й відкрий знову.",
+      stepIcon: "1 · Іконка", stepText: "2 · Назва та опис", own: "Твоя", standard: "Звичайна", add: "Додати",
+      iconHint: "Підійде будь-яка картинка. Спочатку її перевірить власник.", publishHint: "Щоб застосувати вибір, натисни «Опублікувати».",
+      basicText: "У тебе звичайний бейдж. Від $1 сумарно відкриваються власна назва, опис і картинка.",
+      how: ["Підтримай проєкт будь-якою сумою", "Натисни «Подати заявку» і напиши, коли та скільки", "Дочекайся підтвердження, бот напише"],
+      previewTitle: "Твоя нова іконка", upload: "Відправити на перевірку", sentIcon: "Відправлено. Бот напише, коли її перевірять.",
+      badImage: "Не вдалося прочитати картинку", errors: { stale_or_ineligible: "Дані змінилися, спробуй ще раз", invalid_badge_copy: "Перевір назву й опис: без посилань, @ і |", invalid_icon: "Вибери іншу іконку" },
+    },
+    ru: {
+      seen: "Твой бейдж видят все", unseen: "Твой бейдж пока никто не видит", waiting: "Заявка на проверке",
+      locked: "Бейджа пока нет", after: "Изменения появятся в приложении в течение 15 минут. Потом полностью закрой его и открой заново.",
+      stepIcon: "1 · Иконка", stepText: "2 · Название и описание", own: "Твоя", standard: "Обычная", add: "Добавить",
+      iconHint: "Подойдёт любая картинка. Сначала её проверит владелец.", publishHint: "Чтобы применить выбор, нажми «Опубликовать».",
+      basicText: "У тебя обычный бейдж. От $1 в сумме открываются своё название, описание и картинка.",
+      how: ["Поддержи проект любой суммой", "Нажми «Подать заявку» и напиши, когда и сколько", "Дождись подтверждения, бот напишет"],
+      previewTitle: "Твоя новая иконка", upload: "Отправить на проверку", sentIcon: "Отправлено. Бот напишет, когда её проверят.",
+      badImage: "Не получилось прочитать картинку", errors: { stale_or_ineligible: "Данные изменились, попробуй ещё раз", invalid_badge_copy: "Проверь название и описание: без ссылок, @ и |", invalid_icon: "Выбери другую иконку" },
+    },
+  };
+  const badgeText = () => BADGE_TEXT[state.lang] || BADGE_TEXT.en;
+  const badgeError = (e) => badgeText().errors[e.message] || e.message;
+
+  function iconImage(id) {
+    const src = state.badge?.iconImages?.[id || state.badge?.baseEmoji];
+    return src ? `<img src="${src}" alt="" />` : ICO.spark("sm");
+  }
+
   function renderBadgeTab() {
     const L = t();
+    const T = badgeText();
     const u = state.me.user;
     const b = state.badge;
     if (!b) return `<div class="skeleton"></div><div class="skeleton"></div>`;
     if (!b.configured) return `<div class="card"><div class="empty">${esc(L.dbOff)}</div></div>`;
 
     const st = b.state;
-    const rev = b.review;
     const cents = st?.cents;
     const active = Boolean(st?.clear && st?.ready);
     const canCustom = active && (cents == null || cents >= 100);
     const isBasicOnly = active && cents != null && cents >= 1 && cents < 100;
-    const isPending = rev?.status === "pending" && rev?.delivery !== "failed";
-
-    const statusPill = st?.visible
-      ? `<span class="pill success">${esc(L.statusActive)}</span>`
-      : isPending
-        ? `<span class="pill warn">${esc(L.statusPending)}</span>`
-        : active
-          ? `<span class="pill accent">${esc(L.statusHidden)}</span>`
-          : `<span class="pill">${esc(L.statusInactive)}</span>`;
-
-    const initials = (u.first_name || "U").slice(0, 1).toUpperCase();
+    const isPending = b.review?.status === "pending" && b.review?.delivery !== "failed";
+    const headline = st?.visible ? T.seen : active ? T.unseen : isPending ? T.waiting : T.locked;
+    const tone = st?.visible ? "success" : isPending ? "warn" : active ? "accent" : "";
     const fullName = `${u.first_name}${u.last_name ? " " + u.last_name : ""}`;
-    const previewTitle = canCustom && state.draftTitle.trim()
-      ? `${L.supporter}: ${state.draftTitle.trim()}`
-      : (st?.title || L.supporter);
-    const customDesc = canCustom ? state.draftDesc.trim() : (st?.description || "").trim();
-    const pct = cents == null ? (active ? 100 : 0) : Math.min(100, Math.round((cents / 100) * 100));
+    const previewTitle = canCustom && state.draftTitle.trim() ? `${L.supporter}: ${state.draftTitle.trim()}` : (st?.title || L.supporter);
+    const desc = canCustom ? state.draftDesc.trim() : (st?.description || "").trim();
+    const previewIcon = canCustom ? state.draftIcon : st?.emoji;
+    const tile = (id, label) => `
+      <button type="button" class="tile ${(state.draftIcon || "") === id ? "active" : ""}" data-icon="${esc(id)}" aria-pressed="${(state.draftIcon || "") === id}">
+        <span class="tile-img">${iconImage(id)}</span><span>${esc(label)}</span>
+      </button>`;
 
     return `
-      <section class="card">
-        <div class="profile-top">
-          <div class="profile-row">
-            <div class="avatar">${u.photo_url ? `<img src="${esc(u.photo_url)}" alt="" />` : esc(initials)}</div>
-            <div class="profile-info">
-              <div class="profile-name">${esc(fullName)}</div>
-              <div class="profile-handle">
-                <span class="subtle">${u.username ? "@" + esc(u.username) : "ID " + u.id}</span>
-                <span class="badge-tag" id="liveBadgeTitle">${ICO.spark("sm")}<span>${esc(previewTitle)}</span></span>
-              </div>
-            </div>
-          </div>
-          ${statusPill}
+      <section class="card badge-hero">
+        <span class="pill ${tone}">${esc(headline)}</span>
+        <div class="hero-name">
+          <span>${esc(fullName)}</span>
+          ${active ? `<span class="hero-icon" id="liveBadgeIcon">${iconImage(previewIcon)}</span>` : ""}
         </div>
-
-        ${customDesc ? `<div class="preview-quote" id="liveBadgeDesc">${esc(customDesc)}</div>` : `<div id="liveBadgeDesc" hidden></div>`}
-
-        <div class="progress-block">
-          <div class="progress-meta">
-            <span>${esc(L.progressLabel)}: <span class="progress-val mono">${cents == null ? (active ? L.unlimited : "$0.00") : fmtCents(cents)}</span></span>
-            <span class="progress-goal">${st?.expires ? esc(L.expires) + " " + fmtDate(st.expires) : (active ? esc(L.unlimited) : ICO.spark("sm") + "<span>" + esc(L.customGoal) + "</span>")}</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-        </div>
+        ${active ? `<span class="badge-tag" id="liveBadgeTitle"><span>${esc(previewTitle)}</span></span>` : ""}
+        <div class="preview-quote" id="liveBadgeDesc" ${desc ? "" : "hidden"}>${esc(desc)}</div>
+        ${active ? `<div class="subtle hero-meta">${cents == null ? "" : esc(L.progressLabel) + ": " + fmtCents(cents) + " · "}${st.expires ? esc(L.expires) + " " + fmtDate(st.expires) : esc(L.unlimited)}</div>` : ""}
       </section>
 
       ${canCustom ? `
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">${esc(L.customUnlocked)}</h2>
-          <span class="pill accent">50y</span>
+        <div class="card-head"><h2 class="card-title">${esc(T.stepIcon)}</h2></div>
+        <div class="tiles">
+          ${tile("", T.standard)}
+          ${b.ownIcon ? tile(b.ownIcon, T.own) : ""}
+          ${(b.icons || []).filter(id => id !== b.ownIcon).map((id, i) => tile(id, "#" + (i + 1))).join("")}
+          ${b.canUpload ? `<label class="tile add"><span class="tile-img">${ICO.upload("sm")}</span><span>${esc(T.add)}</span><input type="file" id="inIconFile" accept="image/*" hidden /></label>` : ""}
         </div>
+        ${b.canUpload ? `<div class="subtle">${esc(T.iconHint)}</div>` : ""}
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 class="card-title">${esc(T.stepText)}</h2></div>
         <label class="field">
           <div class="field-head"><span>${esc(L.titleLabel)}</span><span class="mono" id="cntTitle">${[...state.draftTitle].length}/32</span></div>
           <input type="text" id="inBadgeTitle" maxlength="32" value="${esc(state.draftTitle)}" placeholder="${esc(L.titlePh)}" />
@@ -1515,39 +1560,29 @@ export const prerender = true;
           <div class="field-head"><span>${esc(L.descLabel)}</span><span class="mono" id="cntDesc">${[...state.draftDesc].length}/160</span></div>
           <textarea id="inBadgeDesc" maxlength="160" placeholder="${esc(L.descPh)}">${esc(state.draftDesc)}</textarea>
         </label>
-        <div class="subtle" style="margin:-6px 0 12px">${esc(L.noRulesHint)}</div>
-        ${(b.icons || []).length ? `
-          <div class="field-head"><span>${esc(L.iconLabel)}</span></div>
-          <div class="icon-grid">
-            <button type="button" class="icon-opt ${!state.draftIcon ? "active" : ""}" data-icon="">${ICO.spark("sm")}<span>${esc(L.iconDefault)}</span></button>
-            ${b.icons.map((id, i) => `<button type="button" class="icon-opt ${state.draftIcon === id ? "active" : ""}" data-icon="${esc(id)}"><span class="mono">#${i + 1} · ${esc(id.slice(-4))}</span></button>`).join("")}
-          </div>
-        ` : ""}
+        <div class="subtle" style="margin:-6px 0 12px">${esc(L.noRulesHint)}. ${esc(T.publishHint)}</div>
         <div class="row">
-          <button class="btn primary has-ico grow" id="btnPublishCustom">${ICO.check("sm")}<span>${esc(L.publish)}</span></button>
+          <button class="btn primary has-ico grow" id="btnPublishCustom" ${state.draftTitle.trim() && state.draftDesc.trim() ? "" : "disabled"}>${ICO.check("sm")}<span>${esc(L.publish)}</span></button>
           ${st?.visible ? `<button class="btn danger has-ico" id="btnHideBadge">${ICO.eyeOff("sm")}<span>${esc(L.hide)}</span></button>` : ""}
         </div>
+        <div class="subtle" style="margin-top:10px">${esc(T.after)}</div>
       </section>` : ""}
 
       ${isBasicOnly ? `
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">${esc(L.basicTier)}</h2>
-          <span class="pill accent mono">${fmtCents(cents)}</span>
-        </div>
+        <p class="muted" style="margin-bottom:12px">${esc(T.basicText)}</p>
         <div class="row">
           ${!st?.visible ? `<button class="btn primary has-ico grow" id="btnPublishBasic">${ICO.check("sm")}<span>${esc(L.publishBasic)}</span></button>` : ""}
           ${st?.visible ? `<button class="btn danger has-ico grow" id="btnHideBadge">${ICO.eyeOff("sm")}<span>${esc(L.hide)}</span></button>` : ""}
         </div>
+        <div class="subtle" style="margin-top:10px">${esc(T.after)}</div>
       </section>` : ""}
 
       <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">${esc(L.aboutTitle)}</h2>
-        </div>
-        <p class="muted" style="margin-bottom:14px">${esc(L.aboutBody)}</p>
+        <div class="card-head"><h2 class="card-title">${esc(L.aboutTitle)}</h2></div>
+        ${active ? `<p class="muted" style="margin-bottom:14px">${esc(L.aboutBody)}</p>` : `<ol class="steps">${T.how.map(s => `<li>${esc(s)}</li>`).join("")}</ol>`}
         <div class="grid2">
-          <button class="btn primary has-ico" id="btnDonate">${ICO.heart("sm")}<span>${esc(L.donate)}</span></button>
+          <button class="btn ${active ? "" : "primary"} has-ico" id="btnDonate">${ICO.heart("sm")}<span>${esc(L.donate)}</span></button>
           <button class="btn has-ico" id="btnApply" ${!b.canApply || isPending ? "disabled" : ""}>
             ${ICO.send("sm")}<span>${esc(isPending ? L.statusPending : (active ? L.addMore : L.apply))}</span>
           </button>
@@ -1556,21 +1591,70 @@ export const prerender = true;
     `;
   }
 
+  // telegram custom emoji are exactly 100x100, so fit any picture onto a transparent square
+  async function toIconPng(file) {
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 100;
+    const scale = 100 / Math.max(image.width, image.height);
+    const w = image.width * scale, h = image.height * scale;
+    canvas.getContext("2d").drawImage(image, (100 - w) / 2, (100 - h) / 2, w, h);
+    return canvas.toDataURL("image/png");
+  }
+
+  function confirmIcon(png) {
+    const L = t(), T = badgeText();
+    setModal(`
+      <h3 class="card-title" style="margin-bottom:12px">${esc(T.previewTitle)}</h3>
+      <div class="icon-preview"><img src="${png}" alt="" /><span class="hero-icon"><img src="${png}" alt="" /></span></div>
+      <div class="grid2">
+        <button class="btn" id="iconCancel">${esc(L.cancel)}</button>
+        <button class="btn primary has-ico" id="iconSend">${ICO.send("sm")}<span>${esc(T.upload)}</span></button>
+      </div>
+    `, () => {
+      document.getElementById("iconCancel").onclick = () => setModal(null);
+      const send = document.getElementById("iconSend");
+      send.onclick = async () => {
+        send.disabled = true;
+        try {
+          await api("/api/badge/icon", { method: "POST", body: { image: png } });
+          setModal(null);
+          toast(T.sentIcon, "ok");
+        } catch (e) { toast(badgeError(e), "err"); send.disabled = false; }
+      };
+    });
+  }
+
   function bindBadgeTab() {
     const L = t();
     const inT = document.getElementById("inBadgeTitle");
     const inD = document.getElementById("inBadgeDesc");
+    const syncPublish = () => {
+      const button = document.getElementById("btnPublishCustom");
+      if (button) button.disabled = !(state.draftTitle.trim() && state.draftDesc.trim());
+    };
+    const file = document.getElementById("inIconFile");
+    if (file) {
+      file.onchange = async () => {
+        const chosen = file.files?.[0];
+        file.value = "";
+        if (!chosen) return;
+        try { confirmIcon(await toIconPng(chosen)); } catch { toast(badgeText().badImage, "err"); }
+      };
+    }
     if (inT) {
       inT.oninput = () => {
         state.draftTitle = inT.value;
         document.getElementById("cntTitle").textContent = `${[...inT.value].length}/32`;
         const el = document.getElementById("liveBadgeTitle");
-        el.innerHTML = `${ICO.spark("sm")}<span>${esc(L.supporter + (inT.value.trim() ? ": " + inT.value.trim() : ""))}</span>`;
+        el.innerHTML = `<span>${esc(L.supporter + (inT.value.trim() ? ": " + inT.value.trim() : ""))}</span>`;
+        syncPublish();
       };
     }
     if (inD) {
       inD.oninput = () => {
         state.draftDesc = inD.value;
+        syncPublish();
         document.getElementById("cntDesc").textContent = `${[...inD.value].length}/160`;
         const el = document.getElementById("liveBadgeDesc");
         if (inD.value.trim()) {
@@ -1607,7 +1691,7 @@ export const prerender = true;
           toast(L.saved, "ok");
           await loadBadge();
           renderView();
-        } catch (e) { toast(e.message, "err"); }
+        } catch (e) { toast(badgeError(e), "err"); }
         finally { pubCustom.disabled = false; }
       };
     }
@@ -1620,7 +1704,7 @@ export const prerender = true;
           toast(L.saved, "ok");
           await loadBadge();
           renderView();
-        } catch (e) { toast(e.message, "err"); }
+        } catch (e) { toast(badgeError(e), "err"); }
         finally { pubBasic.disabled = false; }
       };
     }
@@ -1633,7 +1717,7 @@ export const prerender = true;
           toast(L.updated, "ok");
           await loadBadge();
           renderView();
-        } catch (e) { toast(e.message, "err"); }
+        } catch (e) { toast(badgeError(e), "err"); }
         finally { hideBtn.disabled = false; }
       };
     }
@@ -1671,7 +1755,7 @@ export const prerender = true;
               toast(L.sent, "ok");
               await loadBadge();
               renderView();
-            } catch (e) { toast(e.message, "err"); sendEl.disabled = false; }
+            } catch (e) { toast(badgeError(e), "err"); sendEl.disabled = false; }
           };
         });
       };
