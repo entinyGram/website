@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import EntinyGramHeader from "../../components/Header.astro";
-import EntinyGramFooter from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
 
 export const prerender = false;
 
@@ -40,26 +40,25 @@ const icons = [
 const title = `${uk ? "Брендинг" : "Branding"} — entinyGram`;
 const description = uk ? "Розбір іконки entinyGram, палітра та вихідні файли концептів: SVG, PNG і zip." : "The entinyGram icon taken apart: construction, palette, and downloadable concept files in SVG, PNG and zip.";
 ---
-
 <Layout title={title} description={description} image="/branding/png/classic.png" lang={pageLang}>
-  <EntinyGramHeader active="branding" />
-  <main id="main-content" class="brand-page">
+  <Header active="branding" />
+  <main id="main-content" class="wrap page brand-page">
     <section class="hero">
       <div class="hero-copy">
-        <h1>{uk ? "Брендинг entinyGram" : "entinyGram branding"}</h1>
+        <h1><span class="iconify" data-icon="tabler:palette" aria-hidden="true"></span>{uk ? "Брендинг entinyGram" : "entinyGram branding"}</h1>
         <p>{uk ? "Один гліф, чотири штрихи й заокруглення в стилі Google. Тут усе: як це збудовано, які кольори, і вихідники всіх концептів, які ми показували." : "One glyph, four strokes, and a Google-style squircle. Here is how it is built, the colours behind it, and the source files for every concept we showed."}</p>
         <div class="actions">
-          <a class="btn primary" href="/branding/entinygram-mark.svg" download>{uk ? "Завантажити знак (.svg)" : "Download the mark (.svg)"}</a>
-          <a class="btn" href="/branding/banner-mark.svg" download>{uk ? "Знак із банера (.svg)" : "Banner mark (.svg)"}</a>
-          <a class="btn" href="/branding/entinygram-branding.zip" download>{uk ? "Архів концептів (.zip)" : "Download the concepts (.zip)"}</a>
-          <a class="btn" href="/branding/glyph.svg" download>{uk ? "Тільки гліф (.svg)" : "Glyph only (.svg)"}</a>
+          <a class="btn primary" href="/branding/entinygram-mark.svg" download><span class="iconify" data-icon="tabler:download" aria-hidden="true"></span>{uk ? "Завантажити знак (.svg)" : "Download the mark (.svg)"}</a>
+          <a class="btn" href="/branding/banner-mark.svg" download><span class="iconify" data-icon="tabler:download" aria-hidden="true"></span>{uk ? "Знак із банера (.svg)" : "Banner mark (.svg)"}</a>
+          <a class="btn" href="/branding/entinygram-branding.zip" download><span class="iconify" data-icon="tabler:file-zip" aria-hidden="true"></span>{uk ? "Архів концептів (.zip)" : "Download the concepts (.zip)"}</a>
+          <a class="btn" href="/branding/glyph.svg" download><span class="iconify" data-icon="tabler:download" aria-hidden="true"></span>{uk ? "Тільки гліф (.svg)" : "Glyph only (.svg)"}</a>
         </div>
       </div>
       <div class="hero-icon" aria-hidden="true"><img src="/branding/banner-mark.svg" alt="" width="320" height="320" /></div>
     </section>
 
     <section class="block" id="anatomy">
-      <div class="head"><h2>{uk ? "Будова класичної іконки" : "Classic icon anatomy"}</h2><p>{uk ? "Чотири контури на сітці 24 × 24, вписані в squircle 100 × 100 з полем 20 %." : "Four strokes on a 24 × 24 grid, centred in a 100 × 100 squircle with 20 % padding."}</p></div>
+      <div class="head"><h2><span class="iconify ico" data-icon="tabler:vector-triangle" aria-hidden="true"></span> {uk ? "Будова класичної іконки" : "Classic icon anatomy"}</h2><p>{uk ? "Чотири контури на сітці 24 × 24, вписані в squircle 100 × 100 з полем 20 %." : "Four strokes on a 24 × 24 grid, centred in a 100 × 100 squircle with 20 % padding."}</p></div>
       <div class="anatomy">
         <figure class="diagram">
           <svg viewBox="0 0 100 100" role="img" aria-label={uk ? "Схема побудови іконки" : "Icon construction diagram"}>
@@ -96,14 +95,14 @@ const description = uk ? "Розбір іконки entinyGram, палітра �
     </section>
 
     <section class="block" id="colour">
-      <div class="head"><h2>{uk ? "Палітра" : "Colour"}</h2><p>{uk ? "Натисни на колір, щоб скопіювати HEX." : "Click a swatch to copy its HEX."}</p></div>
+      <div class="head"><h2><span class="iconify ico" data-icon="tabler:color-swatch" aria-hidden="true"></span> {uk ? "Палітра" : "Colour"}</h2><p>{uk ? "Натисни на колір, щоб скопіювати HEX." : "Click a swatch to copy its HEX."}</p></div>
       <div class="swatches">
         {swatches.map((s) => <button type="button" class="swatch" data-hex={s.hex} style={`--c:${s.hex}`}><span class="chip"></span><strong>{s.name}</strong><code>{s.hex}</code><small>{s.note}</small></button>)}
       </div>
     </section>
 
     <section class="block" id="concepts">
-      <div class="head"><h2>{uk ? "Концепти іконок" : "Icon concepts"}</h2><p>{uk ? "Це чернетки для голосування, а не фінальні іконки застосунку. SVG масштабується без втрат, PNG можна експортувати в будь-якому розмірі до 4096 px." : "These are concepts for the community vote, not final app icons. SVG scales without loss, and PNG exports at any size up to 4096 px."}</p></div>
+      <div class="head"><h2><span class="iconify ico" data-icon="tabler:apps" aria-hidden="true"></span> {uk ? "Концепти іконок" : "Icon concepts"}</h2><p>{uk ? "Це чернетки для голосування, а не фінальні іконки застосунку. SVG масштабується без втрат, PNG можна експортувати в будь-якому розмірі до 4096 px." : "These are concepts for the community vote, not final app icons. SVG scales without loss, and PNG exports at any size up to 4096 px."}</p></div>
       <div class="sizes" role="group" aria-label={uk ? "Розмір PNG" : "PNG size"}>
         <span>{uk ? "Розмір PNG" : "PNG size"}</span>
         {[512, 1024, 2048, 4096].map((n) => <button type="button" class:list={["size", { on: n === 1024 }]} data-size={n}>{n}</button>)}
@@ -120,14 +119,14 @@ const description = uk ? "Розбір іконки entinyGram, палітра �
     </section>
 
     <section class="block" id="usage">
-      <div class="head"><h2>{uk ? "Як користуватися" : "Usage"}</h2></div>
+      <div class="head"><h2><span class="iconify ico" data-icon="tabler:checklist" aria-hidden="true"></span> {uk ? "Як користуватися" : "Usage"}</h2></div>
       <div class="rules">
-        <article><h3>{uk ? "Так" : "Do"}</h3><ul><li>{uk ? "Залишай поле 20 % навколо гліфа." : "Keep the 20 % padding around the glyph."}</li><li>{uk ? "Став гліф білим або однотонним на чистому фоні." : "Use a white or single-colour glyph on a clean background."}</li><li>{uk ? "Показуй squircle, а не квадрат чи коло." : "Show the squircle, not a square or circle."}</li></ul></article>
-        <article><h3>{uk ? "Не треба" : "Don’t"}</h3><ul><li>{uk ? "Не розтягуй і не обертай гліф." : "Don’t stretch or rotate the glyph."}</li><li>{uk ? "Не змінюй товщину штриха та закруглення кінців." : "Don’t change stroke weight or end caps."}</li><li>{uk ? "Не додавай текст усередину іконки." : "Don’t put text inside the icon."}</li></ul></article>
+        <article><h3><span class="iconify ico" data-icon="tabler:circle-check" aria-hidden="true"></span> {uk ? "Так" : "Do"}</h3><ul><li>{uk ? "Залишай поле 20 % навколо гліфа." : "Keep the 20 % padding around the glyph."}</li><li>{uk ? "Став гліф білим або однотонним на чистому фоні." : "Use a white or single-colour glyph on a clean background."}</li><li>{uk ? "Показуй squircle, а не квадрат чи коло." : "Show the squircle, not a square or circle."}</li></ul></article>
+        <article><h3><span class="iconify ico" data-icon="tabler:circle-x" aria-hidden="true"></span> {uk ? "Не треба" : "Don’t"}</h3><ul><li>{uk ? "Не розтягуй і не обертай гліф." : "Don’t stretch or rotate the glyph."}</li><li>{uk ? "Не змінюй товщину штриха та закруглення кінців." : "Don’t change stroke weight or end caps."}</li><li>{uk ? "Не додавай текст усередину іконки." : "Don’t put text inside the icon."}</li></ul></article>
       </div>
     </section>
   </main>
-  <EntinyGramFooter />
+  <Footer />
 </Layout>
 
 <script is:inline>
@@ -168,68 +167,50 @@ const description = uk ? "Розбір іконки entinyGram, палітра �
   });
 </script>
 
+
 <style>
-  .brand-page{--b-bg: var(--clr-bg);--b-card: var(--clr-surface);--b-ink: var(--clr-text);--b-muted: var(--clr-text-muted);--b-line: var(--clr-border);--b-accent: var(--clr-link);--b-soft:rgba(242,12,60,0.06);max-width:1240px;margin:auto;padding:0 30px 105px;background:var(--b-bg);color:var(--b-ink)}
-  :global([data-theme="dark"]) .brand-page{--b-bg: var(--clr-bg);--b-card: var(--clr-surface);--b-ink: var(--clr-text);--b-muted: var(--clr-text-muted);--b-line: var(--clr-border);--b-accent: var(--clr-link);--b-soft:rgba(242,12,60,0.12)}
-  .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.75fr);gap:clamp(24px,6vw,60px);align-items:center;padding:73px 0 40px}
-  h1{max-width:760px;margin:0 0 17px;font-size:clamp(3rem,7vw,6.2rem);line-height:.95;letter-spacing:-.035em;font-weight:500}
-  .hero-copy>p{max-width:560px;margin:0;color:var(--b-muted);font-size:1.08rem;line-height:1.7}
-  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-  .btn{display:inline-flex;align-items:center;padding:10px 18px;border:1px solid var(--b-line);border-radius:4px;color:var(--b-ink);font-size:.96rem;font-weight:500;text-decoration:none;transition:border-color .15s,color .15s}
-  .btn:hover{border-color:var(--b-accent);color:var(--b-accent)}
-  .btn.primary{border-color:var(--clr-active-bg);background:var(--clr-active-bg);color:var(--clr-active-text)}
-  .btn.primary:hover{opacity:.9}
-  .hero-icon{display:grid;place-items:center;border-radius:16px;background:var(--b-card);border:1px solid var(--b-line)}
-  .hero-icon img{display:block;width:clamp(200px,28vw,320px);height:auto}
-  .block{padding-top:96px}
-  .head{display:flex;align-items:end;justify-content:space-between;gap:38px;margin-bottom:26px}
-  .head h2{margin:0;font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.05;letter-spacing:-.03em;font-weight:500}
-  .head p{max-width:400px;margin:0 0 4px;color:var(--b-muted);font-size:.88rem;line-height:1.65}
-  .anatomy{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:26px}
-  .diagram{margin:0;padding:24px;border:1px solid var(--b-line);border-radius:8px;background:var(--b-card)}
-  .diagram svg{display:block;width:100%;height:auto;overflow:visible}
-  .sq{fill:var(--b-bg);stroke:var(--b-accent);stroke-width:.6}
-  .guides{fill:none;stroke:var(--b-muted);stroke-width:.25;stroke-dasharray:1.2 1.2;opacity:.7}
-  .pins path{stroke:var(--b-ink);stroke-width:.35;fill:none}
-  .pins circle{fill:var(--b-ink)}
-  .pins text{fill:var(--b-bg);font-size:4px;font-weight:500;text-anchor:middle;font-family:var(--font-main,"Overused Grotesk",sans-serif)}
-  .anatomy-side{display:flex;flex-direction:column;gap:20px}
-  .parts{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-  .parts li{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:15px 16px;border:1px solid var(--b-line);border-radius:6px;background:var(--b-card)}
-  .dot{display:grid;place-items:center;width:30px;height:30px;border-radius:4px;background:var(--c);color:var(--dot-fg,#fff);font-size:.8rem;font-weight:500}
-  .parts strong{font-size:.95rem;font-weight:500}.parts p{margin:2px 0 8px;color:var(--b-muted);font-size:.82rem;line-height:1.55}
-  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.74rem;color:var(--b-accent);overflow-wrap:anywhere}
-  .specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0}
-  .specs div{padding:12px 14px;border:1px solid var(--b-line);border-radius:6px}
-  .specs dt{color:var(--b-muted);font-size:.7rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase}.specs dd{margin:3px 0 0;font-size:.88rem;font-weight:500}
-  .squircle-note{display:grid;grid-template-columns:1fr 1.2fr;gap:26px;align-items:center;margin-top:26px;padding:24px;border:1px solid var(--b-line);border-radius:8px}
-  .squircle-note h3{margin:0 0 6px;font-size:1.1rem;font-weight:500}.squircle-note p{margin:0;color:var(--b-muted);font-size:.84rem;line-height:1.65}
-  .anatomy>*,.squircle-note>*,.hero>*{min-width:0}
-  pre{margin:0;max-width:100%;padding:16px;overflow:auto;border-radius:6px;background:var(--b-card)}
-  .swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-  .swatch{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 12px 16px;border:1px solid var(--b-line);border-radius:8px;background:var(--b-card);color:var(--b-ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .15s}
-  .swatch:hover{border-color:var(--b-accent)}
-  .chip{width:100%;height:96px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--b-ink) 12%,transparent);border-radius:4px;background:var(--c)}
-  .swatch small{color:var(--b-muted);font-size:.74rem;line-height:1.4}
-  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-  .card{display:flex;flex-direction:column;margin:0;border:1px solid var(--b-line);border-radius:8px;background:var(--b-card);overflow:hidden}
-  .thumb{display:grid;place-items:center;padding:26px 0 18px;background:var(--b-bg)}
-  .thumb img{display:block;width:124px;height:auto}
-  figcaption{display:grid;gap:3px;padding:14px 16px 16px;border-top:1px solid var(--b-line)}
-  figcaption strong{font-size:.95rem;font-weight:500}figcaption em{color:var(--b-muted);font-size:.74rem;font-style:normal}
-  .dl{display:flex;gap:8px;margin-top:8px}
-  .dl a,.dl button{padding:5px 12px;border:1px solid var(--b-line);border-radius:4px;background:transparent;color:var(--b-accent);font:inherit;font-size:.74rem;font-weight:500;text-decoration:none;cursor:pointer;transition:border-color .15s,background .15s}
-  .dl a:hover,.dl button:hover{border-color:var(--b-accent);background:var(--b-soft)}
-  .sizes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;color:var(--b-muted);font-size:.8rem;font-weight:500}
-  .size{padding:6px 12px;border:1px solid var(--b-line);border-radius:4px;background:transparent;color:var(--b-ink);font:inherit;font-size:.8rem;font-weight:500;cursor:pointer;transition:border-color .15s}
-  .size:hover{border-color:var(--b-accent)}
-  .size.on{border-color:var(--b-accent);background:var(--b-accent);color:#fff}
-  :global([data-theme="dark"]) .size.on{color:#fff}
-  .sizes label{display:inline-flex;align-items:center;gap:6px}
-  .sizes input{width:84px;padding:6px 10px;border:1px solid var(--b-line);border-radius:4px;background:var(--b-bg);color:var(--b-ink);font:inherit;font-size:.8rem}
-  .rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .rules article{padding:22px;border:1px solid var(--b-line);border-radius:8px;background:var(--b-card)}
-  .rules h3{margin:0 0 10px;font-weight:500}.rules ul{margin:0;padding-left:20px;color:var(--b-muted);font-size:.96rem;line-height:1.8}
-  @media(max-width:900px){.anatomy,.squircle-note,.rules{grid-template-columns:1fr}.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr;gap:34px}.hero-icon img{width:min(60%,250px)}.head{align-items:flex-start;flex-direction:column;gap:14px}}
-  @media(max-width:520px){.brand-page{padding:0 20px 80px}.block{padding-top:72px}}
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding-bottom: 72px; }
+  .hero p { max-width: 52ch; margin-top: 14px; color: var(--clr-text-muted); font-size: 1.08rem; }
+  .hero-icon img { width: clamp(140px, 22vw, 260px); height: auto; }
+  .block { border-top: 1px solid var(--clr-border); padding-block: 64px; }
+  .head { margin-bottom: 32px; }
+  .head p { max-width: 60ch; margin-top: 10px; color: var(--clr-text-muted); }
+  .anatomy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; --b-ink: var(--clr-text); --b-bg: var(--clr-bg); }
+  .diagram svg { width: 100%; }
+  .sq { fill: var(--clr-surface); }
+  .guides { fill: none; stroke: var(--clr-border-strong); stroke-width: 0.25; stroke-dasharray: 1 1; }
+  .pins path { stroke: var(--clr-text-subtle); stroke-width: 0.3; fill: none; }
+  .pins circle { fill: var(--clr-text); }
+  .pins text { fill: var(--clr-bg); font-size: 4px; font-weight: 600; text-anchor: middle; }
+  .parts { list-style: none; }
+  .parts li { display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--clr-border); }
+  .parts p, .squircle-note p { color: var(--clr-text-muted); font-size: 0.92rem; }
+  .parts code { font-size: 0.75rem; color: var(--clr-text-subtle); overflow-wrap: anywhere; }
+  .dot { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--c); font-size: 0.75rem; font-weight: 600; }
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-top: 24px; }
+  dt { color: var(--clr-text-subtle); font-size: 0.8rem; }
+  dd { font-size: 0.95rem; }
+  .squircle-note { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 48px; align-items: center; }
+  pre { padding: 18px; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--radius-md); background: var(--clr-code); color: var(--clr-code-text); font-size: 0.78rem; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 20px; }
+  .swatch { display: grid; gap: 3px; justify-items: start; border: 0; background: none; text-align: left; }
+  .chip { width: 100%; height: 96px; margin-bottom: 6px; border: 1px solid var(--clr-border); border-radius: var(--radius-md); background: var(--c); }
+  .swatch small { color: var(--clr-text-muted); font-size: 0.82rem; }
+  .swatch.copied code::after { content: " ✓"; }
+  .sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 32px; color: var(--clr-text-muted); font-size: 0.9rem; }
+  .size, .dl button, .dl a { border: 1px solid var(--clr-border); border-radius: 999px; background: none; padding: 4px 12px; font-size: 0.82rem; text-decoration: none; }
+  .size.on { border-color: var(--clr-accent); color: var(--clr-text); }
+  #customSize { width: 90px; padding: 4px 12px; border: 1px solid var(--clr-border); border-radius: 999px; background: none; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 32px 20px; }
+  figcaption { display: grid; justify-items: center; gap: 4px; margin-top: 10px; text-align: center; }
+  figcaption em { color: var(--clr-text-subtle); font-size: 0.78rem; font-style: normal; }
+  .thumb img { width: 112px; height: 112px; margin-inline: auto; }
+  .dl { display: flex; gap: 6px; }
+  .rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+  .rules ul { margin-top: 10px; padding-left: 18px; color: var(--clr-text-muted); }
+  .rules li { margin-block: 6px; }
+  @media (max-width: 760px) {
+    .hero, .anatomy, .squircle-note, .rules { grid-template-columns: minmax(0, 1fr); }
+    .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

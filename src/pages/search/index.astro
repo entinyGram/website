@@ -4,6 +4,7 @@ import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
 import { docs, getMarkdown } from "../../lib/docs";
 import featureMarkdown from "../../content/entinygram-features.md?raw";
+import featureMarkdownUk from "../../content/entinygram-features.uk.md?raw";
 
 export const prerender = false;
 Astro.response.headers.set("X-Robots-Tag", "noindex, follow");
@@ -93,7 +94,7 @@ const pages: Result[] = [
   },
 ];
 
-const featureAdditions = featureMarkdown.split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
+const featureAdditions = (uk ? featureMarkdownUk : featureMarkdown).split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
 const featureEntries: Result[] = featureAdditions
   .split(/^### /m)
   .slice(1)
@@ -147,34 +148,35 @@ const results = all
   .slice(0, 30)
   .map(({ item }) => item);
 ---
-
 <Layout title={ui.title} description={ui.hint} lang={lang} image="/og/entinygram-banner.png">
   <Header />
-  <main class="eg-search-page" id="main-content">
-    <div class="eg-reference-label">entinyGram / Index</div>
-    <h1>{ui.title}</h1>
-    <p>{ui.hint}</p>
-    <form class="eg-site-search" action="/search" method="get" role="search">
+
+  <main class="wrap narrow page" id="main-content">
+    <header class="page-head">
+      <h1><span class="iconify" data-icon="tabler:search" aria-hidden="true"></span>{uk ? "Пошук" : "Search"}</h1>
+      <p>{ui.hint}</p>
+    </header>
+
+    <form action="/search" method="get" role="search">
       <label for="site-query" class="sr-only">{ui.field}</label>
-      <input type="search" id="site-query" name="q" maxlength="100" placeholder={ui.field} value={q} />
-      <button type="submit">{ui.go}</button>
+      <input class="field" type="search" id="site-query" name="q" maxlength="100" placeholder={ui.field} value={q} />
+      <button type="submit" class="btn primary"><span class="iconify" data-icon="tabler:search" aria-hidden="true"></span>{ui.go}</button>
     </form>
+
     <h2>{q ? (uk ? "Результати" : "Results") : ui.popular}</h2>
-    {q && !results.length && <p>{ui.empty}</p>}
-    <ul class="eg-search-results">
+    {q && !results.length && <p class="muted">{ui.empty}</p>}
+    <ul class="rows">
       {(q ? results : pages.slice(0, 4)).map((result) => (
-        <li>
-          <a href={result.url}>
-            <span>
-              <small>{result.type}</small>
-              <strong>{result.title}</strong>
-              <span>{result.description}</span>
-            </span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </li>
+        <li><a href={result.url}><span class="iconify ico" data-icon={result.type === ui.docs ? "tabler:book-2" : result.type === ui.features ? "tabler:sparkles" : "tabler:world"} aria-hidden="true"></span><span class="text"><strong>{result.title}</strong><small>{result.type} · {result.description}</small></span><span class="arrow" aria-hidden="true">→</span></a></li>
       ))}
     </ul>
   </main>
+
   <Footer />
 </Layout>
+
+<style>
+  form { display: flex; gap: 8px; }
+  h2 { margin: 48px 0 16px; font-size: 1.2rem; }
+  small { overflow-wrap: anywhere; }
+</style>

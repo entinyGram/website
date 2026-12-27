@@ -7,7 +7,7 @@
     const label = lang === "ua"
       ? (dark ? "Увімкнути світлу тему" : "Увімкнути темну тему")
       : (dark ? "Switch to light theme" : "Switch to dark theme");
-    const icon = dark ? "solar:sun-bold" : "solar:moon-bold";
+    const icon = dark ? "tabler:sun" : "tabler:moon";
 
     document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
       btn.setAttribute("aria-label", label);

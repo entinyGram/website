@@ -6,7 +6,7 @@
 
 the website of entinyGram: features, downloads, changelog and plugin docs.
 
-[download](https://github.com/entinyGram/android/releases) · [website](https://entaytion.is-a.dev/entinygram) · [channel](https://t.me/entinyGram) · [donate](https://entaytion.is-a.dev/donate)
+[download](https://github.com/entinyGram/android/releases) · [website](https://entiny.tech) · [channel](https://t.me/entinyGram) · [donate](https://entaytion.com/donate)
 
 ## what is inside
 

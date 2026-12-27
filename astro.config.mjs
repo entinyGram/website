@@ -10,11 +10,7 @@ export default defineConfig({
         '/entinyGram': '/',
         '/entinygram/:path*': '/:path*',
     },
-    adapter: vercel({
-        webAnalytics: {
-            enabled: true,
-        },
-    }),
+    adapter: vercel(),
     vite: {
         plugins: [tailwindcss()],
     },

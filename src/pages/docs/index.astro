@@ -17,198 +17,36 @@ const groups = docGroups.map((group) => ({
   entries: docs.filter((entry) => entry.group === group.id),
 })).filter((group) => group.entries.length);
 ---
-
 <Layout title={title + " · entinyGram"} description={description} lang={lang}>
   <Header active="docs" />
-  <main class="manual-index" id="main-content">
-    <header class="manual-heading">
-      <h1>{title}</h1>
+
+  <main class="wrap narrow page" id="main-content">
+    <header class="page-head">
+      <h1><span class="iconify" data-icon="tabler:book-2" aria-hidden="true"></span>{title}</h1>
       <p>{description}</p>
     </header>
-    <div class="manual-columns">
-      <aside class="manual-sidebar">
-        <nav aria-label={uk ? "Розділи документації" : "Documentation sections"}>
-          <ul>
-            {groups.map((group) => <li><a href={"#" + group.id}>{group.title[lang]}</a></li>)}
-          </ul>
-        </nav>
-        <a class="manual-settings" href="/features">
-          {uk ? "Налаштування Android" : "Android settings"} <span aria-hidden="true">↗</span>
-        </a>
-      </aside>
 
-      <div class="manual-content">
-        <form class="manual-search" action="/search" role="search">
+    <form action="/search" role="search">
+      <label class="sr-only" for="docs-entry-query">{uk ? "Пошук у документації" : "Search documentation"}</label>
+      <input class="field" id="docs-entry-query" type="search" name="q" required maxlength="100" placeholder={uk ? "Пошук у документації, наприклад «дозволи»" : "Search the docs, e.g. permissions"} />
+    </form>
 
-          <label for="docs-entry-query">{uk ? "Пошук у документації" : "Search documentation"}</label>
-          <div>
-            <input id="docs-entry-query" type="search" name="q" required maxlength="100" placeholder={uk ? "Наприклад, дозволи" : "Try permissions"} />
-            <button type="submit">{uk ? "Знайти" : "Search"}</button>
-          </div>
-        </form>
-        {groups.map((group) => (
-          <section class="manual-group" aria-labelledby={group.id}>
-            <h2 id={group.id}>{group.title[lang]}</h2>
-            <ul>
-              {group.entries.map((entry) => (
-                <li>
-                  <a href={`/docs/${entry.slug}`}>
-                    <span><strong>{entry.title[lang]}</strong><small>{entry.summary[lang]}</small></span>
-                    <span class="manual-arrow" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-    </div>
+    {groups.map((group) => (
+      <section aria-labelledby={group.id}>
+        <h2 id={group.id}>{group.title[lang]}</h2>
+        <ul class="rows">
+          {group.entries.map((entry) => (
+            <li><a href={`/docs/${entry.slug}`}><span class="iconify ico" data-icon={entry.icon} aria-hidden="true"></span><span class="text"><strong>{entry.title[lang]}</strong><small>{entry.summary[lang]}</small></span><span class="arrow" aria-hidden="true">→</span></a></li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </main>
+
   <Footer />
 </Layout>
 
 <style>
-  .manual-index {
-    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
-    margin: 0 auto clamp(40px, 6vw, 80px);
-  }
-
-  .manual-heading {
-    padding: clamp(24px, 4vw, 52px) 0 clamp(20px, 3vw, 32px);
-    border-bottom: 1px solid var(--clr-border);
-  }
-
-  .manual-heading h1 {
-    margin: 0;
-    font-size: clamp(2.1rem, 5vw, 3.85rem);
-    line-height: 1.04;
-    font-weight: 600;
-    letter-spacing: -0.038em;
-    overflow-wrap: anywhere;
-  }
-
-  .manual-heading p {
-    max-width: 54ch;
-    margin: 12px 0 0;
-    color: var(--clr-text-muted);
-    font-size: 1.02rem;
-  }
-
-  .manual-columns {
-    display: grid;
-    grid-template-columns: minmax(175px, 232px) minmax(0, 1fr);
-    align-items: start;
-    gap: clamp(20px, 5vw, 56px);
-    padding-top: 26px;
-  }
-
-  .manual-sidebar {
-    position: sticky;
-    top: calc(var(--header-height) + 16px);
-    padding: 12px;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-lg);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-  .manual-sidebar ul, .manual-group ul { margin: 0; padding: 0; list-style: none; }
-  .manual-sidebar a {
-    display: block;
-    padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--clr-text-muted);
-    font-size: 0.9rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 140ms ease, color 140ms ease;
-  }
-  @media (hover: hover) {
-    .manual-sidebar a:hover { background: var(--clr-hover); color: var(--clr-text); }
-  }
-  .manual-sidebar .manual-settings {
-    margin-top: 8px;
-    padding-top: 10px;
-    border-top: 1px solid var(--clr-border);
-    border-radius: 0;
-    color: var(--clr-link);
-  }
-
-  .manual-search { max-width: 620px; }
-  .manual-search label { display: block; margin-bottom: 8px; font-size: 0.9rem; font-weight: 600; }
-  .manual-search > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-  .manual-search input, .manual-search button {
-    min-width: 0;
-    min-height: 46px;
-    padding: 10px 14px;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-md);
-    background: var(--clr-elevated);
-    color: var(--clr-text);
-    font-family: inherit;
-    font-size: 1rem;
-  }
-  .manual-search input:focus {
-    outline: none;
-    border-color: var(--clr-accent);
-    box-shadow: 0 0 0 3px var(--clr-accent-soft);
-  }
-  .manual-search input::placeholder { color: var(--clr-text-subtle); opacity: 1; }
-  .manual-search button {
-    cursor: pointer;
-    font-weight: 500;
-    font-size: 0.94rem;
-    padding: 0 18px;
-    border-color: transparent;
-    background: var(--clr-action);
-    color: var(--clr-accent-text);
-    transition: transform 140ms var(--ease-out), background-color 150ms ease;
-  }
-  .manual-search button:active { transform: scale(0.97); }
-  @media (hover: hover) {
-    .manual-search button:hover { background: var(--clr-action-hover); }
-  }
-
-  .manual-group { margin-top: clamp(24px, 4vw, 42px); }
-  .manual-group h2 {
-    margin: 0 0 10px;
-    scroll-margin-top: calc(var(--header-height) + 18px);
-    font-size: clamp(1.38rem, 2.5vw, 1.9rem);
-    line-height: 1.15;
-    font-weight: 600;
-    letter-spacing: -0.025em;
-  }
-  .manual-group ul {
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-lg);
-    background: var(--clr-elevated);
-    overflow: hidden;
-  }
-  .manual-group li + li { border-top: 1px solid var(--clr-border); }
-  .manual-group a {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 14px;
-    padding: 13px 16px;
-    color: var(--clr-text);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    transition: background-color 140ms ease;
-  }
-  @media (hover: hover) {
-    .manual-group a:hover { background: var(--clr-hover); }
-    .manual-group a:hover .manual-arrow { transform: translateX(3px); color: var(--clr-accent); }
-  }
-  .manual-group strong, .manual-group small { display: block; }
-  .manual-group strong { font-weight: 500; font-size: 0.98rem; }
-  .manual-group small { margin-top: 2px; color: var(--clr-text-muted); font-size: 0.86rem; line-height: 1.45; }
-  .manual-arrow { color: var(--clr-text-subtle); transition: transform 150ms var(--ease-out), color 150ms ease; }
-
-  @media (max-width: 720px) {
-    .manual-columns { grid-template-columns: minmax(0, 1fr); }
-    .manual-sidebar { position: static; }
-    .manual-sidebar ul { display: flex; flex-wrap: wrap; gap: 4px; }
-    .manual-sidebar a { padding: 6px 10px; }
-    .manual-search > div { grid-template-columns: 1fr; }
-  }
+  section { margin-top: 56px; }
+  h2 { margin-bottom: 16px; }
 </style>

@@ -1,7 +1,7 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import EntinyGramHeader from "../../components/Header.astro";
-import EntinyGramFooter from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import Footer from "../../components/Footer.astro";
 
 export const prerender = false;
 
@@ -26,35 +26,31 @@ const questions = uk ? [
 ];
 const title = uk ? "Запитання про entinyGram" : "entinyGram FAQ";
 ---
+<Layout title="FAQ — entinyGram" description={uk ? "Відповіді про базу InuGram, відмінності, APK і ризики модифікованого клієнта." : "Answers about the InuGram base, feature differences, APKs, and modified-client risks."} image="/og/entinygram-banner.png" lang={pageLang}>
+  <Header active="faq" />
 
-<Layout title="FAQ — entinyGram" description={uk ? "Відповіді про базу InuGram, відмінності, APK і ризики модифікованого клієнта." : "Answers about the InuGram base, feature differences, APKs, and modified-client risks."} favicon="/favicon.svg" image="/og/entinygram-banner.png" lang={pageLang}>
-  <EntinyGramHeader active="faq" />
-  <main id="main-content" class="faq-page">
-    <div class="faq-wrap">
-      <header class="faq-masthead">
-        <div>
-          <h1>{title}</h1>
-          <p>{uk ? "Походження проєкту, відмінності між клієнтами й допомога з помилками." : "How the project started, how it differs from other clients, and where to report a bug."}</p>
-        </div>
-        <img src="/branding/banner-mark.svg" width="132" height="132" alt="" />
-      </header>
-      <div class="faq-content">
-        <section class="faq-list" aria-label="FAQ">
-          {questions.map(([id, , question, answer]) => (
-            <details id={id} data-faq-slug={id} class="faq-question">
-              <summary>{question}<span class="faq-chevron" aria-hidden="true"></span></summary>
-              <div class="faq-answer"><p set:html={answer} /></div>
-            </details>
-          ))}
-        </section>
-        <aside class="faq-links" aria-label={uk ? "Посилання для допомоги" : "Help links"}>
-          <a href="/features">{uk ? "Довідник можливостей" : "Feature reference"} <span aria-hidden="true">↗</span></a>
-          <a href="https://t.me/entinyGramChat">{uk ? "Чат спільноти" : "Community chat"} <span aria-hidden="true">↗</span></a>
-        </aside>
-      </div>
+  <main id="main-content" class="wrap narrow page">
+    <header class="page-head">
+      <h1><span class="iconify" data-icon="tabler:help-circle" aria-hidden="true"></span>{uk ? "Запитання" : "Questions"}</h1>
+      <p>{uk ? "Походження проєкту, відмінності між клієнтами й допомога з помилками." : "How the project started, how it differs from other clients, and where to report a bug."}</p>
+    </header>
+
+    <section class="rows" aria-label="FAQ">
+      {questions.map(([id, icon, question, answer]) => (
+        <details id={id} data-faq-slug={id}>
+          <summary><span><span class="iconify ico" data-icon={icon} aria-hidden="true"></span>{question}</span></summary>
+          <p class="answer" set:html={answer} />
+        </details>
+      ))}
+    </section>
+
+    <div class="actions">
+      <a class="btn" href="/features"><span class="iconify" data-icon="tabler:sparkles" aria-hidden="true"></span>{uk ? "Довідник можливостей" : "Feature reference"}</a>
+      <a class="btn" href="https://t.me/entinyGramChat" target="_blank" rel="noopener noreferrer"><span class="iconify" data-icon="tabler:brand-telegram" aria-hidden="true"></span>{uk ? "Чат спільноти" : "Community chat"}</a>
     </div>
   </main>
-  <EntinyGramFooter />
+
+  <Footer />
 </Layout>
 
 <script is:inline>
@@ -67,109 +63,7 @@ const title = uk ? "Запитання про entinyGram" : "entinyGram FAQ";
 </script>
 
 <style>
-  .faq-wrap {
-    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
-    margin: clamp(18px, 3vw, 28px) auto clamp(56px, 8vw, 104px);
-  }
-
-  .faq-masthead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: clamp(24px, 4.5vw, 48px);
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-2xl);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .faq-masthead h1 {
-    margin: 0;
-    font-size: clamp(2rem, 5vw, 3.8rem);
-    line-height: 1.04;
-    letter-spacing: -0.04em;
-    font-weight: 600;
-  }
-  .faq-masthead p { margin: 10px 0 0; max-width: 52ch; color: var(--clr-text-muted); font-size: 1.02rem; }
-  .faq-masthead img { flex: none; width: clamp(56px, 11vw, 108px); height: auto; }
-  .faq-content {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(210px, 270px);
-    align-items: start;
-    gap: clamp(20px, 5vw, 56px);
-    margin-top: 28px;
-  }
-  .faq-list {
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-xl);
-    background: var(--clr-elevated);
-    overflow: hidden;
-  }
-  .faq-question { scroll-margin-top: calc(var(--header-height) + 18px); }
-  .faq-question + .faq-question { border-top: 1px solid var(--clr-border); }
-  .faq-question summary {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 16px;
-    align-items: center;
-    gap: 14px;
-    min-height: 58px;
-    padding: 14px 20px;
-    cursor: pointer;
-    list-style: none;
-    font-weight: 500;
-    color: var(--clr-text);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .faq-question summary::-webkit-details-marker { display: none; }
-  @media (hover: hover) {
-    .faq-question summary:hover { background: var(--clr-hover); }
-  }
-  .faq-chevron {
-    width: 8px;
-    height: 8px;
-    margin: 0 auto;
-    border-inline-end: 1.6px solid var(--clr-text-muted);
-    border-block-end: 1.6px solid var(--clr-text-muted);
-    rotate: 45deg;
-    transition: rotate 180ms var(--ease-out);
-  }
-  .faq-question[open] .faq-chevron { rotate: 225deg; }
-  .faq-answer { padding: 0 24px 18px 20px; }
-  .faq-answer p { margin: 0; max-width: 68ch; color: var(--clr-text-muted); line-height: 1.65; overflow-wrap: anywhere; }
-  .faq-answer :global(a), .faq-links a { color: var(--clr-link); font-weight: 500; }
-  .faq-answer :global(a) { text-decoration: underline; text-underline-offset: 3px; }
-  .faq-answer :global(code) { padding: 2px 6px; border-radius: 6px; background: var(--clr-surface); font-size: .85em; }
-  .faq-links {
-    display: grid;
-    padding: 6px;
-    border: 1px solid var(--clr-border);
-    border-radius: var(--radius-lg);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-    position: sticky;
-    top: calc(var(--header-height) + 16px);
-  }
-  .faq-links a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 10px 12px;
-    border-radius: var(--radius-sm);
-    color: var(--clr-text);
-    text-decoration: none;
-    transition: background-color 140ms ease;
-  }
-  @media (hover: hover) {
-    .faq-links a:hover { background: var(--clr-hover); color: var(--clr-link); }
-  }
-  @media (max-width: 760px) {
-    .faq-content { grid-template-columns: minmax(0, 1fr); }
-    .faq-links { position: static; }
-    .faq-masthead { border-radius: var(--radius-xl); }
-    .faq-masthead img { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) { .faq-chevron { transition: none; } }
+  .answer { padding-left: calc(1.35rem + 14px); }
+  .answer :global(a) { color: var(--clr-link); }
+  .answer :global(code) { font-size: 0.85em; }
 </style>

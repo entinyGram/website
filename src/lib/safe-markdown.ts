@@ -31,7 +31,7 @@ export function sanitizeRenderedHtml(html: string): string {
 
 export async function renderSafeMarkdown(markdown: string): Promise<string> {
   const cleanMarkdown = (markdown || "")
-    .replace(/[📡🐶🗑️]\s*/g, "");
+    .replace(/(?:📡|🐶|🗑\uFE0F?)\s*/gu, "");
   const html = await marked.parse(cleanMarkdown, { gfm: true, breaks: false, async: false });
   return sanitizeRenderedHtml(html);
 }

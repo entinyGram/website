@@ -2,8 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
-import featureMarkdown from "../../content/entinygram-features.md?raw";
-import { renderSafeMarkdown } from "../../lib/safe-markdown";
+import { getFeatureTopics } from "../../lib/features";
 
 export const prerender = false;
 
@@ -13,106 +12,21 @@ Astro.response.headers.set(
 );
 
 const pageLang = Astro.locals.language;
+const icons: Record<string, string> = {
+  privacy: "shield-lock", unlocks: "lock-open", translation: "language", appearance: "palette", profile: "user-circle",
+  messages: "message-2", media: "camera", "chat-list": "folders", notifications: "bell", plugins: "puzzle", debloat: "eraser",
+};
+const icon = (id: string) => `tabler:${icons[id] ?? "sparkles"}`;
 const uk = pageLang === "uk";
 
-const highlights = uk
-  ? [
-      {
-        num: "01",
-        title: "Ghost Mode",
-        copy: "Приховуй прочитання, перегляди історій і статус набору. Налаштовуй винятки для окремих чатів.",
-        href: "#privacy",
-      },
-      {
-        num: "02",
-        title: "Архів повідомлень",
-        copy: "Переглядай видалені повідомлення й медіа та порівнюй історію відредагованого тексту локально.",
-        href: "#privacy",
-      },
-      {
-        num: "03",
-        title: "Захищений контент",
-        copy: "Копіюй текст із захищених чатів, зберігай історії й медіа для одноразового перегляду.",
-        href: "#unlocks",
-      },
-      {
-        num: "04",
-        title: "Переклад і голосові",
-        copy: "Перекладай цілі чати й розшифровуй голосові через обраного провайдера.",
-        href: "#translation",
-      },
-    ]
-  : [
-      {
-        num: "01",
-        title: "Ghost Mode",
-        copy: "Hide read receipts, story views, and typing status. Configure exceptions for individual chats.",
-        href: "#privacy",
-      },
-      {
-        num: "02",
-        title: "Message archive",
-        copy: "Inspect deleted messages and media locally, and compare previous versions of edited text.",
-        href: "#privacy",
-      },
-      {
-        num: "03",
-        title: "Protected content",
-        copy: "Copy text from restricted chats, and save stories or view-once media locally.",
-        href: "#unlocks",
-      },
-      {
-        num: "04",
-        title: "Translation & voice",
-        copy: "Translate entire chats and transcribe voice messages with your preferred provider.",
-        href: "#translation",
-      },
-    ];
+const topics = await getFeatureTopics(uk);
 
-const topicMeta: Record<string, { id: string; uk: string; en: string }> = {
-  "privacy & protection": { id: "privacy", uk: "Приватність і захист", en: "Privacy & protection" },
-  "unlocks & restrictions": { id: "unlocks", uk: "Захищений контент і обмеження", en: "Unlocks & restrictions" },
-  "translation & ai": { id: "translation", uk: "Переклад і AI", en: "Translation & AI" },
-  "appearance & customization": { id: "appearance", uk: "Вигляд і кастомізація", en: "Appearance & customization" },
-  "profile & identity": { id: "profile", uk: "Профіль і акаунт", en: "Profile & identity" },
-  "messages & sending": { id: "messages", uk: "Повідомлення й надсилання", en: "Messages & sending" },
-  "media, camera & player": { id: "media", uk: "Медіа, камера й плеєр", en: "Media, camera & player" },
-  "chat list & folders": { id: "chat-list", uk: "Список чатів і папки", en: "Chat list & folders" },
-  "notifications & calls": { id: "notifications", uk: "Сповіщення й дзвінки", en: "Notifications & calls" },
-  "proxy, plugins & performance": { id: "plugins", uk: "Плагіни й продуктивність", en: "Plugins & performance" },
-  "debloat & premium noise": { id: "debloat", uk: "Очищення й приховування шуму", en: "Debloat & premium noise" },
-};
-
-const additions = featureMarkdown.split(/^## entinygram additions\s*$/im)[1]?.split(/^## /m)[0] ?? "";
-const topics = await Promise.all(
-  additions
-    .split(/^### /m)
-    .slice(1)
-    .map(async (section) => {
-      const [rawHeading, ...lines] = section.trim().split(/\r?\n/);
-      const key = rawHeading.trim().toLowerCase();
-      const meta = topicMeta[key];
-      const id = meta?.id ?? key.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const title = meta ? (uk ? meta.uk : meta.en) : rawHeading.trim();
-      const rawBody = lines.join("\n").replaceAll("🗑️", "&#x1F5D1;&#xFE0F;");
-      const itemCount = lines.filter((line) => /^\s*[-*]\s+/.test(line)).length;
-      return {
-        id,
-        title,
-        itemCount,
-        plain: `${title} ${lines.join(" ")}`.toLowerCase(),
-        body: await renderSafeMarkdown(rawBody),
-      };
-    })
-);
-
-const totalFeatures = topics.reduce((sum, item) => sum + item.itemCount, 0);
+const total = topics.reduce((sum, item) => sum + item.itemCount, 0);
 
 const description = uk
   ? "Ghost Mode, архів видалених повідомлень, очищення інтерфейсу, Material 3, плагіни та інші можливості entinyGram для Android."
   : "Ghost Mode, deleted message archive, UI decluttering, Material 3, plugins, and more from entinyGram for Android.";
 ---
-
 <Layout
   title={`${uk ? "Можливості" : "Features"} — entinyGram`}
   description={description}
@@ -121,75 +35,30 @@ const description = uk
 >
   <Header active="features" />
 
-  <main id="main-content" class="feat-page">
-    <header class="feat-masthead">
-      <div class="feat-masthead-copy">
-        <span class="feat-eyebrow eg-num">
-          {uk ? `${topics.length} розділів · ${totalFeatures}+ функцій` : `${topics.length} categories · ${totalFeatures}+ capabilities`}
-        </span>
-        <h1>{uk ? "Можливості entinyGram" : "entinyGram features"}</h1>
-        <p>
-          {uk
-            ? "Приватність, локальний архів, глибоке очищення інтерфейсу та інструменти для щоденної роботи в Telegram на Android."
-            : "Privacy controls, local message archive, deep UI decluttering, and everyday power tools for Telegram on Android."}
-        </p>
-      </div>
-      <img src="/branding/banner-mark.svg" alt="" width="144" height="144" />
+  <main id="main-content" class="wrap page">
+    <header class="page-head">
+      <h1><span class="iconify" data-icon="tabler:sparkles" aria-hidden="true"></span>{uk ? "Можливості" : "Features"}</h1>
+      <p>{uk ? `${total} доповнень поверх InuGram для приватності, чистого інтерфейсу та щоденної роботи в Telegram на Android.` : `${total} additions on top of InuGram for privacy, a clean interface and everyday work in Telegram on Android.`}</p>
     </header>
 
-    <section class="feat-highlights" aria-label={uk ? "Ключові можливості" : "Key highlights"}>
-      {highlights.map((item) => (
-        <a class="feat-hl-card" href={item.href}>
-          <span class="feat-hl-num eg-num">{item.num}</span>
-          <h2>{item.title}</h2>
-          <p>{item.copy}</p>
-        </a>
-      ))}
-    </section>
+    <div class="layout">
+      <nav aria-label={uk ? "Розділи можливостей" : "Feature categories"}>
+        {topics.map((topic) => <a href={`#${topic.id}`}><span class="iconify" data-icon={icon(topic.id)} aria-hidden="true"></span><span>{topic.title}</span><small>{topic.itemCount}</small></a>)}
+      </nav>
 
-    <div class="feat-layout" id="full-list">
-      <aside class="feat-sidebar" aria-label={uk ? "Розділи можливостей" : "Feature categories"}>
-        <nav>
-          {topics.map((topic) => (
-            <a class="feat-nav-link" href={`#${topic.id}`}>
-              <span>{topic.title}</span>
-              <small class="eg-num">{topic.itemCount}</small>
-            </a>
-          ))}
-        </nav>
-        <div class="feat-side-cta">
-          <a href="/docs">{uk ? "Документація плагінів" : "Plugin docs"} →</a>
-          <a href="/downloads">{uk ? "Завантажити APK" : "Download APK"} ↓</a>
-        </div>
-      </aside>
-
-      <section class="feat-catalog" aria-label={uk ? "Повний перелік можливостей" : "Complete feature catalog"}>
-        <div class="feat-filter" data-feat-filter>
-          <label for="featQuery">{uk ? "Швидкий фільтр" : "Quick filter"}</label>
-          <input
-            id="featQuery"
-            type="search"
-            autocomplete="off"
-            placeholder={uk ? "Наприклад: Ghost Mode, історії, переклад, плагіни…" : "Try Ghost Mode, stories, translation, plugins…"}
-          />
-          <p aria-live="polite" data-feat-count data-empty={uk ? "Збігів не знайдено." : "No matching sections."}></p>
-        </div>
-
-        <div class="feat-topics">
+      <div>
+        <label class="sr-only" for="featQuery">{uk ? "Швидкий фільтр" : "Quick filter"}</label>
+        <input class="field" id="featQuery" type="search" autocomplete="off" placeholder={uk ? "Фільтр: привид, історії, переклад…" : "Filter: ghost, stories, translation…"} />
+        <p class="count muted" aria-live="polite" data-feat-count data-empty={uk ? "Збігів не знайдено." : "No matching sections."}></p>
+        <div class="rows">
           {topics.map((topic, index) => (
-            <details class="feat-topic" id={topic.id} open={index < 2} data-topic data-search={topic.plain}>
-              <summary>
-                <span class="feat-topic-title">
-                  <strong>{topic.title}</strong>
-                  <small class="eg-num">{topic.itemCount}</small>
-                </span>
-                <span class="feat-chevron" aria-hidden="true"></span>
-              </summary>
-              <div class="feat-topic-body" set:html={topic.body} />
+            <details id={topic.id} open={index < 2} data-topic data-search={topic.plain}>
+              <summary><span><span class="iconify ico" data-icon={icon(topic.id)} aria-hidden="true"></span><h2>{topic.title}</h2><small class="badge">{topic.itemCount}</small></span></summary>
+              <div class="body" set:html={topic.body} />
             </details>
           ))}
         </div>
-      </section>
+      </div>
     </div>
   </main>
 
@@ -232,402 +101,24 @@ const description = uk
 </script>
 
 <style>
-  .feat-page {
-    width: min(calc(100% - 2 * var(--page-gutter)), var(--page-width));
-    margin: clamp(18px, 3vw, 28px) auto clamp(56px, 8vw, 104px);
-  }
-
-  .feat-masthead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 24px;
-    padding: clamp(24px, 4.5vw, 52px);
-    border-radius: var(--radius-2xl);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: #141418;
-    color: #f4f3f6;
-    box-shadow: var(--shadow-lg);
-  }
-
-  .feat-eyebrow {
-    display: inline-block;
-    margin-bottom: 10px;
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #ff6b89;
-  }
-
-  .feat-masthead h1 {
-    margin: 0;
-    font-size: clamp(2.15rem, 5vw, 3.85rem);
-    font-weight: 600;
-    line-height: 1.03;
-    letter-spacing: -0.04em;
-    color: #ffffff;
-  }
-
-  .feat-masthead p {
-    margin: 12px 0 0;
-    max-width: 50ch;
-    color: rgba(244, 243, 246, 0.74);
-    font-size: clamp(0.96rem, 1.3vw, 1.08rem);
-    line-height: 1.6;
-  }
-
-  .feat-masthead img {
-    display: block;
-    width: clamp(92px, 13vw, 144px);
-    height: auto;
-  }
-
-  /* Highlights Grid */
-  .feat-highlights {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 20px;
-  }
-
-  .feat-hl-card {
-    display: flex;
-    flex-direction: column;
-    padding: 20px;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--clr-border);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-    color: var(--clr-text);
-    text-decoration: none;
-    transition: transform 160ms var(--ease-out), border-color 160ms ease, box-shadow 180ms var(--ease-out);
-  }
-
-  .feat-hl-card:active {
-    transform: scale(0.98);
-  }
-
-  @media (hover: hover) {
-    .feat-hl-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--clr-border-strong);
-      box-shadow: var(--shadow-md);
-    }
-  }
-
-  .feat-hl-num {
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: var(--clr-link);
-    margin-bottom: 10px;
-  }
-
-  .feat-hl-card h2 {
-    margin: 0;
-    font-size: 1.08rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-
-  .feat-hl-card p {
-    margin: 7px 0 0;
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: var(--clr-text-muted);
-  }
-
-  /* Two-Column Catalog */
-  .feat-layout {
-    display: grid;
-    grid-template-columns: minmax(210px, 260px) minmax(0, 1fr);
-    gap: clamp(20px, 4vw, 44px);
-    align-items: start;
-    margin-top: 32px;
-  }
-
-  .feat-sidebar {
-    position: sticky;
-    top: calc(var(--header-height) + 16px);
-    padding: 12px;
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--clr-border);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .feat-sidebar nav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .feat-nav-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    min-height: 36px;
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--clr-text-muted);
-    font-size: 0.88rem;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 140ms ease, color 140ms ease;
-  }
-
-  .feat-nav-link small {
-    color: var(--clr-text-subtle);
-    font-size: 0.74rem;
-  }
-
-  @media (hover: hover) {
-    .feat-nav-link:hover {
-      background: var(--clr-hover);
-      color: var(--clr-text);
-    }
-  }
-
-  .feat-side-cta {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid var(--clr-border);
-  }
-
-  .feat-side-cta a {
-    padding: 6px 10px;
-    border-radius: var(--radius-sm);
-    color: var(--clr-link);
-    font-size: 0.86rem;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  @media (hover: hover) {
-    .feat-side-cta a:hover {
-      background: var(--clr-accent-soft);
-    }
-  }
-
-  /* Filter & Topics */
-  .feat-catalog {
-    min-width: 0;
-  }
-
-  .feat-filter {
-    margin-bottom: 16px;
-    padding: 16px 18px;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--clr-border);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .feat-filter label {
-    display: block;
-    margin-bottom: 8px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: var(--clr-text);
-  }
-
-  .feat-filter input {
-    width: 100%;
-    min-height: 46px;
-    padding: 10px 14px;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--clr-border);
-    background: var(--clr-bg);
-    color: var(--clr-text);
-    font-family: inherit;
-    font-size: 1rem;
-    transition: border-color var(--trans-fast), box-shadow var(--trans-fast);
-  }
-
-  .feat-filter input:focus {
-    outline: none;
-    border-color: var(--clr-accent);
-    box-shadow: 0 0 0 3px var(--clr-accent-soft);
-  }
-
-  .feat-filter p {
-    margin: 8px 0 0;
-    font-size: 0.86rem;
-    color: var(--clr-text-muted);
-  }
-
-  .feat-filter p:empty {
-    display: none;
-  }
-
-  .feat-topics {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .feat-topic {
-    border-radius: var(--radius-xl);
-    border: 1px solid var(--clr-border);
-    background: var(--clr-elevated);
-    box-shadow: var(--shadow-sm);
-    overflow: hidden;
-    scroll-margin-top: calc(var(--header-height) + 18px);
-  }
-
-  .feat-topic[hidden] {
-    display: none;
-  }
-
-  .feat-topic summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    min-height: 60px;
-    padding: 14px 20px;
-    cursor: pointer;
-    list-style: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 140ms ease;
-  }
-
-  .feat-topic summary::-webkit-details-marker {
-    display: none;
-  }
-
-  @media (hover: hover) {
-    .feat-topic summary:hover {
-      background: var(--clr-hover);
-    }
-  }
-
-  .feat-topic-title {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .feat-topic-title strong {
-    font-size: 1.06rem;
-    font-weight: 600;
-    letter-spacing: -0.015em;
-    color: var(--clr-text);
-  }
-
-  .feat-topic-title small {
-    padding: 2px 8px;
-    border-radius: var(--radius-pill);
-    background: var(--clr-surface);
-    color: var(--clr-text-muted);
-    font-size: 0.74rem;
-    font-weight: 600;
-  }
-
-  .feat-chevron {
-    width: 8px;
-    height: 8px;
-    border-inline-end: 1.7px solid var(--clr-text-muted);
-    border-block-end: 1.7px solid var(--clr-text-muted);
-    rotate: 45deg;
-    flex-shrink: 0;
-    transition: rotate 180ms var(--ease-out);
-  }
-
-  .feat-topic[open] .feat-chevron {
-    rotate: 225deg;
-  }
-
-  .feat-topic-body {
-    padding: 4px 20px 20px;
-    border-top: 1px solid var(--clr-border);
-    color: var(--clr-text-muted);
-    font-size: 0.94rem;
-    line-height: 1.65;
-  }
-
-  .feat-topic-body :global(ul) {
-    margin: 10px 0 0;
-    padding-left: 1.25em;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .feat-topic-body :global(li) {
-    color: var(--clr-text-muted);
-  }
-
-  .feat-topic-body :global(strong) {
-    color: var(--clr-text);
-    font-weight: 600;
-  }
-
-  .feat-topic-body :global(code) {
-    padding: 2px 6px;
-    border-radius: 6px;
-    background: var(--clr-surface);
-    border: 1px solid var(--clr-border);
-    font-family: var(--font-mono);
-    font-size: 0.84em;
-    color: var(--clr-text);
-  }
-
-  .feat-topic-body :global(a) {
-    color: var(--clr-link);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  @media (max-width: 960px) {
-    .feat-highlights {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .feat-layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .feat-sidebar {
-      position: static;
-    }
-    .feat-sidebar nav {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .feat-nav-link {
-      border: 1px solid var(--clr-border);
-      background: var(--clr-bg);
-    }
-    .feat-side-cta {
-      flex-direction: row;
-      flex-wrap: wrap;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .feat-masthead {
-      grid-template-columns: minmax(0, 1fr);
-      border-radius: var(--radius-xl);
-      padding: 24px 20px;
-    }
-    .feat-masthead img {
-      display: none;
-    }
-    .feat-highlights {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .feat-topic summary {
-      padding: 14px 16px;
-    }
-    .feat-topic-body {
-      padding: 4px 16px 16px;
-    }
+  .layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 56px; align-items: start; }
+  nav { position: sticky; top: calc(var(--header-height) + 24px); display: grid; }
+  nav a { display: flex; align-items: center; gap: 10px; padding: 7px 0; color: var(--clr-text-muted); font-size: 0.9rem; text-decoration: none; }
+  nav a:hover { color: var(--clr-text); }
+  nav small { margin-left: auto; color: var(--clr-text-subtle); }
+  .count:not(:empty) { padding-top: 14px; }
+  .rows { margin-top: 24px; }
+  h2 { font-size: 1.3rem; }
+  .body { padding-bottom: 24px; }
+  .body :global(ul) { display: grid; gap: 18px; list-style: none; }
+  .body :global(li) { position: relative; padding-left: 34px; color: var(--clr-text-muted); }
+  .body :global(li)::before { content: ""; position: absolute; left: 8px; top: 0.6em; width: 6px; height: 6px; border-radius: 999px; background: var(--clr-accent); }
+  .body :global(strong) { color: var(--clr-text); }
+  .body :global(strong:first-child) { display: inline-block; }
+  .body :global(strong:first-child)::first-letter { text-transform: uppercase; }
+  .body :global(a) { color: var(--clr-link); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav { display: none; }
   }
 </style>
