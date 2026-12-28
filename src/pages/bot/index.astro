@@ -1376,10 +1376,10 @@ export const prerender = true;
       if (!state.draftTitle) state.draftTitle = cleanTitle;
       if (!state.draftDesc) state.draftDesc = data.state.description || "";
     }
-    // null means not picked yet: keep the published icon, or offer the approved own one before the first publish
+    // null means not picked yet: keep the chosen published icon, else the approved own one
     if (state.draftIcon === null) {
       const current = data.state?.emoji;
-      state.draftIcon = current ? (data.icons?.includes(current) ? current : "") : (data.ownIcon || "");
+      state.draftIcon = current && data.icons?.includes(current) ? current : (data.ownIcon || "");
     }
   }
 

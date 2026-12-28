@@ -161,6 +161,9 @@ const accents = [
   .eg-phone-stage:has(#egAccent-mint:checked) { --pv-accent: #0f9f74; }
   .eg-phone-stage:has(#egAccent-lavender:checked) { --pv-accent: #8b4fe0; }
 
+  /* Focusing an off-screen input scrolls the page to it, so keep them pinned to the viewport. */
+  .eg-phone-stage > input { position: fixed; top: 0; left: 0; opacity: 0; pointer-events: none; }
+
   .device { padding: 6px; border-radius: 46px; background: #0c0b0e; box-shadow: 0 0 0 1px #ffffff24, 0 0 0 2.5px #2a272e, 0 30px 60px -28px #000000a6; }
   .screen { display: flex; flex-direction: column; height: 580px; overflow: hidden; border-radius: 40px; background: var(--pv-bg); color: var(--pv-text); font-size: 0.74rem; line-height: 1.35; }
 
