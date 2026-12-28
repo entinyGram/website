@@ -16,7 +16,7 @@ export type Review = {
   active: boolean;
 };
 
-export const reservedBadge = (s: string) => s === "supporter" || s.startsWith("supporter-");
+export const reservedBadge = (s: string) => s === "supporter" || s.startsWith("supporter-") || s === "entiny-maintainer";
 export const reviewReservationTimeoutMs = 15 * 60_000;
 
 export function canDeclineReview(review: Review, at = Date.now()) {

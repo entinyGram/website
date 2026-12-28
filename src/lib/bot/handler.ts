@@ -145,7 +145,7 @@ async function taskCounts(db: TursoDb, userId: number) {
 }
 
 const GUARDED_HOLDER =
-  "NOT EXISTS (SELECT 1 FROM inu_badge_holders AS protected WHERE protected.entity_id=?1 AND (protected.badge_slug='supporter' OR protected.badge_slug GLOB 'supporter-*'))";
+  "NOT EXISTS (SELECT 1 FROM inu_badge_holders AS protected WHERE protected.entity_id=?1 AND (protected.badge_slug IN ('supporter','entiny-maintainer') OR protected.badge_slug GLOB 'supporter-*'))";
 
 export async function handleBotApi(req: Request, rawSubPath: string): Promise<Response> {
   const env = readBotEnv();

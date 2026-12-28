@@ -1995,7 +1995,7 @@ export const prerender = true;
                 <span class="pill accent">${esc(h.title)}</span>
               </div>
               <div class="subtle" style="margin:6px 0">${h.expires == null ? esc(L.unlimited) : esc(L.expires) + " " + fmtDate(h.expires)}${h.note ? " · " + esc(h.note) : ""}</div>
-              ${!(h.badge_slug === "supporter" || h.badge_slug.startsWith("supporter-")) ? `
+              ${!(h.badge_slug === "supporter" || h.badge_slug === "entiny-maintainer" || h.badge_slug.startsWith("supporter-")) ? `
                 <button class="btn sm danger has-ico" data-rmholder="${h.entity_id}:${esc(h.kind)}">${ICO.trash("sm")}<span>${esc(L.remove)}</span></button>
               ` : ""}
             </div>
@@ -2118,7 +2118,7 @@ export const prerender = true;
     const openAssign = document.getElementById("btnOpenAssign");
     if (openAssign) {
       openAssign.onclick = () => {
-        const assignable = state.catalog.filter(b => b.enabled && b.slug !== "supporter" && !b.slug.startsWith("supporter-"));
+        const assignable = state.catalog.filter(b => b.enabled && b.slug !== "supporter" && b.slug !== "entiny-maintainer" && !b.slug.startsWith("supporter-"));
         setModal(`
           <h3 class="card-title" style="margin-bottom:12px">${esc(L.assignBadge)}</h3>
           <label class="field"><input type="number" id="asEntityId" placeholder="${esc(L.searchIdPh)}" /></label>
