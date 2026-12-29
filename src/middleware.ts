@@ -1,4 +1,5 @@
-import { defineMiddleware } from "astro:middleware";
+import { defineMiddleware, sequence } from "astro:middleware";
+import { cachedPage } from "./lib/edge-cache";
 
 type Language = App.Locals["language"];
 
@@ -27,7 +28,7 @@ function browserLanguage(header: string | null): Language {
   return language;
 }
 
-export const onRequest = defineMiddleware(async (context, next) => {
+const localize = defineMiddleware(async (context, next) => {
   const { request, url, cookies, locals } = context;
   if (url.pathname === "/bot" || url.pathname.startsWith("/bot/") || url.pathname.startsWith("/api/bot/")) {
     return next();
@@ -58,3 +59,23 @@ export const onRequest = defineMiddleware(async (context, next) => {
   localized.headers.append("Vary", "Accept-Language, Cookie");
   return localized;
 });
+
+// public/_headers only covers static files, so rendered responses get these here
+const secure = defineMiddleware(async (_, next) => {
+  const original = await next();
+  const response = new Response(original.body, original);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-XSS-Protection", "1; mode=block");
+  return response;
+});
+
+const cache = defineMiddleware(async (context, next) => {
+  const { request, url, cookies } = context;
+  if (/^\/(bot|api)(\/|$)/.test(url.pathname) || url.searchParams.has("lang")) return next();
+  const language = parsePreference(cookies.get("lang")?.value) ?? browserLanguage(request.headers.get("Accept-Language"));
+  const theme = cookies.get("theme")?.value === "light" ? "light" : "dark";
+  return cachedPage(request, `${language}-${theme}`, () => next());
+});
+
+export const onRequest = sequence(secure, cache, localize);

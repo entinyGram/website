@@ -23,7 +23,7 @@ export const GET: APIRoute = async () => {
 };
 
 function authorized(request: Request) {
-	const expected = import.meta.env.CHANGELOG_TOKEN || process.env.CHANGELOG_TOKEN;
+	const expected = process.env.CHANGELOG_TOKEN;
 	const given = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '');
 	const a = Buffer.from(given);
 	const b = Buffer.from(expected ?? '');

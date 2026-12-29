@@ -20,7 +20,7 @@ type TaskStatus = "pending" | "done" | "archive";
 const DEFAULT_MODELS = ["gemini-3.6-flash", "gemini-3.7-flash", "gemini-3.8-flash"];
 const NOTE_NAME_RE = /^[\p{L}\p{N}_]{1,32}$/u;
 const MAX_BODY_BYTES = 64 * 1024;
-const DONATE_URL = "https://entiny.tech/donate";
+const DONATE_URL = "https://entinygram.exp.dog/donate";
 
 const API_HEADERS: Record<string, string> = {
   "content-type": "application/json; charset=utf-8",
@@ -320,7 +320,7 @@ export async function handleBotApi(req: Request, rawSubPath: string): Promise<Re
       }
       const handleStr = user.username ? ` (@${escHtml(user.username)})` : "";
       const dm = [
-        `<b>supporter review · entiny.tech/bot</b>`,
+        `<b>supporter review · entinygram.exp.dog/bot</b>`,
         `id: <code>${user.id}</code>${handleStr}`,
         `review: <code>${escHtml(reserved.review.id)}</code>`,
         ``,

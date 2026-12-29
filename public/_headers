@@ -1,0 +1,10 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  X-XSS-Protection: 1; mode=block
+
+/bot*
+  ! X-Frame-Options
+  ! X-XSS-Protection
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors https://web.telegram.org https://*.telegram.org https://t.me
