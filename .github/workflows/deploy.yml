@@ -1,0 +1,33 @@
+name: deploy to cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: 08e632c1878a353a36e0bdce96ffc9f9
+    steps:
+      - if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::CLOUDFLARE_DEPLOY_TOKEN is not set, nothing was deployed"
+      - uses: actions/checkout@v4
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: oven-sh/setup-bun@v2
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          bun-version: 1.4.2
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: bun install --frozen-lockfile
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: bun run build
+      - if: env.CLOUDFLARE_API_TOKEN != ''
+        run: bunx wrangler deploy
