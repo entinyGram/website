@@ -50,6 +50,7 @@ const t = uk
     };
 
 const SHOWN = 9;
+const COVERS = new Set(["13.5.0"]);
 
 const releases = entries
   .map((entry, index) => {
@@ -112,6 +113,9 @@ const releases = entries
               {r.entry.url && <a href={r.entry.url} target="_blank" rel="noopener noreferrer"><span class="iconify" data-icon="tabler:brand-github" aria-hidden="true"></span>{t.github}</a>}
             </p>
           </header>
+          {!r.entry.prerelease && COVERS.has(r.ver) && (
+            <img class="cover" src={`/releases/${r.ver}.png`} alt={`entinyGram ${r.ver}`} width="2560" height="2880" loading="lazy" />
+          )}
           <ul>{head.map(renderItem)}</ul>
           {rest.length > 0 && (
             <details>
@@ -131,6 +135,7 @@ const releases = entries
   article { border-top: 1px solid var(--clr-border); padding-block: 36px; }
   h2 small { margin-left: 8px; color: var(--clr-text-subtle); font-size: 0.9rem; font-weight: 400; }
   article header p { margin: 4px 0 18px; color: var(--clr-text-muted); font-size: 0.9rem; }
+  .cover { display: block; width: 100%; max-width: 480px; height: auto; margin-bottom: 18px; border-radius: 16px; }
   ul { padding-left: 18px; }
   li { margin-block: 8px; color: var(--clr-text-muted); overflow-wrap: anywhere; }
   li::marker { color: var(--clr-text-subtle); }
